@@ -1,7 +1,8 @@
 // Cloudflare Workers with static assets (D8): the built site, no Worker script.
 // From Cloudflare's guide for a static Astro site (developers.cloudflare.com/workers/framework-guides/web-apps/astro/).
 {
-  "name": "doguspeynirci-com",
+  // the Worker takes the repository's name (D47); each product's landing will take its own repository's
+  "name": "my-site",
   "compatibility_date": "2026-12-17",
   // no usage data to Cloudflare from Wrangler either (D15)
   "send_metrics": false,
