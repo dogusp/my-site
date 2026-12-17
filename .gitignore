@@ -4,3 +4,5 @@ dist/
 .wrangler/
 test-results/
 playwright-report/
+# Claude Code: local settings and the keep-going hook (this machine only)
+.claude/
