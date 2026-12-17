@@ -11,5 +11,8 @@
   },
   // the apex domain as a Custom Domain: Cloudflare creates its DNS record and certificate on deploy;
   // the token needs Zone > Workers Routes > Edit for it (DECISIONS, B8)
-  "routes": [{ "pattern": "doguspeynirci.com", "custom_domain": true }]
+  "routes": [{ "pattern": "doguspeynirci.com", "custom_domain": true }],
+  // only at the domain: no second copy at a workers.dev address, no preview addresses (D45)
+  "workers_dev": false,
+  "preview_urls": false
 }
