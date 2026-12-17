@@ -3,9 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Axe over the page. The terminal's ANSI colours and Kate's syntax and line number colours are my-kde's own, shown as
- * the theme draws them (D30); every other text on the page is held to WCAG AA.
+ * the theme draws them (D30), and so are the calendar's days of the months either side (D38); every other text on the page is held to WCAG AA.
  */
-const axe = (page: Page) => new AxeBuilder({ page }).exclude(".term").exclude(".kate-code").exclude(".kate-gutter");
+const axe = (page: Page) => new AxeBuilder({ page }).exclude(".term").exclude(".kate-code").exclude(".kate-gutter").exclude(".cal-day.outside").exclude(".cal-pick.outside");
 
 test.use({ viewport: { width: 1440, height: 900 } });
 

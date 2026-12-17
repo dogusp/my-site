@@ -39,48 +39,17 @@ Design canvas: https://claude.ai/artifact/DRNtbhkBDjpS58tBDF7yK9 (private to the
 | D27 | **Icons are looked up as a real session looks them up**: Ion first, then my-kde's Yaru layer, which the site's build makes with my-kde's own `src/yaru/yaru.py` from the Ubuntu package my-kde keeps. The tray shows Ion's `notification-inactive` and `brightness-high`, the icons in the owner's tray. | 2026-12-17 | The launcher's pin (`view-pin`) is Yaru's; the board's hand-drawn bell and half-circle were stand-ins. |
 | D28 | **The my-kde app's buttons**: Source opens the GitHub repository in a new tab; Install opens Konsole and Changelog opens Kate, which show them from the repository once B5 builds them. The screenshot is my-kde's own (`docs/screenshots`), the one of the theme in use. | 2026-12-17 | The board drew the buttons without saying where they lead; each goes to the app that shows that part of the repository. |
 | D29 | **The file system is the my-kde repository at the pinned tag, read-only**: `/home/dogus/my-kde` holds every file `git ls-files` lists, each with its real size, its permissions and the time of the last commit that changed it (`scripts/repo-fs.ts`); `~/Downloads` and the trash are empty. Nothing is written back: Dolphin's write actions (new folder, copy, move, rename, trash, cut, copy, paste) are greyed, Kate's edits stay in the open document and are not saved, and Konsole runs the commands that read (`ls`, `cd`, `cat`, `head`, `tail`, `git log`, `git status`, `kate`, `dolphin`); `./install.sh`, which needs a real Plasma session, prints its own usage text. An unknown command gets bash's own "command not found". | 2026-12-17 | A file system that pretended to save would lose the visitor's work on reload. Dates come from git because a clone's file times are the clone's. `build/` (generated, not in git) is absent, as in a fresh clone. |
-| D30 | **Kate's colours**: Shiki's TextMate grammars find the tokens and each scope maps to the Kate text style KSyntaxHighlighting gives it; the colours are my-kde's Kate theme. The map was checked character by character against `ksyntaxhighlighter6` on my-kde's own files: 100 % on `tools/build.py` and `palette/my-kde.json`, 96 % on `install.sh`, 95 % on `README.md`. The terminal's ANSI colours and Kate's syntax and line number colours are my-kde's own and are kept even where they fall under WCAG AA (axe skips `.term`, `.kate-code`, `.kate-gutter`); every other text on the page passes AA. **For the owner to confirm.** | 2026-12-17 | KSyntaxHighlighting has no browser build; Shiki (4.6.1) runs on its JavaScript regex engine, without WebAssembly, and loads a grammar only when a file needs it. Rejected: pre-rendering with `ksyntaxhighlighter6`, which CI does not have and which leaves typed text uncoloured. Changing my-kde's colours on the site would break D18; raising their contrast belongs in my-kde. |
+| D30 | **Kate's colours**: Shiki's TextMate grammars find the tokens and each scope maps to the Kate text style KSyntaxHighlighting gives it; the colours are my-kde's Kate theme. The map was checked character by character against `ksyntaxhighlighter6` on my-kde's own files: 100 % on `tools/build.py` and `palette/my-kde.json`, 96 % on `install.sh`, 95 % on `README.md`. The terminal's ANSI colours and Kate's syntax and line number colours are my-kde's own and are kept even where they fall under WCAG AA (axe skips `.term`, `.kate-code`, `.kate-gutter`); every other text on the page passes AA. Confirmed by the owner 2026-12-17. | 2026-12-17 | KSyntaxHighlighting has no browser build; Shiki (4.6.1) runs on its JavaScript regex engine, without WebAssembly, and loads a grammar only when a file needs it. Rejected: pre-rendering with `ksyntaxhighlighter6`, which CI does not have and which leaves typed text uncoloured. Changing my-kde's colours on the site would break D18; raising their contrast belongs in my-kde. |
 | D31 | **Konsole's ground is my-kde's `editor` colour at the terminal's opacity**, as `tools/build.py` writes Konsole's scheme (dark `#0d0f12`, light `#e9ecf0`, opaque). | 2026-12-17 | The site had used `bg0`, which only matches in the dark variant. |
+| D32 | **The tray** keeps Plasma's behaviour: the bell sits in the overflow until a notification arrives, so the bar shows the light/dark switch and the overflow arrow; the arrow opens Status and Notifications, with Notifications in it ("No unread notifications", Do not disturb). The clock opens the month calendar (`org.mykde.clockdrawer`: back, Today, forward; Days, Months, Years). | 2026-12-17 | One to one (D18, `reference/10`-`12`). Rejected: the bell always on the bar, which no real session shows. Refines D20 and D27. |
+| D33 | **The lock screen** is Plasma's own greeter, as my-kde leaves it: at rest the time and the date; a click or a key brings the avatar (the initial "D"), "Dogus Peynirci", the password field and Sleep; any password unlocks. Switch User, the media controls, the virtual keyboard and the battery are left out. | 2026-12-17 | `reference/13`, `14`; the left-out items do not work in a browser (D20). |
+| D34 | **System Settings › Wallpaper**: Wallpaper type (Image, Plain color) and Positioning (Scaled and cropped, Scaled, Scaled keep proportions, Centered, Tiled) work; the grid shows Obsidian, my-kde's one wallpaper; Defaults, Reset, Apply. No screen picker, dynamic switching, Get New or Add. | 2026-12-17 | `reference/15`; one screen and nothing to download. |
+| D35 | **System Settings › About this site**: the site's name, the README's line and the source; the software with its versions read at build time; the licences; **About me**, which the owner writes before the release (D6, D16). No Fedora logo (D14). | 2026-12-17 | `reference/16`. |
+| D36 | **The phone and no-JavaScript page** (S5) as drawn: the bar with the name and the light/dark switch, the name over the wallpaper, the my-kde card with the README's install block and Copy, Source and Changelog, About me, the licences. Without JavaScript the switch and Copy are hidden and the colours follow `prefers-color-scheme`. | 2026-12-17 | D10. Replaces S1. |
+| D37 | **Size budget**: 1.5 MB transferred for the desktop's first load, checked by a Playwright test in CI. The fonts are WOFF2 made at build time from my-kde's TTFs with `fontTools` and `brotli` (lossless, same glyphs); the wallpaper is served as WebP at the screen's width, the JPEG kept as the original. | 2026-12-17 | Measured 2.95 MB uncompressed on 2026-12-17; nothing changes on screen. Rejected: fonts cut to Latin; a report without a number. |
+| D38 | **The calendar's days of the months either side** keep Plasma's faint colour (my-kde's `faint`, `#6b7381` on the dark popup, 3.0:1), as `reference/10` shows them; axe skips `.cal-day.outside` and `.cal-pick.outside`. **For the owner to confirm**, as D30 was. | 2026-12-17 | One to one (D18); the same days are in their own month at full contrast. |
 
 ## Open
 
-- D30: keeping my-kde's terminal and syntax colours where they fall under WCAG AA (owner to confirm).
-- S6, the tray's bell. Plasma keeps the bell in the tray's overflow until a notification arrives
-  (`reference/11`, `12`); the site never sends one, so the bell would never show on the bar.
-  Options: (a) as Plasma does it: the light/dark switch and the overflow arrow on the bar, the arrow opens
-  Status and Notifications with Notifications in it, which says "No unread notifications";
-  (b) the bell always on the bar, as D27 drew it, opening the same page. Recommendation: (a), one to one
-  (D18); (b) shows a bar no real session shows.
-- S6, the lock screen. my-kde does not theme the greeter, so it is Plasma's own (`reference/13`, `14`).
-  At rest: the time and the date. A click or a key: the avatar (the initial "D", there is no photo in the
-  repository), "Dogus Peynirci" (D23), the password field and Sleep; any password, or an empty one,
-  unlocks. Left out because none works in a browser (D20): Switch User, the media controls, the virtual
-  keyboard and the battery. Recommendation: as drawn.
-- S6, Wallpaper. my-kde ships one wallpaper, Obsidian (`src/wallpaper`). Drawn: Wallpaper type (Image,
-  Plain color) and Positioning (Scaled and cropped, Scaled, Scaled keep proportions, Centered, Tiled) work;
-  the image grid shows Obsidian; Defaults, Reset, Apply. Left out: the screen picker and "Set for all
-  screens" (one screen), "Switch dynamic wallpapers", Get New and Add (there is nothing to download or
-  add). Recommendation: as drawn.
-- S6, About this site, after About this System (`reference/16`, without the Fedora logo, D14): the site's
-  name, the README's own line and the source link; the software in it with its versions, read from
-  `package.json` and the submodule's tag at build time; the licences from the README; then **About me**,
-  which only the owner can write (D16). Options: (a) the owner writes it now; (b) the page goes up without
-  About me and it is added later. Recommendation: (a), since the site has one release (D6).
-- S5, the phone page (`Phone` on the canvas, D10): one column on the wallpaper's colours. The bar with the
-  site's name and the light/dark switch; the owner's name over a strip of the wallpaper; the my-kde card as
-  the desktop's my-kde app shows it (release, README description, the screenshot with Dark and Light), the
-  README's own install block with Copy in place of the Install button, Source and Changelog as links to
-  GitHub; About me (D16); the licences and the site's source at the foot. The line under the name says the
-  site is a Plasma desktop on a wide screen with a mouse. Without JavaScript the switch and Copy are not
-  shown and the colours follow `prefers-color-scheme`. Recommendation: as drawn.
-- B7, the size budget (D13 set one, not its size). Measured 2026-12-17 on the built site, desktop at
-  1440 x 900: 17 requests, 2.95 MB uncompressed. The largest: `ubuntu-sans.ttf` 1.08 MB, the wallpaper
-  805 KB, the desktop's script 334 KB, `ubuntu-sans-mono.ttf` 230 KB, React 212 KB, the my-kde screenshot
-  185 KB. Options: (a) budget **1.5 MB transferred** for the first load, checked by a Playwright test in CI;
-  the fonts as WOFF2 made from my-kde's own TTFs at build time (lossless, same glyphs), the wallpaper
-  as WebP at the screen's width with the JPEG kept as the original; (b) the same, and the fonts cut to Latin
-  (smaller, but text in other scripts falls back to another font); (c) no number, only a report.
-  Recommendation: (a): nothing changes on screen, and a number in CI catches growth. WOFF2 needs a tool:
-  `fontTools` with `brotli` (Python, beside my-kde's build) or an npm package; recommendation `fontTools`,
-  the reference implementation.
-
+- B8: the Cloudflare account id for `wrangler.jsonc`, and `CLOUDFLARE_API_TOKEN` as a repository secret (the owner).
+- D38: the calendar's neighbouring-month days in my-kde's faint colour, under WCAG AA (owner to confirm).

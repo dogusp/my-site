@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
 import { cssVars, theme } from "../theme/mykde";
 import { Dock } from "./Dock";
+import { Calendar, TrayPopup } from "./BarPopups";
 import { Launcher } from "./Launcher";
+import { Lock } from "./Lock";
 import { useDesktop } from "./store";
 import { Switcher } from "./Switcher";
 import { TopBar } from "./TopBar";
@@ -75,6 +77,8 @@ export default function Desktop() {
   const launcher = useDesktop((s) => s.launcher);
   const switcher = useDesktop((s) => s.switcher);
   const screen = useDesktop((s) => s.screen);
+  const popup = useDesktop((s) => s.popup);
+  const wakeTo = useDesktop((s) => s.wakeTo);
   const setViewport = useDesktop((s) => s.setViewport);
   const shutDown = useDesktop((s) => s.shutDown);
 
@@ -115,7 +119,10 @@ export default function Desktop() {
       <TopBar />
       {dock && <Dock />}
       {launcher && <Launcher />}
+      {popup === "calendar" && <Calendar />}
+      {(popup === "tray" || popup === "notifications") && <TrayPopup />}
       <Switcher />
+      {(screen === "locked" || (screen === "asleep" && wakeTo === "locked")) && <Lock />}
       {screen === "asleep" && <Sleep />}
     </div>
   );

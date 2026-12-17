@@ -163,6 +163,17 @@ body {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+button.clock {
+  height: 26px;
+  border: 0;
+}
+button.clock:hover {
+  background: var(--hover);
+}
+button.clock[aria-expanded="true"],
+button.tray-item[aria-expanded="true"] {
+  background: var(--press);
+}
 .tray {
   margin-left: auto;
   display: flex;
@@ -1452,4 +1463,302 @@ a.button {
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+/* ---------------------------------------------------------------- the bar's popups (D32) */
+
+.bar-popup {
+  top: 36px;
+  padding: 0 10px;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+.bar-popup h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+.icon-button.small {
+  width: 30px;
+  height: 30px;
+}
+.icon-button:hover,
+.text-button:hover {
+  background: var(--hover);
+}
+.icon-button:active,
+.text-button:active {
+  background: var(--press);
+}
+
+/* the clock's calendar: 19 x 18 grid units of the month view, under the clock */
+.calendar {
+  left: 50%;
+  transform: translateX(-50%);
+  width: 368px;
+  height: 348px;
+  border-radius: 0 0 10px 10px;
+}
+.cal-top {
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+  padding: 0 1px 0 11px;
+}
+.cal-title {
+  flex: 1;
+  font-size: 13.33px !important;
+}
+.cal-today {
+  height: 30px;
+  padding: 0 8px;
+  font-size: 13.33px;
+}
+.cal-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 0 2px;
+}
+.cal-tabs button {
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12px;
+}
+.cal-tabs button[aria-selected="true"] {
+  background: var(--hover);
+}
+.cal-days {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 15px;
+}
+.cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, 48px);
+  height: 34px;
+  align-items: center;
+  justify-items: center;
+}
+.cal-head {
+  font-weight: 600;
+  color: var(--fg-soft);
+}
+.cal-day {
+  width: 47px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+}
+.cal-day.outside,
+.cal-pick.outside {
+  color: var(--faint);
+}
+.cal-day.today,
+.cal-pick.today {
+  background: color-mix(in srgb, var(--selection) 55%, transparent);
+}
+.cal-picks {
+  flex: 1;
+  margin: 8px 0 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 4px;
+}
+.cal-pick {
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 15px;
+}
+.cal-pick:hover {
+  background: var(--hover);
+}
+
+/* the tray's overflow: 456 x 456 at the screen's right edge */
+.tray-popup {
+  right: 0;
+  width: 456px;
+  height: 456px;
+  border-radius: 0 0 0 10px;
+}
+.tray-top {
+  flex: 0 0 48px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 4px;
+}
+.tray-top .icon-button {
+  margin-left: -4px;
+}
+.tray-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+.tray-entry {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+}
+.tray-entry:hover {
+  background: var(--hover);
+}
+.switch.small {
+  align-self: flex-start;
+  gap: 8px;
+  height: 26px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.switch.small .switch-track {
+  width: 30px;
+  height: 16px;
+  border-radius: 8px;
+}
+.switch.small .switch-knob {
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+}
+.switch.small[aria-checked="true"] .switch-knob {
+  left: 17px;
+}
+.tray-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-bottom: 60px;
+}
+.tray-empty p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--fg-soft);
+}
+
+/* ---------------------------------------------------------------- the lock screen (D33) */
+
+.lock {
+  position: absolute;
+  inset: 0;
+  z-index: 1900;
+  color: var(--fg);
+  outline: none;
+  overflow: hidden;
+}
+.lock-wall {
+  position: absolute;
+  inset: -40px;
+  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover no-repeat;
+  transition: filter 0.25s ease-out;
+}
+.lock.prompt .lock-wall {
+  filter: blur(18px) brightness(0.8);
+}
+.lock-clock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13%;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.lock-time {
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.lock-date {
+  margin-top: 14px;
+  font-size: 16px;
+}
+.lock.prompt .lock-date {
+  font-size: 22px;
+}
+.lock-prompt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 39%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.lock-avatar {
+  width: 120px;
+  height: 120px;
+  box-sizing: border-box;
+  border: 3px solid var(--fg);
+  border-radius: 60px;
+  background: var(--bg2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  font-weight: 600;
+}
+.lock-name {
+  margin-top: 12px;
+  font-size: 16px;
+}
+.lock-form {
+  margin-top: 22px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.lock-form input {
+  box-sizing: border-box;
+  width: 254px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--bg0);
+  color: var(--fg);
+  font: inherit;
+  user-select: text;
+}
+.lock-form input::placeholder {
+  color: var(--faint);
+}
+.lock-go {
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+}
+.lock-action {
+  margin-top: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-soft);
+  font-size: 12px !important;
+}
+.lock-action:hover {
+  background: var(--hover);
 }

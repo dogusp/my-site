@@ -13,7 +13,10 @@ export function clockParts(d: Date): { date: string; time: string } {
   return { date, time };
 }
 
+/** The clock: a button that opens the month calendar (D32). */
 function Clock() {
+  const popup = useDesktop((s) => s.popup);
+  const setPopup = useDesktop((s) => s.setPopup);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     let timer = 0;
@@ -26,10 +29,21 @@ function Clock() {
     return () => window.clearTimeout(timer);
   }, []);
   const { date, time } = clockParts(now);
+  const open = popup === "calendar";
   return (
-    <time className="clock" dateTime={now.toISOString()}>
-      {date} <span style={{ color: "var(--muted)" }}>·</span> {time}
-    </time>
+    <button
+      type="button"
+      className="clock"
+      aria-expanded={open}
+      aria-haspopup="dialog"
+      // the press that opened it must not count as a press outside it
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={() => setPopup(open ? null : "calendar")}
+    >
+      <time dateTime={now.toISOString()}>
+        {date} <span style={{ color: "var(--muted)" }}>·</span> {time}
+      </time>
+    </button>
   );
 }
 
@@ -43,6 +57,9 @@ export function TopBar() {
   const setLauncher = useDesktop((s) => s.setLauncher);
   const variant = useDesktop((s) => s.variant);
   const toggleVariant = useDesktop((s) => s.toggleVariant);
+  const popup = useDesktop((s) => s.popup);
+  const setPopup = useDesktop((s) => s.setPopup);
+  const trayOpen = popup === "tray" || popup === "notifications";
 
   return (
     <header className="bar">
@@ -79,9 +96,6 @@ export function TopBar() {
       )}
       <Clock />
       <span className="tray">
-        <span className="tray-item" role="img" aria-label="Notifications: none">
-          <Glyph name="notification-inactive" />
-        </span>
         <button
           type="button"
           className="tray-item"
@@ -90,6 +104,19 @@ export function TopBar() {
           onClick={toggleVariant}
         >
           <Glyph name="brightness-high" />
+        </button>
+        {/* Plasma keeps the bell in here until a notification arrives (D32) */}
+        <button
+          type="button"
+          className="tray-item"
+          aria-label="Status and Notifications"
+          title="Status and Notifications"
+          aria-expanded={trayOpen}
+          aria-haspopup="dialog"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => setPopup(trayOpen ? null : "tray")}
+        >
+          <Glyph name={trayOpen ? "pan-up" : "pan-down"} />
         </button>
       </span>
     </header>

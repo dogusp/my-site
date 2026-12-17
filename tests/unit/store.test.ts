@@ -109,6 +109,28 @@ describe("the launcher's foot (D23)", () => {
     expect(s().screen).toBe("on");
   });
 
+  it("wakes back to the lock screen when it slept from there", () => {
+    s().lock();
+    s().sleep();
+    s().wake();
+    expect(s().screen).toBe("locked");
+    s().unlock();
+    expect(s().screen).toBe("on");
+  });
+
+  it("one bar popup at a time, and the launcher closes them (D32)", () => {
+    s().setPopup("calendar");
+    s().setPopup("tray");
+    expect(s().popup).toBe("tray");
+    s().setLauncher(true);
+    expect(s().popup).toBe(null);
+    s().setPopup("notifications");
+    expect(s().launcher).toBe(false);
+    s().lock();
+    expect(s().popup).toBe(null);
+    s().unlock();
+  });
+
   it("shuts down to the desktop as it opened", () => {
     s().open("kate");
     s().setTheme({ variant: "light", accent: "red", dock: false });

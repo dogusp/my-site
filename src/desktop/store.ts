@@ -24,6 +24,9 @@ export interface Win {
 
 export type Screen = "on" | "locked" | "asleep";
 
+/** The bar's popups (D32): the clock's calendar, and the tray's overflow on its list or on Notifications. */
+export type Popup = "calendar" | "tray" | "notifications" | null;
+
 export interface Viewport {
   w: number;
   h: number;
@@ -54,6 +57,11 @@ interface Data {
   /** The switcher's list (most recently used first) and the chosen entry, while it is open. */
   switcher: { list: AppId[]; index: number } | null;
   screen: Screen;
+  /** Where the screen goes when it wakes: back to the lock screen if it slept from there. */
+  wakeTo: "on" | "locked";
+  popup: Popup;
+  /** Notifications' Do not disturb switch. */
+  dnd: boolean;
 }
 
 interface Actions {
@@ -70,6 +78,8 @@ interface Actions {
   dockClick(app: AppId): void;
   setDesktop(n: number): void;
   setLauncher(open: boolean): void;
+  setPopup(popup: Popup): void;
+  toggleDnd(): void;
   switcherStep(by: number): void;
   switcherPick(index: number): void;
   switcherCommit(): void;
@@ -141,6 +151,9 @@ export function opening(viewport: Viewport): Data {
     launcher: false,
     switcher: null,
     screen: "on",
+    wakeTo: "on",
+    popup: null,
+    dnd: false,
   };
 }
 
@@ -258,7 +271,15 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
   },
 
   setLauncher(open) {
-    set({ launcher: open });
+    set(open ? { launcher: true, popup: null } : { launcher: false });
+  },
+
+  setPopup(popup) {
+    set(popup ? { popup, launcher: false, switcher: null } : { popup: null });
+  },
+
+  toggleDnd() {
+    set((s) => ({ dnd: !s.dnd }));
   },
 
   switcherStep(by) {
@@ -269,7 +290,7 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
       // the first press chooses the window after the active one
       const start = s.active && list[0] === s.active ? 0 : -1;
       const index = (((start + by) % list.length) + list.length) % list.length;
-      set({ switcher: { list, index }, launcher: false });
+      set({ switcher: { list, index }, launcher: false, popup: null });
       return;
     }
     const { list, index } = s.switcher;
@@ -294,15 +315,21 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
   },
 
   lock() {
-    set({ screen: "locked", launcher: false, switcher: null });
+    set({ screen: "locked", launcher: false, switcher: null, popup: null });
   },
 
   sleep() {
-    set({ screen: "asleep", launcher: false, switcher: null });
+    set((s) => ({
+      screen: "asleep",
+      wakeTo: s.screen === "locked" ? "locked" : "on",
+      launcher: false,
+      switcher: null,
+      popup: null,
+    }));
   },
 
   wake() {
-    set((s) => (s.screen === "asleep" ? { screen: "on" } : {}));
+    set((s) => (s.screen === "asleep" ? { screen: s.wakeTo } : {}));
   },
 
   unlock() {

@@ -3,9 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Axe over the page. The terminal's ANSI colours and Kate's syntax and line number colours are my-kde's own, shown as
- * the theme draws them (D30); every other text on the page is held to WCAG AA.
+ * the theme draws them (D30), and so are the calendar's days of the months either side (D38); every other text on the page is held to WCAG AA.
  */
-const axe = (page: Page) => new AxeBuilder({ page }).exclude(".term").exclude(".kate-code").exclude(".kate-gutter");
+const axe = (page: Page) => new AxeBuilder({ page }).exclude(".term").exclude(".kate-code").exclude(".kate-gutter").exclude(".cal-day.outside").exclude(".cal-pick.outside");
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -81,5 +81,56 @@ test("sleep darkens until a move; shut down puts the desktop back", async ({ pag
   await page.locator('.window[aria-label="Konsole"]').getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Application launcher" }).click();
   await page.getByRole("button", { name: "Shut down" }).click();
+  await expect(page.locator(".window")).toHaveCount(3);
+});
+
+test("the clock opens the month calendar (D32)", async ({ page }) => {
+  await page.locator("button.clock").click();
+  const cal = page.getByRole("dialog", { name: "Calendar" });
+  await expect(cal).toBeVisible();
+  await expect(cal.locator('[aria-current="date"]')).toHaveCount(1);
+  expect((await axe(page).analyze()).violations).toEqual([]);
+  await cal.getByRole("button", { name: "Next month" }).click();
+  await cal.getByRole("tab", { name: "Months" }).click();
+  await cal.getByRole("button", { name: "Mar" }).click();
+  await expect(cal.getByRole("tab", { name: "Days" })).toHaveAttribute("aria-selected", "true");
+  await cal.getByRole("button", { name: "Today" }).click();
+  await expect(cal.locator('[aria-current="date"]')).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(cal).toBeHidden();
+});
+
+test("the tray's overflow shows Notifications, none unread (D32)", async ({ page }) => {
+  await page.getByRole("button", { name: "Status and Notifications" }).click();
+  const tray = page.getByRole("dialog", { name: "Status and Notifications" });
+  await tray.getByRole("button", { name: "Notifications", exact: true }).click();
+  await expect(tray.getByText("No unread notifications")).toBeVisible();
+  const dnd = tray.getByRole("switch", { name: "Do not disturb" });
+  await dnd.click();
+  await expect(dnd).toHaveAttribute("aria-checked", "true");
+  expect((await axe(page).analyze()).violations).toEqual([]);
+  await tray.getByRole("button", { name: "Back" }).click();
+  await expect(tray.getByRole("heading", { name: "Status and Notifications" })).toBeVisible();
+  await page.mouse.click(300, 700);
+  await expect(tray).toBeHidden();
+});
+
+test("Lock: the time at rest, then any password unlocks (D33)", async ({ page }) => {
+  await page.getByRole("button", { name: "Application launcher" }).click();
+  await page.getByRole("button", { name: "Lock" }).click();
+  const lock = page.getByRole("dialog", { name: "Locked" });
+  await expect(lock.locator(".lock-time")).toHaveText(/^\d\d:\d\d$/);
+  await page.keyboard.press("Space");
+  await expect(lock.getByText("Dogus Peynirci")).toBeVisible();
+  await expect(lock.getByLabel("Password")).toBeFocused();
+  expect((await axe(page).analyze()).violations).toEqual([]);
+  await lock.getByRole("button", { name: "Sleep" }).click();
+  await page.waitForTimeout(700);
+  await page.mouse.move(500, 500);
+  await expect(lock).toBeVisible();
+  await page.mouse.click(700, 300);
+  await lock.getByLabel("Password").fill("anything");
+  await page.keyboard.press("Enter");
+  await expect(lock).toBeHidden();
   await expect(page.locator(".window")).toHaveCount(3);
 });
