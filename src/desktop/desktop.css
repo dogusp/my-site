@@ -1,30 +1,9 @@
 /* The desktop's look, from the approved boards (S2 to S4). Colours are the theme's custom properties
    (src/theme/mykde.ts, set on .desktop); every measure here is my-kde's own. */
 
-@font-face {
-  font-family: "Ubuntu Sans";
-  src: url("/mykde/fonts/ubuntu-sans.ttf") format("truetype");
-  font-weight: 100 800;
-  font-stretch: 75% 100%;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Ubuntu Sans";
-  src: url("/mykde/fonts/ubuntu-sans-italic.ttf") format("truetype");
-  font-weight: 100 800;
-  font-stretch: 75% 100%;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Ubuntu Sans Mono";
-  src: url("/mykde/fonts/ubuntu-sans-mono.ttf") format("truetype");
-  font-weight: 400 700;
-  font-display: swap;
-}
-
-html,
-body {
+/* only once the desktop has started (DesktopGate): the phone page loads this file too */
+html[data-mode="desktop"],
+html[data-mode="desktop"] body {
   margin: 0;
   height: 100%;
   overflow: hidden;

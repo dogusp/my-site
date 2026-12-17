@@ -263,6 +263,14 @@ writeFileSync(
   execFileSync("python3", ["-I", "-c", dump, join(mykde, "tools")], { encoding: "utf8" }),
 );
 
+/** The README's install block, word for word: the phone page shows it in place of Konsole (D36). */
+function installBlock(): string {
+  const readme = readFileSync(join(mykde, "README.md"), "utf8");
+  const m = /^## Install and update\n+```bash\n([\s\S]*?)\n```/m.exec(readme);
+  if (!m) fail("no install block in my-kde's README.md");
+  return m[1];
+}
+
 /** The wallpaper's name and author as Plasma's Wallpaper page lists them, from the package my-kde builds. */
 function wallpaperMeta(): { name: string; author: string } {
   const meta = JSON.parse(readFileSync(join(mykde, "build", "wallpaper", "my-kde", "metadata.json"), "utf8")).KPlugin;
@@ -277,7 +285,7 @@ const palette = JSON.parse(readFileSync(join(mykde, "palette", "my-kde.json"), "
 if (palette.version !== release[1]) fail(`palette ${palette.version} and CHANGELOG ${release[1]} disagree`);
 writeFileSync(
   join(generated, "release.json"),
-  JSON.stringify({ version: release[1], date: release[2], license: palette.license, wallpaper: wallpaperMeta() }, null, 2) +
+  JSON.stringify({ version: release[1], date: release[2], license: palette.license, wallpaper: wallpaperMeta(), install: installBlock() }, null, 2) +
     "\n",
 );
 

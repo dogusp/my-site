@@ -3,6 +3,7 @@ import { AppIcon } from "../desktop/AppIcon";
 import { useDesktop } from "../desktop/store";
 import { openIn } from "./open";
 import { REPO } from "../fs/fs";
+import { MYKDE_DESCRIPTION } from "./mykdeCopy";
 
 /** "2026-12-17" as "17 Dec 2026". */
 export function releaseDate(iso: string): string {
@@ -30,10 +31,7 @@ export function MyKde() {
           </p>
         </div>
       </div>
-      <p className="soft">
-        A KDE Plasma 6 theme for long days at the screen. Colours, Plasma style, window decoration, application style,
-        icons, Konsole, Kate, VS Code, JetBrains IDEs, wallpaper and the top bar widgets all come from one palette.
-      </p>
+      <p className="soft">{MYKDE_DESCRIPTION}</p>
       <img className="mykde-shot" src={`/mykde/screenshots/${shot}.jpg`} alt={alt} draggable={false} />
       <div className="mykde-actions">
         <button type="button" className="button primary" onClick={() => openIn("konsole")}>

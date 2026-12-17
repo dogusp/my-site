@@ -22,7 +22,7 @@ owner has approved it and this file says so.
 
 ## Build
 
-Started 2026-12-17, at the owner's word, with S5 still to draw; S5 comes before the phone page is built.
+Started 2026-12-17, at the owner's word.
 
 | # | Step | State |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Started 2026-12-17, at the owner's word, with S5 still to draw; S5 comes before 
 | B3 | System Settings | done 2026-12-17 (D34, D35): Global Theme (10 accents, dark and light, Dock edition, Apply and Reset; the whole desktop follows); Wallpaper (Image or Plain Color, the four positions with Blur or Solid color around, Defaults, Reset, Apply); About this site (versions read at build time, licences, Copy Details). About me shows once the owner has written it (`src/apps/aboutMe.ts`, before R1) |
 | B4 | my-kde app | done 2026-12-17: the release, version and date from my-kde's CHANGELOG, the README's description, the screenshot of the theme in use, Install, Changelog, Source (D28) |
 | B5 | Konsole, Dolphin, Kate on a virtual file system built from the my-kde repository | done 2026-12-17 (D29–D31): the opening Konsole session of the reference, Dolphin split on the repository and `src`, Kate on `tools/build.py`; launcher Recent, Downloads, the trash and the my-kde app open in them |
-| B6 | Phone and no-JavaScript page | not started |
+| B6 | Phone and no-JavaScript page | done 2026-12-17 (D10, D36): the S5 page is the site's HTML; the desktop island hydrates only on `(min-width: 1024px) and (min-height: 600px) and (pointer: fine)`, so a phone loads none of its script, and the page steps aside once it starts. The install block is the README's, read at build time; its comments are in the muted colour, not the board's faint, to pass AA. Without JavaScript the switch, Dark/Light and Copy are hidden and the colours and screenshot follow `prefers-color-scheme` |
 | B7 | Accessibility, tests, size budget | not started |
 | B8 | Hosting on Cloudflare, `doguspeynirci.com` | not started |
 | R1 | Release | not started; waits for About me in the owner's words (D35) |

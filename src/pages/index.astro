@@ -1,5 +1,31 @@
 ---
-import Desktop from "../desktop/Desktop.tsx";
+/**
+ * The site: one page built from the same content as the desktop (D10, D36), which phones and visitors
+ * without JavaScript read; on a wide screen with a mouse the desktop starts over it.
+ */
+import DesktopGate from "../desktop/DesktopGate.tsx";
+import { MYKDE_DESCRIPTION } from "../apps/mykdeCopy";
+import { ABOUT_ME } from "../apps/aboutMe";
+import { releaseDate } from "../apps/MyKde";
+import release from "../generated/release.json";
+import { cssVars, defaultAccent, theme } from "../theme/mykde";
+import "../fonts.css";
+import "../page/page.css";
+
+const decls = (variant: "dark" | "light") =>
+  Object.entries(cssVars(theme(variant, defaultAccent)))
+    .map(([k, v]) => `${k}:${v}`)
+    .join(";");
+const colours = `:root{${decls("dark")};color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-variant="dark"]){${decls("light")};color-scheme:light}}
+:root[data-variant="light"]{${decls("light")};color-scheme:light}`;
+
+// the README's own comments in the faint colour, as Konsole would show them after `#`
+const install = release.install.split("\n").map((line) => {
+  const i = line.indexOf("#");
+  return i < 0 ? { code: line, note: "" } : { code: line.slice(0, i), note: line.slice(i) };
+});
+const DESKTOP = "(min-width: 1024px) and (min-height: 600px) and (pointer: fine)";
 ---
 <!doctype html>
 <html lang="en">
@@ -7,10 +33,74 @@ import Desktop from "../desktop/Desktop.tsx";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Dogus Peynirci</title>
+    <meta name="description" content="Dogus Peynirci's open source projects, starting with my-kde, a KDE Plasma 6 theme." />
+    <style is:inline set:html={colours}></style>
   </head>
   <body>
-    <main>
-      <Desktop client:only="react" />
-    </main>
+    <div class="page">
+      <header class="page-bar">
+        <span class="page-site">doguspeynirci.com</span>
+        <button type="button" class="page-switch" data-js data-switch hidden aria-label="Switch between dark and light">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 1.6v10.8A5.4 5.4 0 018 2.6z"></path></svg>
+        </button>
+      </header>
+      <main>
+      <div class="page-hero">
+        <h1>Dogus Peynirci</h1>
+        <p>Open source projects. On a wide screen with a mouse, this site is a KDE Plasma desktop in my-kde.</p>
+      </div>
+      <div class="page-main">
+        <article class="card" aria-labelledby="mykde">
+          <div class="card-head">
+            <svg width="44" height="44" viewBox="0 0 56 56" aria-hidden="true">
+              <rect width="56" height="56" rx="14" fill="var(--control-fill)"></rect>
+              <rect x="10" y="12" width="36" height="4" rx="1" fill="#ffffff"></rect>
+              <rect x="10" y="19" width="6" height="25" rx="1.5" fill="#ffffff" opacity=".7"></rect>
+              <rect x="19" y="19" width="27" height="25" rx="3" fill="#ffffff"></rect>
+            </svg>
+            <div>
+              <h2 id="mykde">my-kde</h2>
+              <p class="card-meta"><span class="page-dot" aria-hidden="true"></span>v{release.version}, released {releaseDate(release.date)} · {release.license}</p>
+            </div>
+          </div>
+          <p class="card-text">{MYKDE_DESCRIPTION}</p>
+          <picture>
+            <source media="(prefers-color-scheme: light)" srcset="/mykde/screenshots/light-dock.jpg" data-shot-source />
+            <img class="shot" src="/mykde/screenshots/dark-dock.jpg" alt="my-kde with the dock" width="1920" height="1080" loading="lazy" data-shot />
+          </picture>
+          <div class="page-seg" role="group" aria-label="Screenshot" data-js hidden>
+            <button type="button" data-shot-pick="dark">Dark</button>
+            <button type="button" data-shot-pick="light">Light</button>
+          </div>
+          <div class="install-head">
+            <h3>Install and update</h3>
+            <button type="button" class="copy" data-js data-copy hidden>Copy</button>
+          </div>
+          <pre class="install" tabindex="0" data-install={release.install}>{install.map((l, i) => (
+            <Fragment>{l.code}{l.note && <span class="note">{l.note}</span>}{i < install.length - 1 && "\n"}</Fragment>
+          ))}</pre>
+          <div class="card-links">
+            <a class="link-button page-primary" href="https://github.com/dogusp/my-kde">Source</a>
+            <a class="link-button" href="https://github.com/dogusp/my-kde/blob/main/CHANGELOG.md">Changelog</a>
+          </div>
+        </article>
+        {ABOUT_ME.length > 0 && (
+          <section class="card" aria-labelledby="about">
+            <h2 id="about">About me</h2>
+            {ABOUT_ME.map((p) => <p class="card-text">{p}</p>)}
+          </section>
+        )}
+      </div>
+      </main>
+      <footer class="page-foot">
+        <a href="https://github.com/dogusp/my-site">This site's source</a>
+        <span>GPL-3.0-or-later. Ubuntu Sans and Ubuntu Sans Mono: Ubuntu Font Licence. Yaru icons: CC BY-SA 4.0.</span>
+      </footer>
+    </div>
+    <DesktopGate client:media={DESKTOP} />
+    <script>
+      import { setupPage } from "../page/page.ts";
+      setupPage();
+    </script>
   </body>
 </html>
