@@ -10,10 +10,13 @@ is built the way it is: [docs/DECISIONS.md](docs/DECISIONS.md).
 ## Build
 
 Needs Node 26 and Python 3. my-kde is a submodule pinned to its release tag, and its own build runs first.
+The fonts become WOFF2 and the wallpaper is sized to the screen with fontTools and Pillow, from a virtual
+environment in `.venv`.
 
 ```bash
 git clone --recurse-submodules https://github.com/dogusp/my-site.git
 cd my-site
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 npm ci
 npm run dev
 ```
@@ -23,7 +26,7 @@ npm run dev
 | `npm run build` | builds my-kde, then the site into `dist/` |
 | `npm run check` | type check (TypeScript 7) |
 | `npm test` | unit tests (Vitest) |
-| `npm run e2e` | browser tests with an accessibility check (Playwright, axe), on the built site |
+| `npm run e2e` | browser tests with an accessibility check (Playwright, axe) and the 1.5 MB first-load budget, on the built site |
 
 ## Licence
 

@@ -35,6 +35,8 @@ const DESKTOP = "(min-width: 1024px) and (min-height: 600px) and (pointer: fine)
     <title>Dogus Peynirci</title>
     <meta name="description" content="Dogus Peynirci's open source projects, starting with my-kde, a KDE Plasma 6 theme." />
     <style is:inline set:html={colours}></style>
+    {/* the desktop will start: hide the page before it loads its pictures (DesktopGate shows it again if not) */}
+    <script is:inline define:vars={{ DESKTOP }}>if (matchMedia(DESKTOP).matches) document.documentElement.dataset.mode = "desktop";</script>
   </head>
   <body>
     <div class="page">

@@ -58,7 +58,7 @@ button[hidden] {
   justify-content: flex-end;
   padding: 0 16px 14px;
   /* the wallpaper is near black in both variants (my-kde's Obsidian), so the text on it is light */
-  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover no-repeat;
+  background: #0a0b0d url("/mykde/wallpaper-1920.jpg") center / cover no-repeat;
   color: #e6e9ef;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }

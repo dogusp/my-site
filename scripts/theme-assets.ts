@@ -141,13 +141,18 @@ for (const [variant, set] of [["dark", "my-kde-ion"], ["light", "my-kde-ion-ligh
 mkdirSync(join(out, "fonts"), { recursive: true });
 const fonts = join(mykde, "src", "fonts");
 const FONTS: Record<string, string> = {
-  "UbuntuSans[wdth,wght].ttf": "ubuntu-sans.ttf",
-  "UbuntuSans-Italic[wdth,wght].ttf": "ubuntu-sans-italic.ttf",
-  "UbuntuSansMono[wght].ttf": "ubuntu-sans-mono.ttf",
-  "UbuntuSansMono-Italic[wght].ttf": "ubuntu-sans-mono-italic.ttf",
-  "UbuntuFont-LICENCE.txt": "UbuntuFont-LICENCE.txt",
+  "UbuntuSans[wdth,wght].ttf": "ubuntu-sans.woff2",
+  "UbuntuSans-Italic[wdth,wght].ttf": "ubuntu-sans-italic.woff2",
+  "UbuntuSansMono[wght].ttf": "ubuntu-sans-mono.woff2",
+  "UbuntuSansMono-Italic[wght].ttf": "ubuntu-sans-mono-italic.woff2",
 };
-for (const [from, to] of Object.entries(FONTS)) copy(join(fonts, from), join(out, "fonts", to));
+// fontTools and Pillow (requirements.txt), from the project's .venv when there is one (D37)
+const python = existsSync(join(root, ".venv", "bin", "python")) ? join(root, ".venv", "bin", "python") : "python3";
+const compressCache = join(root, "node_modules", ".cache", "my-site-compress");
+const compress = (...args: string[]) =>
+  execFileSync(python, ["-I", join(root, "scripts", "compress.py"), compressCache, ...args], { stdio: "inherit" });
+compress("fonts", ...Object.entries(FONTS).map(([from, to]) => `${join(fonts, from)}:${join(out, "fonts", to)}`));
+copy(join(fonts, "UbuntuFont-LICENCE.txt"), join(out, "fonts", "UbuntuFont-LICENCE.txt"));
 
 // my-kde's own screenshots, as its README shows them
 mkdirSync(join(out, "screenshots"), { recursive: true });
@@ -157,7 +162,7 @@ for (const f of ["dark.jpg", "light.jpg", "dark-dock.jpg", "light-dock.jpg"])
 const images = join(build, "wallpaper", "my-kde", "contents", "images");
 const wallpaper = readdirSync(images).find((f) => f.endsWith(".jpg"));
 if (!wallpaper) fail("no wallpaper image in " + images);
-copy(join(images, wallpaper), join(out, "wallpaper.jpg"));
+compress("wallpaper", join(images, wallpaper), out);
 
 // ---------------------------------------------------------------- glyphs
 type Glyph = { viewBox: string; body: string };

@@ -823,7 +823,7 @@ button.tray-item:active {
   aspect-ratio: 16 / 10;
   border-radius: 6px;
   overflow: hidden;
-  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover;
+  background: #0a0b0d url("/mykde/wallpaper-1920.jpg") center / cover;
   box-shadow: 0 0 0 1px var(--border);
 }
 .theme-preview span {
@@ -1648,7 +1648,7 @@ a.button {
 .lock-wall {
   position: absolute;
   inset: -40px;
-  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover no-repeat;
+  background: #0a0b0d var(--wallpaper) center / cover no-repeat;
   transition: filter 0.25s ease-out;
 }
 .lock.prompt .lock-wall {
@@ -1756,7 +1756,7 @@ a.button {
 /* Plasma's Blur background: the same picture, cropped to fill and blurred, around the real one */
 .wallpaper-blur {
   inset: -60px;
-  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover no-repeat;
+  background: #0a0b0d url("/mykde/wallpaper-1920.jpg") center / cover no-repeat;
   filter: blur(30px);
 }
 
@@ -1869,7 +1869,7 @@ a.button {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover;
+  background: #0a0b0d url("/mykde/wallpaper-1920.jpg") center / cover;
 }
 .wallpaper-author {
   color: var(--fg-soft);

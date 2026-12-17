@@ -4,7 +4,7 @@ import { Dock } from "./Dock";
 import { Calendar, TrayPopup } from "./BarPopups";
 import { Launcher } from "./Launcher";
 import { Lock } from "./Lock";
-import { WallpaperLayer } from "./WallpaperLayer";
+import { screenUrl, WallpaperLayer } from "./WallpaperLayer";
 import { useDesktop } from "./store";
 import { Switcher } from "./Switcher";
 import { TopBar } from "./TopBar";
@@ -80,6 +80,7 @@ export default function Desktop() {
   const screen = useDesktop((s) => s.screen);
   const popup = useDesktop((s) => s.popup);
   const wakeTo = useDesktop((s) => s.wakeTo);
+  const [wallpaper] = useState(() => `url("${screenUrl()}")`);
   const setViewport = useDesktop((s) => s.setViewport);
   const shutDown = useDesktop((s) => s.shutDown);
 
@@ -104,7 +105,7 @@ export default function Desktop() {
       data-desktop
       data-ready={ready || undefined}
       className={"desktop" + (dock ? " has-dock" : "")}
-      style={{ ...cssVars(theme(variant, accent)), colorScheme: variant } as CSSProperties}
+      style={{ ...cssVars(theme(variant, accent)), colorScheme: variant, "--wallpaper": wallpaper } as CSSProperties}
     >
       <WallpaperLayer />
       {/* a stable DOM order (moving a node takes its focus away); the stack is the z-index */}
