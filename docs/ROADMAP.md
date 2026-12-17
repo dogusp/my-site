@@ -14,7 +14,7 @@ owner has approved it and this file says so.
 | S5 | Phone version | approved 2026-12-17 (D36) |
 | S6 | The bar's popups and the lock screen: notifications, the calendar, my-kde's lock screen (D20, D23); System Settings › Wallpaper and About this site | approved 2026-12-17 (D32–D35) |
 | S7 | The owner: Welcome Center, the card on the wallpaper, the CV in Okular (D39–D41); Firefox (D42) | approved 2026-12-17; Firefox by description, its board added after the build |
-| S8 | GitHub in the desktop's Firefox (D44) | not started |
+| S8 | GitHub in the desktop's Firefox (D44): the profile and a repository's README | drawn 2026-12-17, waits for the owner's approval and the question on the profile board (all four public repositories, or only my-kde and my-site) |
 
 ## Outside this repo
 
