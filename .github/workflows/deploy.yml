@@ -53,6 +53,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+      # the same steps as CI, in the same order: my-kde's build and the site's generated assets first
+      - name: Build my-kde (tools/build.py) and the site's assets
+        run: npm run theme
       - run: npm run check
       - run: npm test
       # the build prints the CV to a PDF with Playwright's Chromium (D41)
