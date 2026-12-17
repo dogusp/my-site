@@ -7,6 +7,7 @@ import { useDesktop, WALLPAPER, type Fill, type Wallpaper } from "../desktop/sto
 import { AppIcon } from "../desktop/AppIcon";
 import { Glyph } from "../desktop/Glyph";
 import { ABOUT_ME } from "./aboutMe";
+import { openUrl } from "./links";
 import { PAGES, useSettings } from "./settingsStore";
 
 /** System Settings (D11): Global Theme (S2), Wallpaper (D34) and About this site (D35). */
@@ -301,7 +302,13 @@ function AboutPage() {
           <div>
             <div className="about-name">doguspeynirci.com</div>
             <div className="soft">A KDE Plasma desktop that runs in the browser, dressed in my-kde.</div>
-            <a href="https://github.com/dogusp/my-site" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://github.com/dogusp/my-site"
+              onClick={(e) => {
+                e.preventDefault();
+                openUrl(e.currentTarget.href);
+              }}
+            >
               https://github.com/dogusp/my-site
             </a>
           </div>

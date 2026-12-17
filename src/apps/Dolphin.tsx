@@ -1,7 +1,7 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Glyph, type GlyphName } from "../desktop/Glyph";
 import { Icon } from "../desktop/AppIcon";
-import { dolphinDate, fileIcon, HOME, humanSize, load, permissions, type Fs, type Node } from "../fs/fs";
+import { CV_FILE, dolphinDate, fileIcon, HOME, humanSize, load, permissions, type Fs, type Node } from "../fs/fs";
 import { useDolphin, type Pane } from "./dolphinStore";
 import { openIn } from "./open";
 
@@ -110,6 +110,7 @@ function View({ fs, index, live }: { fs: Fs | null; index: number; live: boolean
 
   function open(n: Node) {
     if (n.type === "dir") go(n.path, index);
+    else if (n.path === CV_FILE) openIn("okular");
     else if (n.content !== undefined) openIn("kate", n.path);
   }
 

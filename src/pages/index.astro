@@ -6,6 +6,7 @@
 import DesktopGate from "../desktop/DesktopGate.tsx";
 import { MYKDE_DESCRIPTION } from "../apps/mykdeCopy";
 import { ABOUT_ME } from "../apps/aboutMe";
+import { CV_PDF, LINKS, ROLE } from "../content/profile";
 import { releaseDate } from "../apps/MyKde";
 import release from "../generated/release.json";
 import { cssVars, defaultAccent, theme } from "../theme/mykde";
@@ -36,7 +37,7 @@ const DESKTOP = "(min-width: 1024px) and (min-height: 600px) and (pointer: fine)
     <meta name="description" content="Dogus Peynirci's open source projects, starting with my-kde, a KDE Plasma 6 theme." />
     <style is:inline set:html={colours}></style>
     {/* the desktop will start: hide the page before it loads its pictures (DesktopGate shows it again if not) */}
-    <script is:inline define:vars={{ DESKTOP }}>if (matchMedia(DESKTOP).matches) document.documentElement.dataset.mode = "desktop";</script>
+    <script is:inline define:vars={{ DESKTOP }}>if (matchMedia(DESKTOP).matches && window.self === window.top) document.documentElement.dataset.mode = "desktop";</script>
   </head>
   <body>
     <div class="page">
@@ -89,7 +90,13 @@ const DESKTOP = "(min-width: 1024px) and (min-height: 600px) and (pointer: fine)
         {ABOUT_ME.length > 0 && (
           <section class="card" aria-labelledby="about">
             <h2 id="about">About me</h2>
+            <p class="card-meta">{ROLE}</p>
             {ABOUT_ME.map((p) => <p class="card-text">{p}</p>)}
+            <p class="card-links">
+              <a href={LINKS.linkedin}>LinkedIn</a>
+              <a href={LINKS.github}>GitHub</a>
+              <a href={CV_PDF}>CV (PDF)</a>
+            </p>
           </section>
         )}
       </div>

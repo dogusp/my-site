@@ -1930,3 +1930,539 @@ a.button {
   font-size: 13.33px;
   color: var(--fg-soft);
 }
+
+/* ---------------------------------------------------------------- the owner (D39 to D41) */
+
+.avatar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--control-fill);
+  color: #ffffff;
+  font-weight: 600;
+}
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+.welcome-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.flat-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+.flat-button:hover {
+  background: var(--hover);
+}
+.flat-button:active {
+  background: var(--press);
+}
+
+/* Welcome Center (plasma-welcome 6.8.4): header, page, footer */
+.welcome {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.welcome-header {
+  flex: 0 0 46px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px 0 20px;
+  background: var(--header);
+  border-top: 1px solid var(--border);
+}
+.welcome-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 400;
+}
+.welcome-header .icon-button {
+  margin-left: auto;
+}
+.welcome-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  overflow: auto;
+}
+.welcome-page p {
+  margin: 0;
+}
+.welcome-me {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.welcome-me h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.welcome-me p {
+  margin-top: 2px;
+}
+.welcome-foot {
+  margin-top: auto !important;
+  text-align: center;
+  font-size: 13px;
+}
+.welcome-app {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+.welcome-app:hover {
+  background: var(--hover);
+}
+.welcome-app-name {
+  font-size: 16px;
+}
+.welcome-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.welcome-footer {
+  position: relative;
+  flex: 0 0 52px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: var(--header);
+  border-top: 1px solid var(--border);
+}
+.welcome-dots {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+}
+.welcome-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--faint);
+}
+.welcome-dots span.on {
+  background: var(--accent);
+}
+.welcome-nav {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+/* the card on the wallpaper, under every window (the approved board: 84, 652 at 1440 x 900) */
+.about-card {
+  position: absolute;
+  left: 32px;
+  bottom: 48px;
+  z-index: 0;
+  box-sizing: border-box;
+  width: 490px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  backdrop-filter: blur(20px);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.desktop.has-dock .about-card {
+  left: calc(52px + 32px);
+}
+.about-card p {
+  margin: 0;
+}
+.about-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.about-card h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+/* Okular 26.12.0 */
+.okular {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg1);
+}
+.menubar {
+  position: relative;
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  background: var(--header);
+}
+.menubar > button,
+.menubar-item {
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+.menubar > button:hover,
+.menubar > button.open {
+  background: var(--hover);
+}
+.okular-menu {
+  position: absolute;
+  left: 4px;
+  top: 28px;
+  z-index: 10;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--popup);
+  backdrop-filter: blur(20px);
+}
+.okular-menu > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.okular-menu > *:hover {
+  background: var(--selection);
+}
+.okular-menu span {
+  flex: 1;
+}
+.okular-menu kbd {
+  font: inherit;
+  color: var(--muted);
+}
+.okular-toolbar {
+  position: relative;
+  flex: 0 0 38px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  background: var(--header);
+  border-bottom: 1px solid var(--border);
+}
+.okular-toolbar .checked,
+.okular-tabs .checked {
+  background: var(--bg3);
+}
+.okular-zoom {
+  min-width: 120px;
+  text-align: left;
+}
+.okular-tool {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.okular-pages {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--soft);
+}
+.okular-pages svg {
+  color: var(--faint);
+}
+.okular-page {
+  display: flex;
+  width: 30px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: var(--bg0);
+  color: var(--fg);
+}
+.okular-toolbar > .okular-tool.checked {
+  margin-left: auto;
+}
+.okular-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.okular-side {
+  flex: 0 0 236px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-right: 1px solid var(--border);
+}
+.okular-tabs {
+  display: flex;
+  justify-content: space-around;
+}
+.okular-tabs span {
+  display: flex;
+  width: 56px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+}
+.okular-tabs .accent {
+  color: var(--accent);
+}
+.okular-side h3 {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 400;
+}
+.okular-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.okular-search span {
+  flex: 1;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--bg0);
+  color: var(--muted);
+}
+.okular-thumb {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--selection);
+}
+.okular-thumb-page {
+  width: 159px;
+  height: 225px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+}
+.okular-view {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 8px 20px 20px;
+  background: var(--bg0);
+  text-align: center;
+}
+.okular-sheet {
+  display: inline-block;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Firefox 162: client-side decorations, the tab strip is the title bar */
+.firefox {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg0);
+}
+.firefox-tabs {
+  position: relative;
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 130px 0 40px;
+  background: var(--header);
+}
+.firefox-tabs .titlebar-buttons {
+  top: 8px;
+}
+.firefox-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 216px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 4px 0 10px;
+  border-radius: 6px;
+  background: var(--bg3);
+  font-size: 13px;
+}
+.firefox-tab span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.firefox-tab-close {
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+}
+.firefox-tab-close:hover {
+  background: var(--hover);
+}
+.firefox-new {
+  display: flex;
+  padding: 6px;
+}
+.firefox-nav {
+  flex: 0 0 40px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+}
+.firefox-nav .icon-button:disabled {
+  color: var(--faint);
+  background: transparent;
+}
+.firefox-tool {
+  display: flex;
+  padding: 6px;
+}
+.firefox-url {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 0 8px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--bg0);
+  color: var(--soft);
+}
+.firefox-url input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+.firefox-url:focus-within {
+  outline: 2px solid var(--accent);
+}
+.firefox-page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--bg0);
+}
+.firefox-page iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+}
+.firefox-error {
+  display: flex;
+  gap: 40px;
+  max-width: 720px;
+  margin: 140px auto 0;
+  padding: 0 40px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.firefox-error > svg {
+  flex: 0 0 auto;
+  color: var(--faint);
+}
+.firefox-error h1 {
+  margin: 0 0 16px;
+  font-size: 26px;
+  font-weight: 600;
+}
+.firefox-error p {
+  margin: 0 0 24px;
+  color: var(--soft);
+}

@@ -28,10 +28,11 @@ jobs:
         run: npm run theme
       - run: npm run check
       - run: npm test
+      # the build prints the CV to a PDF with Playwright's Chromium (D41)
+      - run: npx playwright install --with-deps chromium
       - run: npm run build
       - name: Cloudflare's view of the build (no upload, no credentials)
         run: npx wrangler deploy --dry-run
-      - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - if: failure()
         uses: actions/upload-artifact@v7

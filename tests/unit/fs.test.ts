@@ -44,8 +44,11 @@ describe("paths", () => {
     expect(fileIcon(fs.nodes.get(`${REPO}/README.md`)!)).toBe("text-markdown");
     expect(fileIcon(fs.nodes.get(`${REPO}/LICENSE`)!)).toBe("text-x-copying");
   });
-  it("puts the repository under a Fedora home", () => {
-    expect(fs.children.get(HOME)!.map((n) => n.name)).toEqual(["Downloads", "my-kde"]);
+  it("puts the repository under a Fedora home, with the CV in Documents", () => {
+    expect(fs.children.get(`${HOME}/Documents`)!.map((n) => n.name)).toEqual(["Dogus-Peynirci-CV.pdf"]);
+    expect(fileIcon(fs.nodes.get(`${HOME}/Documents`)!)).toBe("folder-documents");
+    expect(fileIcon(fs.nodes.get(`${HOME}/Documents/Dogus-Peynirci-CV.pdf`)!)).toBe("application-pdf");
+    expect(fs.children.get(HOME)!.map((n) => n.name)).toEqual(["Documents", "Downloads", "my-kde"]);
   });
 });
 

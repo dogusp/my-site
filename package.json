@@ -11,7 +11,7 @@
     "predev": "npm run theme",
     "dev": "astro dev",
     "prebuild": "npm run theme",
-    "build": "astro build",
+    "build": "astro build && node scripts/cv-pdf.ts",
     "preview": "astro preview",
     "check": "astro sync && tsc --noEmit",
     "test": "vitest run",

@@ -9,7 +9,8 @@ import { expect, test } from "@playwright/test";
 const BUDGET = 1.5 * 1024 * 1024;
 const TEXT = /\.(js|css|json|svg|html|txt)$|\/$/;
 
-test.use({ viewport: { width: 1440, height: 900 } });
+// a first visit: Welcome Center opens too
+test.use({ viewport: { width: 1440, height: 900 }, storageState: { cookies: [], origins: [] } });
 
 test("the desktop's first load stays within 1.5 MB", async ({ page }) => {
   const sizes: { url: string; bytes: number }[] = [];

@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { createContext, useContext, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { APPS, type AppId } from "./apps";
 import { Dolphin } from "../apps/Dolphin";
 import { Kate } from "../apps/Kate";
@@ -6,6 +6,9 @@ import { Konsole } from "../apps/Konsole";
 import { useTitle } from "../apps/titles";
 import { MyKde } from "../apps/MyKde";
 import { Settings } from "../apps/Settings";
+import { WelcomeCenter } from "../apps/WelcomeCenter";
+import { Okular } from "../apps/Okular";
+import { Firefox } from "../apps/Firefox";
 import { Glyph } from "./Glyph";
 import { clampRect, MIN, useDesktop, workArea, type Rect } from "./store";
 
@@ -16,6 +19,9 @@ export function AppBody({ app, live = true }: { app: AppId; live?: boolean }): R
   if (app === "kate") return <Kate live={live} />;
   if (app === "settings") return <Settings />;
   if (app === "mykde") return <MyKde />;
+  if (app === "welcome") return <WelcomeCenter />;
+  if (app === "okular") return <Okular />;
+  if (app === "firefox") return <Firefox live={live} />;
   return null;
 }
 
@@ -40,48 +46,72 @@ interface FrameProps {
 type Edge = "l" | "r" | "b" | "bl" | "br";
 const EDGES: Edge[] = ["l", "r", "b", "bl", "br"];
 
-/** A window as my-kde's decoration draws it: no frame, no shadow, a 34 px title bar with Aurorae's glyphs. */
+interface Frame {
+  live?: FrameProps["live"];
+  maximized?: boolean;
+}
+const FrameContext = createContext<Frame>({});
+
+/** The minimize, maximize and close buttons, with Aurorae's glyphs: in the title bar, or in a CSD app's own. */
+export function TitleButtons() {
+  const { live, maximized } = useContext(FrameContext);
+  return (
+    <span className="titlebar-buttons" aria-hidden={live ? undefined : true}>
+      <button type="button" aria-label="Minimize" title="Minimize" tabIndex={live ? 0 : -1} onClick={live?.minimize}>
+        <Glyph name="window-minimize" />
+      </button>
+      <button
+        type="button"
+        aria-label={maximized ? "Restore" : "Maximize"}
+        title={maximized ? "Restore" : "Maximize"}
+        tabIndex={live ? 0 : -1}
+        onClick={live?.maximize}
+      >
+        <Glyph name={maximized ? "window-restore" : "window-maximize"} />
+      </button>
+      <button type="button" aria-label="Close" title="Close" tabIndex={live ? 0 : -1} onClick={live?.close}>
+        <Glyph name="window-close" />
+      </button>
+    </span>
+  );
+}
+
+/** What a CSD app's own title area takes: the window's drag, and the double click that maximizes. */
+export function useTitleHandlers() {
+  const { live } = useContext(FrameContext);
+  return { onPointerDown: live?.onTitlePointerDown, onDoubleClick: live?.onTitleDoubleClick };
+}
+
+/**
+ * A window as my-kde's decoration draws it: no frame, no shadow, a 34 px title bar with Aurorae's glyphs.
+ * An app with client-side decorations (Firefox) draws its own and puts TitleButtons in it.
+ */
 export function WindowFrame({ app, rect, active, maximized, live, style }: FrameProps) {
   const title = useTitle(app);
+  const csd = APPS[app].csd;
   return (
-    <section
-      className={"window" + (active ? " active" : "") + (maximized ? " maximized" : "")}
-      aria-label={APPS[app].name}
-      style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, ...style }}
-      onPointerDownCapture={live?.onFocus}
-    >
-      <div
-        className="titlebar"
-        onPointerDown={live?.onTitlePointerDown}
-        onDoubleClick={live?.onTitleDoubleClick}
+    <FrameContext.Provider value={{ live, maximized }}>
+      <section
+        className={"window" + (active ? " active" : "") + (maximized ? " maximized" : "") + (csd ? " csd" : "")}
+        aria-label={APPS[app].name}
+        style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, ...style }}
+        onPointerDownCapture={live?.onFocus}
       >
-        <span className="titlebar-text">{title}</span>
-        <span className="titlebar-buttons" aria-hidden={live ? undefined : true}>
-          <button type="button" aria-label="Minimize" title="Minimize" tabIndex={live ? 0 : -1} onClick={live?.minimize}>
-            <Glyph name="window-minimize" />
-          </button>
-          <button
-            type="button"
-            aria-label={maximized ? "Restore" : "Maximize"}
-            title={maximized ? "Restore" : "Maximize"}
-            tabIndex={live ? 0 : -1}
-            onClick={live?.maximize}
-          >
-            <Glyph name={maximized ? "window-restore" : "window-maximize"} />
-          </button>
-          <button type="button" aria-label="Close" title="Close" tabIndex={live ? 0 : -1} onClick={live?.close}>
-            <Glyph name="window-close" />
-          </button>
-        </span>
-      </div>
-      <div className="window-body">
-        <AppBody app={app} live={!!live} />
-      </div>
-      {live &&
-        EDGES.map((edge) => (
-          <span key={edge} className={"resize " + edge} onPointerDown={(e) => live.onResizePointerDown(e, edge)} />
-        ))}
-    </section>
+        {!csd && (
+          <div className="titlebar" onPointerDown={live?.onTitlePointerDown} onDoubleClick={live?.onTitleDoubleClick}>
+            <span className="titlebar-text">{title}</span>
+            <TitleButtons />
+          </div>
+        )}
+        <div className="window-body">
+          <AppBody app={app} live={!!live} />
+        </div>
+        {live &&
+          EDGES.map((edge) => (
+            <span key={edge} className={"resize " + edge} onPointerDown={(e) => live.onResizePointerDown(e, edge)} />
+          ))}
+      </section>
+    </FrameContext.Provider>
   );
 }
 

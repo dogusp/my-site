@@ -2,6 +2,8 @@ import release from "../generated/release.json";
 import { AppIcon } from "../desktop/AppIcon";
 import { useDesktop } from "../desktop/store";
 import { openIn } from "./open";
+import { openUrl } from "./links";
+import { LINKS } from "../content/profile";
 import { REPO } from "../fs/fs";
 import { MYKDE_DESCRIPTION } from "./mykdeCopy";
 
@@ -40,9 +42,9 @@ export function MyKde() {
         <button type="button" className="button" onClick={() => openIn("kate", `${REPO}/CHANGELOG.md`)}>
           Changelog
         </button>
-        <a className="button" href="https://github.com/dogusp/my-kde" target="_blank" rel="noopener noreferrer">
+        <button type="button" className="button" onClick={() => openUrl(LINKS.mykde)}>
           Source
-        </a>
+        </button>
       </div>
     </div>
   );

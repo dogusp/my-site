@@ -1,0 +1,93 @@
+/* The CV (D41): a white A4 page in my-kde's fonts, the accent Blue for headings and links, in light and
+   dark alike: it is a document, printed as it shows. */
+.cv {
+  box-sizing: border-box;
+  width: 794px;
+  min-height: 1123px;
+  padding: 68px 68px 60px;
+  background: #ffffff;
+  color: #232831;
+  font-family: "Ubuntu Sans", sans-serif;
+  font-size: 13.3px;
+  line-height: 1.45;
+  text-align: left;
+}
+.cv a {
+  color: #005ab8;
+  text-decoration: none;
+}
+.cv b {
+  font-weight: 600;
+}
+.cv p {
+  margin: 0;
+}
+.cv-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #0073e5;
+}
+.cv-avatar {
+  display: flex;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #0070e0;
+  color: #ffffff;
+  font-size: 27px;
+  font-weight: 600;
+}
+.cv h1 {
+  margin: 0;
+  font-size: 29px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.cv-role {
+  margin-top: 3px !important;
+  font-size: 15px;
+  color: #3a414c;
+}
+.cv-links {
+  margin-left: auto !important;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.cv h2 {
+  margin: 20px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #005ab8;
+}
+.cv-job {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 2px 14px;
+  margin: 0 0 11px;
+}
+.cv-when,
+.cv-where {
+  color: #565d6a;
+  font-size: 12px;
+}
+.cv-when {
+  padding-top: 1px;
+}
+.cv-roles {
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid #c5ccd6;
+}
+.cv-roles li {
+  margin: 0 0 6px;
+  padding-left: 11px;
+}

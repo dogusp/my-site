@@ -6,7 +6,15 @@ export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: "http://localhost:4322" },
+  // Welcome Center opens on a first visit only (D39): the tests start as a returning visitor, and the
+  // ones about the first visit start without storage
+  use: {
+    baseURL: "http://localhost:4322",
+    storageState: {
+      cookies: [],
+      origins: [{ origin: "http://localhost:4322", localStorage: [{ name: "my-site:welcomed", value: "1" }] }],
+    },
+  },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: { command: "npm run preview -- --ignore-lock --port 4322", url: "http://localhost:4322", reuseExistingServer: !process.env.CI },
 });

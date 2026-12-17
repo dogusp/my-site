@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
 import { cssVars, theme } from "../theme/mykde";
+import { AboutCard } from "./AboutCard";
 import { Dock } from "./Dock";
 import { Calendar, TrayPopup } from "./BarPopups";
 import { Launcher } from "./Launcher";
@@ -108,6 +109,7 @@ export default function Desktop() {
       style={{ ...cssVars(theme(variant, accent)), colorScheme: variant, "--wallpaper": wallpaper } as CSSProperties}
     >
       <WallpaperLayer />
+      <AboutCard />
       {/* a stable DOM order (moving a node takes its focus away); the stack is the z-index */}
       {[...windows].sort((a, b) => a.app.localeCompare(b.app)).map((w) =>
         w.desktop !== desktop ? null : (

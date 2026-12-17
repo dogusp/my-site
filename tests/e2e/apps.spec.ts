@@ -39,7 +39,11 @@ test("my-kde shows its release and the screenshot of the current theme", async (
   const app = page.locator('.window[aria-label="my-kde"]');
   await expect(app.getByText("v2.4.5, released 17 Dec 2026 · GPL-3.0-or-later")).toBeVisible();
   await expect(app.getByRole("img", { name: "my-kde, dark, with the dock" })).toBeVisible();
-  await expect(app.getByRole("link", { name: "Source" })).toHaveAttribute("href", "https://github.com/dogusp/my-kde");
+  // a link opens in Firefox, as on the desktop it copies (D42)
+  await app.getByRole("button", { name: "Source" }).click();
+  await expect(page.getByRole("region", { name: "Firefox" }).getByRole("textbox", { name: "Address" })).toHaveValue(
+    "https://github.com/dogusp/my-kde",
+  );
 });
 
 test("Wallpaper: positioning applies to the desktop; Defaults and Reset (D34)", async ({ page }) => {

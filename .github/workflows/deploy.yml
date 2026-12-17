@@ -55,8 +55,9 @@ jobs:
       - run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
       - run: npm run check
       - run: npm test
-      - run: npm run build
+      # the build prints the CV to a PDF with Playwright's Chromium (D41)
       - run: npx playwright install --with-deps chromium
+      - run: npm run build
       - run: npm run e2e
       - name: Upload to Cloudflare
         run: npx wrangler deploy

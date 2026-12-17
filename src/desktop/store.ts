@@ -143,10 +143,32 @@ export function placement(app: AppId, area: Rect, open: number): Rect {
 }
 
 /**
- * The desktop as the page opens: the approved S2 board (1440 x 900) at the visitor's size. System
- * Settings is in front, my-kde beside it, Konsole behind both.
+ * Welcome Center opens by itself once, on the first visit, as plasma-welcome does after the first login
+ * (D39). The one thing kept between visits (an exception to D23): that it has been shown.
  */
-export function opening(viewport: Viewport): Data {
+const WELCOMED = "my-site:welcomed";
+export function welcomed(): boolean {
+  try {
+    // no storage (the server, the unit tests): nothing to welcome
+    return !globalThis.localStorage || globalThis.localStorage.getItem(WELCOMED) === "1";
+  } catch {
+    return true;
+  }
+}
+export function markWelcomed(): void {
+  try {
+    globalThis.localStorage?.setItem(WELCOMED, "1");
+  } catch {
+    // private browsing without storage: it opens again next time
+  }
+}
+
+/**
+ * The desktop as the page opens: the approved S2 board (1440 x 900) at the visitor's size. System
+ * Settings is in front, my-kde beside it, Konsole behind both; on the first visit Welcome Center is in
+ * front of them all (the approved board, D39).
+ */
+export function opening(viewport: Viewport, welcome = false): Data {
   const sx = viewport.w / 1440;
   const sy = viewport.h / 900;
   const base = { dock: true, viewport };
@@ -164,8 +186,13 @@ export function opening(viewport: Viewport): Data {
     dock: true,
     wallpaper: WALLPAPER,
     viewport,
-    windows: [at("konsole", 600, 600, 720, 270), at("mykde", 916, 64, 492, 520), at("settings", 84, 64, 800, 560)],
-    active: "settings",
+    windows: [
+      at("konsole", 600, 600, 720, 270),
+      at("mykde", 916, 64, 492, 520),
+      at("settings", 84, 64, 800, 560),
+      ...(welcome ? [at("welcome", (viewport.w - 670) / 2 / sx, 150, 670, 635)] : []),
+    ],
+    active: welcome ? "welcome" : "settings",
     desktop: 0,
     launcher: false,
     switcher: null,
@@ -361,6 +388,6 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
 
   shutDown() {
     for (const reset of resets.values()) reset();
-    set(opening(get().viewport));
+    set(opening(get().viewport, !welcomed()));
   },
 }));

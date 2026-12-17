@@ -7,6 +7,7 @@ export const USER = "dogus";
 export const HOST = "fedora";
 export const HOME = `/home/${USER}`;
 export const REPO = `${HOME}/my-kde`;
+export const CV_FILE = `${HOME}/Documents/Dogus-Peynirci-CV.pdf`;
 
 export interface Node {
   path: string;
@@ -47,8 +48,10 @@ export function build(tree: Tree): Fs {
   const nodes = new Map<string, Node>();
   const release = tree.entries.find((e) => e.p === "")!.m;
   // the folders above the repository take the release's date: the clone was made then
-  for (const p of ["/", "/home", HOME, `${HOME}/Downloads`])
+  for (const p of ["/", "/home", HOME, `${HOME}/Documents`, `${HOME}/Downloads`])
     nodes.set(p, { path: p, name: p === "/" ? "/" : p.slice(p.lastIndexOf("/") + 1), type: "dir", mtime: release });
+  // the CV, which Okular opens (D41)
+  nodes.set(CV_FILE, { path: CV_FILE, name: CV_FILE.slice(CV_FILE.lastIndexOf("/") + 1), type: "file", mtime: release });
   for (const e of tree.entries) {
     const path = e.p ? `${REPO}/${e.p}` : REPO;
     nodes.set(path, {
@@ -161,11 +164,18 @@ export const MIME_ICONS: Record<string, string> = {
   yml: "application-x-yaml",
   deb: "application-vnd.debian.binary-package",
   txt: "text-plain",
+  pdf: "application-pdf",
+};
+
+/** The home's own folders, with the icons Dolphin gives them. */
+const PLACE_ICONS: Record<string, string> = {
+  [`${HOME}/Documents`]: "folder-documents",
+  [`${HOME}/Downloads`]: "folder-download",
 };
 
 /** The Ion icon of a file, by its name, as KDE's MIME types pick it. */
 export function fileIcon(n: Node): string {
-  if (n.type === "dir") return "folder";
+  if (n.type === "dir") return PLACE_ICONS[n.path] ?? "folder";
   if (n.name === "LICENSE") return "text-x-copying";
   const dot = n.name.lastIndexOf(".");
   return (dot > 0 && MIME_ICONS[n.name.slice(dot + 1).toLowerCase()]) || "text-plain";

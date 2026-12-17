@@ -1,5 +1,2 @@
-/**
- * About me, in the owner's own words (D16, D35): one string per paragraph. Empty until the owner writes
- * it; the section shows once it has text, and the release waits for it (R1).
- */
-export const ABOUT_ME: string[] = [];
+/** About me, in the owner's words (D16, D39): from the profile the whole site shares. */
+export { ABOUT as ABOUT_ME } from "../content/profile";
