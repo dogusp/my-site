@@ -51,6 +51,5 @@ Design canvas: https://claude.ai/artifact/DRNtbhkBDjpS58tBDF7yK9 (private to the
 
 ## Open
 
-- B8: `CLOUDFLARE_API_TOKEN` as a repository secret and the account id as the variable `CLOUDFLARE_ACCOUNT_ID` (the owner).
 - D38: the calendar's neighbouring-month days in my-kde's faint colour, under WCAG AA (owner to confirm).
 - D37: the wallpaper as JPEG quality 92 at the screen's width instead of WebP, which loses its grain (owner to confirm).

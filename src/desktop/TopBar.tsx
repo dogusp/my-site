@@ -116,7 +116,8 @@ export function TopBar() {
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => setPopup(trayOpen ? null : "tray")}
         >
-          <Glyph name={trayOpen ? "pan-up" : "pan-down"} />
+          {/* Plasma 6.8's ExpanderArrow: arrow-down, arrow-up while open */}
+          <Glyph name={trayOpen ? "arrow-up" : "arrow-down"} />
         </button>
       </span>
     </header>

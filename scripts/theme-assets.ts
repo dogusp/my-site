@@ -72,6 +72,8 @@ export const SYMBOLIC = [
   "pan-end",
   "pan-down",
   "pan-up",
+  "arrow-down",
+  "arrow-up",
   "window-close",
   "object-select",
   "tab-new",
@@ -208,6 +210,9 @@ function symbolic(name: string): Glyph {
     .replace(/<path [^>]*fill="url\(#[^)]*\)"[^>]*\/>/g, "")
     .replace(/\s*class="[^"]*"/g, "")
     .replace(/(fill|stroke)="#[0-9a-fA-F]{3,8}"/g, '$1="currentColor"')
+    // Inkscape's leftovers: a color="#000000" on the path would turn its own currentColor black
+    .replace(/\s(color|solid-color|stop-color)="#[0-9a-fA-F]{3,8}"/g, "")
+    .replace(/\sstyle="[^"]*"/g, "")
     .replace(/\s+/g, " ")
     .trim();
   return { viewBox, body };
