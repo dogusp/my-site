@@ -9,7 +9,7 @@ owner has approved it and this file says so.
 | --- | --- | --- |
 | S1 | One-page site (first idea; becomes the phone version, my-kde only) | drawn 2026-12-15; to redo with my-kde only |
 | S2 | Desktop: bar, dock, System Settings › Global Theme, my-kde, Konsole | approved 2026-12-17 (redrawn that day to match my-kde 2.4.5, D18) |
-| S3 | Launcher open, Alt+Tab-style switcher | not started |
+| S3 | Launcher open (home, All apps, search), Alt+Tab-style switcher | drawn 2026-12-17 from `reference/` and my-kde's launcher and switcher QML; waiting for review |
 | S4 | Dolphin, Kate | not started |
 | S5 | Phone version | not started |
 
