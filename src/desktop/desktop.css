@@ -2234,7 +2234,7 @@ a.button {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--soft);
+  color: var(--fg-soft);
 }
 .okular-pages svg {
   color: var(--faint);
@@ -2416,7 +2416,7 @@ a.button {
   padding: 0 10px;
   border-radius: 8px;
   background: var(--bg0);
-  color: var(--soft);
+  color: var(--fg-soft);
 }
 .firefox-url input {
   flex: 1;
@@ -2464,5 +2464,231 @@ a.button {
 }
 .firefox-error p {
   margin: 0 0 24px;
-  color: var(--soft);
+  color: var(--fg-soft);
+}
+
+/* GitHub in Firefox (D44): a page of the site's own, in my-kde's colours, from GitHub's public API */
+.gh {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: var(--bg0);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.gh-strip {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 20px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
+.gh-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.gh-out:hover {
+  text-decoration: underline;
+}
+.gh-strip .gh-out {
+  margin-left: auto;
+}
+.gh-wrap {
+  box-sizing: border-box;
+  width: min(1000px, 100% - 48px);
+  margin: 0 auto;
+  padding: 26px 0 40px;
+}
+.gh-me {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.gh h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.gh-me p {
+  margin: 2px 0 0;
+}
+.gh-wrap > h2 {
+  margin: 26px 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.gh-repos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gh-repo {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg1);
+  color: var(--fg);
+  text-decoration: none;
+}
+.gh-repo:hover {
+  border-color: var(--accent);
+}
+.gh-name {
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+.gh-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.gh-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.gh-crumb {
+  font-size: 22px !important;
+  font-weight: 400 !important;
+}
+/* links inside text are underlined, so they do not rest on colour alone (WCAG 1.4.1) */
+.gh-crumb a,
+.gh-md a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.gh-crumb b {
+  font-weight: 700;
+}
+.gh-description {
+  margin: 8px 0 6px;
+}
+.gh-loading,
+.gh-message {
+  margin: 40px 0;
+  text-align: center;
+}
+.gh-message p {
+  margin: 0 0 12px;
+  color: var(--fg-soft);
+}
+.gh-readme {
+  margin-top: 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg1);
+}
+.gh-readme-head {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-soft);
+  font-size: 13px;
+}
+.gh-md {
+  padding: 6px 24px 20px;
+  color: var(--fg-soft);
+  overflow-wrap: anywhere;
+}
+.gh-md :is(h1, h2, h3, h4, h5, h6) {
+  margin: 22px 0 10px;
+  color: var(--fg);
+  line-height: 1.25;
+}
+.gh-md h1 {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 26px;
+}
+.gh-md h2 {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+  font-size: 20px;
+}
+.gh-md h3 {
+  font-size: 16px;
+}
+.gh-md :is(p, ul, ol, table, pre, blockquote, details) {
+  margin: 0 0 12px;
+}
+.gh-md img {
+  max-width: 100%;
+  border-radius: 4px;
+}
+.gh-md code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg3);
+  font-family: "Ubuntu Sans Mono", monospace;
+  font-size: 13px;
+}
+.gh-md pre {
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--bg0);
+}
+.gh-md pre code {
+  padding: 0;
+  background: none;
+}
+.gh-md table {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+}
+.gh-md :is(th, td) {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+}
+.gh-md th {
+  color: var(--fg);
+}
+.gh-md blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--muted);
+}
+.gh-md hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.gh-md kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font: 12px "Ubuntu Sans Mono", monospace;
 }

@@ -39,7 +39,8 @@ test("my-kde shows its release and the screenshot of the current theme", async (
   const app = page.locator('.window[aria-label="my-kde"]');
   await expect(app.getByText("v2.4.5, released 17 Dec 2026 · GPL-3.0-or-later")).toBeVisible();
   await expect(app.getByRole("img", { name: "my-kde, dark, with the dock" })).toBeVisible();
-  // a link opens in Firefox, as on the desktop it copies (D42)
+  // a link opens in Firefox, as on the desktop it copies (D42); GitHub's API is not asked in a test
+  await page.context().route("https://api.github.com/**", (r) => r.fulfill({ status: 403, json: {} }));
   await app.getByRole("button", { name: "Source" }).click();
   await expect(page.getByRole("region", { name: "Firefox" }).getByRole("textbox", { name: "Address" })).toHaveValue(
     "https://github.com/dogusp/my-kde",

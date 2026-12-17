@@ -14,7 +14,7 @@ owner has approved it and this file says so.
 | S5 | Phone version | approved 2026-12-17 (D36) |
 | S6 | The bar's popups and the lock screen: notifications, the calendar, my-kde's lock screen (D20, D23); System Settings › Wallpaper and About this site | approved 2026-12-17 (D32–D35) |
 | S7 | The owner: Welcome Center, the card on the wallpaper, the CV in Okular (D39–D41); Firefox (D42) | approved 2026-12-17; Firefox by description, its board added after the build |
-| S8 | GitHub in the desktop's Firefox (D44): the profile and a repository's README | drawn 2026-12-17, waits for the owner's approval and the question on the profile board (all four public repositories, or only my-kde and my-site) |
+| S8 | GitHub in the desktop's Firefox (D44): the profile and a repository's README | approved 2026-12-17 |
 
 ## Outside this repo
 
@@ -38,5 +38,5 @@ Started 2026-12-17, at the owner's word.
 | B8 | Hosting on Cloudflare, `doguspeynirci.com` | done 2026-12-17 (D8): `wrangler.jsonc` (static assets, `doguspeynirci.com` as a Custom Domain, no telemetry), `public/_headers` (Astro's hashed bundles cached for a year), `wrangler deploy --dry-run` in CI, and `.github/workflows/deploy.yml`, started by hand only (D6). Its `check` mode confirmed Cloudflare accepts `CLOUDFLARE_API_TOKEN` for the account in `CLOUDFLARE_ACCOUNT_ID`; its `deploy` mode tests and uploads, at R1 |
 | B9 | The owner: Welcome Center, the card, the CV in Okular and as a PDF, Firefox | done 2026-12-17 (D16, D39–D42): `src/content/profile.ts` for every text; Welcome Center on the first visit; the card; Okular with Save As; `/cv/` printed to `/Dogus-Peynirci-CV.pdf` by the build; Firefox with this site's pages and the blocked-page for the rest; every external link on the desktop through it; About me on the phone page with LinkedIn, GitHub and the PDF; 55 unit and 28 browser tests |
 | B10 | LinkedIn as a plain link to a new tab (D43) | done 2026-12-17 |
-| B11 | GitHub in Firefox (D44) | waits for S8 |
+| B11 | GitHub in Firefox (D44) | done 2026-12-17: `src/apps/github.ts` (addresses, GitHub's public API kept for the visit, the README cleaned) and `GitHubPage.tsx`; profiles and repositories in Firefox, back and forward without asking again, the hourly limit said in words; GitHub's other pages and LinkedIn in a new tab (D43); 60 unit and 30 browser tests, GitHub's API mocked in them |
 | R1 | Release | not started; About me is written (D16); waits for the owner's go |

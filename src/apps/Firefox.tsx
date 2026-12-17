@@ -4,6 +4,8 @@ import { Icon } from "../desktop/AppIcon";
 import { useDesktop } from "../desktop/store";
 import { TitleButtons, useTitleHandlers } from "../desktop/Window";
 import { embeddable, hostOf, useFirefox } from "./firefoxStore";
+import { githubTitle, isGitHub } from "./github";
+import { GitHubPage } from "./GitHubPage";
 
 /** What an address typed in the bar means: a URL as it is, or https:// in front of a bare host. */
 export function normalizeUrl(typed: string): string | null {
@@ -16,13 +18,15 @@ export function normalizeUrl(typed: string): string | null {
 
 /** The tab's title: the page's own, or Firefox's for a page it cannot show (D42). */
 export function tabTitle(url: string, pageTitle: string | null, origin: string): string {
+  if (isGitHub(url)) return githubTitle(url);
   if (embeddable(url, origin) === null) return "Problem loading page";
   return pageTitle ?? hostOf(url);
 }
 
 /**
  * Firefox 162 as Fedora ships it, measured from the real app (D42): client-side decorations, so its tab
- * strip is the title bar; the navigation bar with the address; the page. This site's own pages load in it.
+ * strip is the title bar; the navigation bar with the address; the page. This site's own pages load in it,
+ * and GitHub's profiles and repositories are drawn from its public API (D44).
  * Other sites refuse to be embedded (X-Frame-Options, frame-ancestors), and Firefox says so with its own
  * page, whose button opens the site in a new window: the visitor's browser.
  */
@@ -99,7 +103,9 @@ export function Firefox({ live = true }: { live?: boolean }) {
       </form>
 
       <div className="firefox-page">
-        {!live ? null : src !== null ? (
+        {!live ? null : isGitHub(url) ? (
+          <GitHubPage key={loads} url={url} go={go} />
+        ) : src !== null ? (
           <iframe
             key={src + loads}
             src={src}
