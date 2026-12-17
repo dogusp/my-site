@@ -14,7 +14,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { prune } from "./prune.ts";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -116,6 +116,16 @@ if (!existsSync(join(build, "icons"))) fail("vendor/my-kde/build is missing: run
 
 const started = Date.now() - 1;
 
+/**
+ * Copies a file and marks it as written now. On btrfs a copy of unchanged bytes can be a reflink
+ * that keeps the old modification time, and prune() would then take it for a leftover.
+ */
+function copy(src: string, dst: string): void {
+  copyFileSync(src, dst);
+  const now = new Date();
+  utimesSync(dst, now, now);
+}
+
 // ---------------------------------------------------------------- icons
 for (const [variant, set] of [["dark", "my-kde-ion"], ["light", "my-kde-ion-light"]] as const) {
   const dir = join(out, "icons", variant);
@@ -123,7 +133,7 @@ for (const [variant, set] of [["dark", "my-kde-ion"], ["light", "my-kde-ion-ligh
   for (const [name, folder] of Object.entries(ICONS)) {
     const src = join(build, "icons", set, folder, "scalable", name + ".svg");
     if (!existsSync(src)) fail("no icon " + name + " in " + set + "/" + folder);
-    copyFileSync(src, join(dir, name + ".svg"));
+    copy(src, join(dir, name + ".svg"));
   }
 }
 
@@ -137,17 +147,17 @@ const FONTS: Record<string, string> = {
   "UbuntuSansMono-Italic[wght].ttf": "ubuntu-sans-mono-italic.ttf",
   "UbuntuFont-LICENCE.txt": "UbuntuFont-LICENCE.txt",
 };
-for (const [from, to] of Object.entries(FONTS)) copyFileSync(join(fonts, from), join(out, "fonts", to));
+for (const [from, to] of Object.entries(FONTS)) copy(join(fonts, from), join(out, "fonts", to));
 
 // my-kde's own screenshots, as its README shows them
 mkdirSync(join(out, "screenshots"), { recursive: true });
 for (const f of ["dark.jpg", "light.jpg", "dark-dock.jpg", "light-dock.jpg"])
-  copyFileSync(join(mykde, "docs", "screenshots", f), join(out, "screenshots", f));
+  copy(join(mykde, "docs", "screenshots", f), join(out, "screenshots", f));
 
 const images = join(build, "wallpaper", "my-kde", "contents", "images");
 const wallpaper = readdirSync(images).find((f) => f.endsWith(".jpg"));
 if (!wallpaper) fail("no wallpaper image in " + images);
-copyFileSync(join(images, wallpaper), join(out, "wallpaper.jpg"));
+copy(join(images, wallpaper), join(out, "wallpaper.jpg"));
 
 // ---------------------------------------------------------------- glyphs
 type Glyph = { viewBox: string; body: string };
@@ -253,6 +263,12 @@ writeFileSync(
   execFileSync("python3", ["-I", "-c", dump, join(mykde, "tools")], { encoding: "utf8" }),
 );
 
+/** The wallpaper's name and author as Plasma's Wallpaper page lists them, from the package my-kde builds. */
+function wallpaperMeta(): { name: string; author: string } {
+  const meta = JSON.parse(readFileSync(join(mykde, "build", "wallpaper", "my-kde", "metadata.json"), "utf8")).KPlugin;
+  return { name: meta.Name, author: meta.Authors[0].Name };
+}
+
 // the release the site shows: its version, date and licence, from my-kde's CHANGELOG and palette
 const changelog = readFileSync(join(mykde, "CHANGELOG.md"), "utf8");
 const release = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})/m.exec(changelog);
@@ -261,7 +277,8 @@ const palette = JSON.parse(readFileSync(join(mykde, "palette", "my-kde.json"), "
 if (palette.version !== release[1]) fail(`palette ${palette.version} and CHANGELOG ${release[1]} disagree`);
 writeFileSync(
   join(generated, "release.json"),
-  JSON.stringify({ version: release[1], date: release[2], license: palette.license }, null, 2) + "\n",
+  JSON.stringify({ version: release[1], date: release[2], license: palette.license, wallpaper: wallpaperMeta() }, null, 2) +
+    "\n",
 );
 
 prune(out, started);

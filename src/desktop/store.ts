@@ -25,6 +25,22 @@ export interface Win {
 export type Screen = "on" | "locked" | "asleep";
 
 /** The bar's popups (D32): the clock's calendar, and the tray's overflow on its list or on Notifications. */
+/**
+ * The wallpaper (D34), as Plasma's Image and Plain Color plugins keep it: the image's fill mode and,
+ * when it does not fill the screen, a blurred copy or a solid colour around it.
+ */
+export type Fill = "crop" | "stretch" | "fit" | "pad";
+export interface Wallpaper {
+  type: "image" | "color";
+  fill: Fill;
+  blur: boolean;
+  /** The colour around an image that does not fill the screen (org.kde.image's default). */
+  back: string;
+  /** The Plain Color wallpaper's colour (org.kde.color's default). */
+  color: string;
+}
+export const WALLPAPER: Wallpaper = { type: "image", fill: "crop", blur: false, back: "#ffffff", color: "#1d99f3" };
+
 export type Popup = "calendar" | "tray" | "notifications" | null;
 
 export interface Viewport {
@@ -48,6 +64,7 @@ interface Data {
   variant: Variant;
   accent: string;
   dock: boolean;
+  wallpaper: Wallpaper;
   viewport: Viewport;
   /** Stacking order: the last one is on top. */
   windows: Win[];
@@ -68,6 +85,7 @@ interface Actions {
   setViewport(v: Viewport): void;
   setTheme(t: Partial<Pick<Data, "variant" | "accent" | "dock">>): void;
   toggleVariant(): void;
+  setWallpaper(w: Wallpaper): void;
   open(app: AppId): void;
   focus(app: AppId): void;
   close(app: AppId): void;
@@ -144,6 +162,7 @@ export function opening(viewport: Viewport): Data {
     variant: "dark",
     accent: defaultAccent,
     dock: true,
+    wallpaper: WALLPAPER,
     viewport,
     windows: [at("konsole", 600, 600, 720, 270), at("mykde", 916, 64, 492, 520), at("settings", 84, 64, 800, 560)],
     active: "settings",
@@ -196,6 +215,10 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
       const area = workArea(next);
       return { ...t, windows: s.windows.map((w) => ({ ...w, rect: clampRect(w.rect, area) })) };
     });
+  },
+
+  setWallpaper(wallpaper) {
+    set({ wallpaper });
   },
 
   toggleVariant() {

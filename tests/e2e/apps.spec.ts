@@ -41,3 +41,28 @@ test("my-kde shows its release and the screenshot of the current theme", async (
   await expect(app.getByRole("img", { name: "my-kde, dark, with the dock" })).toBeVisible();
   await expect(app.getByRole("link", { name: "Source" })).toHaveAttribute("href", "https://github.com/dogusp/my-kde");
 });
+
+test("Wallpaper: positioning applies to the desktop; Defaults and Reset (D34)", async ({ page }) => {
+  const settings = page.locator('.window[aria-label="System Settings"]');
+  await settings.getByRole("button", { name: "Wallpaper" }).click();
+  await expect(settings.locator(".titlebar-text")).toHaveText("Wallpaper — System Settings");
+  await settings.getByLabel("Positioning:").selectOption("fit");
+  await expect(settings.getByRole("radio", { name: "Blur" })).toBeVisible();
+  expect((await axe(page).analyze()).violations).toEqual([]);
+  await settings.getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator(".wallpaper-image")).toHaveCSS("background-size", "contain");
+  await settings.getByLabel("Wallpaper type:").selectOption("color");
+  await settings.getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator(".wallpaper-image")).toHaveCSS("background-color", "rgb(29, 153, 243)");
+  await settings.getByRole("button", { name: "Defaults" }).click();
+  await settings.getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator(".wallpaper-image")).toHaveCSS("background-size", "cover");
+});
+
+test("About this site lists the software and the licences (D35)", async ({ page }) => {
+  const settings = page.locator('.window[aria-label="System Settings"]');
+  await settings.getByRole("button", { name: "About this site" }).click();
+  await expect(settings.getByText("my-kde Version:")).toBeVisible();
+  await expect(settings.getByRole("link", { name: "https://github.com/dogusp/my-site" })).toBeVisible();
+  expect((await axe(page).analyze()).violations).toEqual([]);
+});

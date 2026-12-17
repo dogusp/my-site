@@ -38,7 +38,7 @@ body {
   /* Plasma's 10 pt at 96 dpi */
   font: 13.33px/1.45 "Ubuntu Sans", sans-serif;
   color: var(--fg);
-  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover no-repeat;
+  background: #0a0b0d;
   user-select: none;
   -webkit-font-smoothing: antialiased;
 }
@@ -1761,4 +1761,193 @@ a.button {
 }
 .lock-action:hover {
   background: var(--hover);
+}
+
+/* ---------------------------------------------------------------- the wallpaper (D34) */
+
+.wallpaper,
+.wallpaper-image,
+.wallpaper-blur {
+  position: absolute;
+  inset: 0;
+}
+.wallpaper {
+  overflow: hidden;
+}
+/* Plasma's Blur background: the same picture, cropped to fill and blurred, around the real one */
+.wallpaper-blur {
+  inset: -60px;
+  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover no-repeat;
+  filter: blur(30px);
+}
+
+/* ---------------------------------------------------------------- Wallpaper and About this site */
+
+.page-title {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+}
+.wallpaper-page,
+.about-page {
+  padding: 0;
+  gap: 0;
+}
+.wallpaper-page .page-title,
+.page-head {
+  flex: 0 0 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+.page-head .text-button {
+  margin-left: auto;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+  align-items: center;
+  padding: 14px 0 16px;
+  font-size: 12px;
+}
+.form > label,
+.form-label {
+  text-align: right;
+}
+.combo {
+  justify-self: start;
+  min-width: 180px;
+  height: 26px;
+  padding: 0 28px 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bg3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3.5 6l4.5 4 4.5-4' fill='none' stroke='%239aa3b2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 6px center no-repeat;
+  color: var(--fg);
+  font: inherit;
+  appearance: none;
+}
+.combo option {
+  background: var(--raised);
+  color: var(--fg);
+}
+.form-radios {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.form-radios label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.form-radios input[type="radio"] {
+  margin: 0;
+  accent-color: var(--control-fill);
+}
+.color-button {
+  justify-self: start;
+  width: 40px;
+  height: 26px;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bg3);
+}
+.section-bar {
+  flex: 0 0 32px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--bg1);
+  font-size: 12px;
+}
+.wallpapers {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.wallpaper-tile {
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.wallpaper-tile[aria-pressed="true"] {
+  background: var(--selection);
+}
+.wallpaper-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover;
+}
+.wallpaper-author {
+  color: var(--fg-soft);
+  font-size: 11px;
+}
+.about {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 16px 20px;
+  font-size: 12px;
+}
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.about-head > div {
+  max-width: 320px;
+}
+.about-name {
+  font-size: 16px;
+}
+.about-head .soft {
+  font-size: 12px;
+}
+.about a {
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.about h3 {
+  margin: 16px 0 6px;
+  text-align: center;
+  font-size: 13.33px;
+  font-weight: 600;
+}
+.about dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 6px;
+}
+.about dl > div {
+  display: contents;
+}
+.about dt {
+  text-align: right;
+}
+.about dd {
+  margin: 0;
+}
+.about-me {
+  max-width: 440px;
+  margin: 0 0 8px;
+  font-size: 13.33px;
+  color: var(--fg-soft);
 }

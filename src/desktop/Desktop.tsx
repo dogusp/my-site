@@ -4,6 +4,7 @@ import { Dock } from "./Dock";
 import { Calendar, TrayPopup } from "./BarPopups";
 import { Launcher } from "./Launcher";
 import { Lock } from "./Lock";
+import { WallpaperLayer } from "./WallpaperLayer";
 import { useDesktop } from "./store";
 import { Switcher } from "./Switcher";
 import { TopBar } from "./TopBar";
@@ -105,6 +106,7 @@ export default function Desktop() {
       className={"desktop" + (dock ? " has-dock" : "")}
       style={{ ...cssVars(theme(variant, accent)), colorScheme: variant } as CSSProperties}
     >
+      <WallpaperLayer />
       {/* a stable DOM order (moving a node takes its focus away); the stack is the z-index */}
       {[...windows].sort((a, b) => a.app.localeCompare(b.app)).map((w) =>
         w.desktop !== desktop ? null : (

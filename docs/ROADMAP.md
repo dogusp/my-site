@@ -28,10 +28,10 @@ Started 2026-12-17, at the owner's word, with S5 still to draw; S5 comes before 
 | --- | --- | --- |
 | B1 | Project setup: Astro, React, TypeScript, Zustand at their latest versions; my-kde submodule; CI | done 2026-12-17: Astro 7.5.2, React 19.3.1, TypeScript 7.0.2, Zustand 5.1.0, Vitest 5.1.2, Playwright 1.66.0 with axe, my-kde v2.4.5 |
 | B2 | Desktop shell: window manager, bar, dock, launcher, switcher | done 2026-12-17 (D32, D33, D38): windows (move, resize, minimize, maximize, close, focus), two desktops, the bar, the dock, the launcher (pinned, all apps, search, recent, foot), Alt+` switcher, the tray (light/dark switch; the overflow with Notifications and Do not disturb), the clock's month calendar (Days, Months, Years), Lock (Plasma's greeter, any password), Sleep (back to the lock screen when it slept from there) and Shut down; measured against `reference/` |
-| B3 | System Settings | in progress 2026-12-17: Global Theme (10 accents, dark and light, Dock edition, Apply and Reset; the whole desktop follows). Left: Wallpaper and About this site (S6) |
+| B3 | System Settings | done 2026-12-17 (D34, D35): Global Theme (10 accents, dark and light, Dock edition, Apply and Reset; the whole desktop follows); Wallpaper (Image or Plain Color, the four positions with Blur or Solid color around, Defaults, Reset, Apply); About this site (versions read at build time, licences, Copy Details). About me shows once the owner has written it (`src/apps/aboutMe.ts`, before R1) |
 | B4 | my-kde app | done 2026-12-17: the release, version and date from my-kde's CHANGELOG, the README's description, the screenshot of the theme in use, Install, Changelog, Source (D28) |
 | B5 | Konsole, Dolphin, Kate on a virtual file system built from the my-kde repository | done 2026-12-17 (D29–D31): the opening Konsole session of the reference, Dolphin split on the repository and `src`, Kate on `tools/build.py`; launcher Recent, Downloads, the trash and the my-kde app open in them |
 | B6 | Phone and no-JavaScript page | not started |
 | B7 | Accessibility, tests, size budget | not started |
 | B8 | Hosting on Cloudflare, `doguspeynirci.com` | not started |
-| R1 | Release | not started |
+| R1 | Release | not started; waits for About me in the owner's words (D35) |
