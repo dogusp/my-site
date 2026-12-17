@@ -32,6 +32,7 @@ Design canvas: https://claude.ai/artifact/DRNtbhkBDjpS58tBDF7yK9 (private to the
 | D20 | **Tray**: only items that work in a browser: notifications and the light/dark switch. | 2026-12-17 | An icon that does nothing when clicked is not one to one either. Rejected: every item of the owner's tray, most of them inert. |
 | D21 | **my-kde's app icon** is drawn in Ion's frame in the my-kde repository (`tools/ion.py`) and the site takes it from my-kde's build. | 2026-12-17 | The site and the theme share one icon. Rejected: keep the placeholder. |
 | D22 | **Reference screenshots** of the owner's real desktop live in the repository under `reference/`, with personal details pixelated. | 2026-12-17 | The owner: anonymised, so they can be public; the side-by-side check in D18 needs them. Rejected: keeping them out of git. |
+| D23 | **The launcher's foot** shows the owner's name as in git, "Dogus Peynirci". Lock shows my-kde's lock screen and a click unlocks it; Sleep darkens the screen until the next key or move; Shut down puts the desktop back as it was when the page opened. | 2026-12-17 | Drawn in S3 and approved with it. |
 
 ## Open
 
