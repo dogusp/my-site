@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { embeddable, hostOf, HOME_PAGE, useFirefox } from "../../src/apps/firefoxStore";
 import { normalizeUrl, tabTitle } from "../../src/apps/Firefox";
 import { opening } from "../../src/desktop/store";
+import { inFirefox } from "../../src/apps/links";
 import { EXPERIENCE, LINKS } from "../../src/content/profile";
 
 const ORIGIN = "http://localhost:4322";
@@ -20,6 +21,11 @@ describe("Firefox (D42)", () => {
     expect(tabTitle(HOME_PAGE, "Dogus Peynirci", ORIGIN)).toBe("Dogus Peynirci");
     expect(tabTitle(HOME_PAGE, null, ORIGIN)).toBe("doguspeynirci.com");
     expect(hostOf(LINKS.linkedin)).toBe("www.linkedin.com");
+  });
+  it("keeps the links it can show and sends the rest to a new tab (D43)", () => {
+    expect(inFirefox("https://doguspeynirci.com/cv/")).toBe(true);
+    expect(inFirefox(LINKS.github)).toBe(true);
+    expect(inFirefox(LINKS.linkedin)).toBe(false);
   });
   it("reads a typed address", () => {
     expect(normalizeUrl(" github.com/dogusp ")).toBe("https://github.com/dogusp");

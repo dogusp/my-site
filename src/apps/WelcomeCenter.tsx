@@ -4,14 +4,24 @@ import { AppIcon } from "../desktop/AppIcon";
 import { Glyph } from "../desktop/Glyph";
 import { markWelcomed, useDesktop } from "../desktop/store";
 import { ABOUT, LINKS, NAME, ROLE } from "../content/profile";
-import { openUrl } from "./links";
+import { inFirefox, openUrl } from "./links";
 import { openIn } from "./open";
 
 /** The pages, as plasma-welcome titles them in its header (D39). */
 export const WELCOME_PAGES = ["Welcome", "My Projects", "This Desktop"] as const;
 
-/** A link with Kirigami's external-link mark, as Welcome Center draws "Learn more about…". */
+/**
+ * A link with Kirigami's external-link mark, as Welcome Center draws "Learn more about…": into the
+ * desktop's Firefox when it can show the page, otherwise a plain link to a new tab (D43).
+ */
 function External({ url, children }: { url: string; children: string }) {
+  if (!inFirefox(url))
+    return (
+      <a className="welcome-link" href={url} target="_blank" rel="noopener noreferrer">
+        {children}
+        <Glyph name="external-link" size={14} />
+      </a>
+    );
   return (
     <button type="button" className="welcome-link" onClick={() => openUrl(url)}>
       {children}
@@ -20,7 +30,7 @@ function External({ url, children }: { url: string; children: string }) {
   );
 }
 
-/** Links to the owner: their LinkedIn and GitHub in Firefox, the CV in Okular (D41, D42). */
+/** Links to the owner: LinkedIn in a new tab, GitHub in Firefox, the CV in Okular (D41, D43). */
 export function ProfileLinks() {
   return (
     <span className="profile-links">

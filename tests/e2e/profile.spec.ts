@@ -60,17 +60,26 @@ test.describe("later visits", () => {
     expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   });
 
-  test("LinkedIn opens in Firefox, which hands it to a new window (D42)", async ({ page, context }) => {
+  test("LinkedIn opens in a new tab; typed into Firefox, it gets Firefox's own page (D42, D43)", async ({ page, context }) => {
     await context.route("https://www.linkedin.com/**", (r) => r.fulfill({ body: "linkedin" }));
     await desktop(page);
-    await page.getByRole("region", { name: "About Dogus Peynirci" }).getByRole("button", { name: "LinkedIn" }).click();
+    const link = page.getByRole("region", { name: "About Dogus Peynirci" }).getByRole("link", { name: "LinkedIn" });
+    await expect(link).toHaveAttribute("target", "_blank");
+    const tab = page.waitForEvent("popup");
+    await link.click();
+    expect((await tab).url()).toContain("linkedin.com/in/");
+    await expect(page.getByRole("region", { name: "Firefox" })).toHaveCount(0);
+
+    await page.getByRole("region", { name: "About Dogus Peynirci" }).getByRole("button", { name: "GitHub" }).click();
     const firefox = page.getByRole("region", { name: "Firefox" });
-    await expect(firefox.getByRole("textbox", { name: "Address" })).toHaveValue(/linkedin\.com\/in\//);
+    const address = firefox.getByRole("textbox", { name: "Address" });
+    await address.fill("www.linkedin.com/in/someone");
+    await address.press("Enter");
     await expect(firefox.getByRole("alert")).toContainText("www.linkedin.com will not allow Firefox");
     await axe(page);
     const popup = page.waitForEvent("popup");
     await firefox.getByRole("button", { name: "Open Site in New Window" }).click();
-    expect((await popup).url()).toContain("linkedin.com/in/");
+    expect((await popup).url()).toContain("linkedin.com/in/someone");
   });
 
   test("Firefox shows this site's own pages, without a desktop in the desktop", async ({ page }) => {

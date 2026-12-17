@@ -14,6 +14,7 @@ owner has approved it and this file says so.
 | S5 | Phone version | approved 2026-12-17 (D36) |
 | S6 | The bar's popups and the lock screen: notifications, the calendar, my-kde's lock screen (D20, D23); System Settings › Wallpaper and About this site | approved 2026-12-17 (D32–D35) |
 | S7 | The owner: Welcome Center, the card on the wallpaper, the CV in Okular (D39–D41); Firefox (D42) | approved 2026-12-17; Firefox by description, its board added after the build |
+| S8 | GitHub in the desktop's Firefox (D44) | not started |
 
 ## Outside this repo
 
@@ -36,4 +37,6 @@ Started 2026-12-17, at the owner's word.
 | B7 | Accessibility, tests, size budget | done 2026-12-17 (D13, D37, D38): axe on every screen and popup, on the desktop, the phone and without JavaScript, keyboard paths in the browser tests, `prefers-reduced-motion` stops every transition and animation; 49 unit and 24 browser tests in CI; the first load at 849 KiB against the 1.5 MB budget (was 2.95 MB): fonts as WOFF2, the wallpaper at the screen's width |
 | B8 | Hosting on Cloudflare, `doguspeynirci.com` | done 2026-12-17 (D8): `wrangler.jsonc` (static assets, `doguspeynirci.com` as a Custom Domain, no telemetry), `public/_headers` (Astro's hashed bundles cached for a year), `wrangler deploy --dry-run` in CI, and `.github/workflows/deploy.yml`, started by hand only (D6). Its `check` mode confirmed Cloudflare accepts `CLOUDFLARE_API_TOKEN` for the account in `CLOUDFLARE_ACCOUNT_ID`; its `deploy` mode tests and uploads, at R1 |
 | B9 | The owner: Welcome Center, the card, the CV in Okular and as a PDF, Firefox | done 2026-12-17 (D16, D39–D42): `src/content/profile.ts` for every text; Welcome Center on the first visit; the card; Okular with Save As; `/cv/` printed to `/Dogus-Peynirci-CV.pdf` by the build; Firefox with this site's pages and the blocked-page for the rest; every external link on the desktop through it; About me on the phone page with LinkedIn, GitHub and the PDF; 55 unit and 28 browser tests |
+| B10 | LinkedIn as a plain link to a new tab (D43) | done 2026-12-17 |
+| B11 | GitHub in Firefox (D44) | waits for S8 |
 | R1 | Release | not started; About me is written (D16); waits for the owner's go |

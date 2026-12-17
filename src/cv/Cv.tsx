@@ -2,20 +2,22 @@ import type { MouseEvent } from "react";
 import release from "../generated/release.json";
 import { CV_ABOUT, EXPERIENCE, LINKS, NAME, ROLE, SITE } from "../content/profile";
 import { MYKDE_DESCRIPTION } from "../apps/mykdeCopy";
+import { inFirefox } from "../apps/links";
 import "./cv.css";
 
 /**
  * The CV, one A4 page (794 x 1123 CSS pixels): what Okular shows and what /cv/ prints to the PDF (D41).
- * onLink, given, takes the links' clicks: on the desktop they open in Firefox.
+ * onLink, given, takes the clicks of the links the desktop's Firefox can show (D43).
  */
 export function Cv({ onLink }: { onLink?: (url: string) => void }) {
+  // on the desktop, a link the desktop's Firefox can show goes there; the rest open in a new tab (D43)
   const click = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!onLink) return;
+    if (!onLink || !inFirefox(e.currentTarget.href)) return;
     e.preventDefault();
     onLink(e.currentTarget.href);
   };
   const a = (href: string, text: string) => (
-    <a href={href} onClick={click}>
+    <a href={href} onClick={click} {...(onLink && { target: "_blank", rel: "noopener noreferrer" })}>
       {text}
     </a>
   );
