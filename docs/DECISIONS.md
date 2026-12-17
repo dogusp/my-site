@@ -45,3 +45,24 @@ Design canvas: https://claude.ai/artifact/DRNtbhkBDjpS58tBDF7yK9 (private to the
 ## Open
 
 - D30: keeping my-kde's terminal and syntax colours where they fall under WCAG AA (owner to confirm).
+- S6, the tray's bell. Plasma keeps the bell in the tray's overflow until a notification arrives
+  (`reference/11`, `12`); the site never sends one, so the bell would never show on the bar.
+  Options: (a) as Plasma does it: the light/dark switch and the overflow arrow on the bar, the arrow opens
+  Status and Notifications with Notifications in it, which says "No unread notifications";
+  (b) the bell always on the bar, as D27 drew it, opening the same page. Recommendation: (a), one to one
+  (D18); (b) shows a bar no real session shows.
+- S6, the lock screen. my-kde does not theme the greeter, so it is Plasma's own (`reference/13`, `14`).
+  At rest: the time and the date. A click or a key: the avatar (the initial "D", there is no photo in the
+  repository), "Dogus Peynirci" (D23), the password field and Sleep; any password, or an empty one,
+  unlocks. Left out because none works in a browser (D20): Switch User, the media controls, the virtual
+  keyboard and the battery. Recommendation: as drawn.
+- S6, Wallpaper. my-kde ships one wallpaper, Obsidian (`src/wallpaper`). Drawn: Wallpaper type (Image,
+  Plain color) and Positioning (Scaled and cropped, Scaled, Scaled keep proportions, Centered, Tiled) work;
+  the image grid shows Obsidian; Defaults, Reset, Apply. Left out: the screen picker and "Set for all
+  screens" (one screen), "Switch dynamic wallpapers", Get New and Add (there is nothing to download or
+  add). Recommendation: as drawn.
+- S6, About this site, after About this System (`reference/16`, without the Fedora logo, D14): the site's
+  name, the README's own line and the source link; the software in it with its versions, read from
+  `package.json` and the submodule's tag at build time; the licences from the README; then **About me**,
+  which only the owner can write (D16). Options: (a) the owner writes it now; (b) the page goes up without
+  About me and it is added later. Recommendation: (a), since the site has one release (D6).

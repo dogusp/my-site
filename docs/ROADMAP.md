@@ -12,7 +12,7 @@ owner has approved it and this file says so.
 | S3 | Launcher open (home, All apps, search), Alt+Tab-style switcher | approved 2026-12-17 |
 | S4 | Dolphin, Kate | approved 2026-12-17 |
 | S5 | Phone version | not started |
-| S6 | The bar's popups and the lock screen: notifications, the calendar, my-kde's lock screen (D20, D23); System Settings › Wallpaper and About this site | not started; until then the bell and the clock show but do nothing, and Lock, Wallpaper and About this site wait for it |
+| S6 | The bar's popups and the lock screen: notifications, the calendar, my-kde's lock screen (D20, D23); System Settings › Wallpaper and About this site | drawn 2026-12-17, waiting for the owner's review: `BarPopups`, `Lock` and `SettingsS6` on the canvas; four open questions in DECISIONS |
 
 ## Outside this repo
 
