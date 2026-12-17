@@ -10,7 +10,7 @@ owner has approved it and this file says so.
 | S1 | One-page site (first idea; becomes the phone version, my-kde only) | drawn 2026-12-15; to redo with my-kde only |
 | S2 | Desktop: bar, dock, System Settings › Global Theme, my-kde, Konsole | approved 2026-12-17 (redrawn that day to match my-kde 2.4.5, D18) |
 | S3 | Launcher open (home, All apps, search), Alt+Tab-style switcher | approved 2026-12-17 |
-| S4 | Dolphin, Kate | drawn 2026-12-17 from `reference/`, my-kde's Dolphin layout, colour scheme and Kate theme; waiting for review |
+| S4 | Dolphin, Kate | approved 2026-12-17 |
 | S5 | Phone version | not started |
 
 ## Outside this repo
@@ -21,11 +21,11 @@ owner has approved it and this file says so.
 
 ## Build
 
-Starts after the design is approved and the open questions in `DECISIONS.md` are answered.
+Started 2026-12-17, at the owner's word, with S5 still to draw; S5 comes before the phone page is built.
 
 | # | Step | State |
 | --- | --- | --- |
-| B1 | Project setup: Astro, React, TypeScript, Zustand at their latest versions; my-kde submodule; CI | not started |
+| B1 | Project setup: Astro, React, TypeScript, Zustand at their latest versions; my-kde submodule; CI | done 2026-12-17: Astro 7.5.2, React 19.3.1, TypeScript 7.0.2, Zustand 5.1.0, Vitest 5.1.2, Playwright 1.66.0 with axe, my-kde v2.4.5 |
 | B2 | Desktop shell: window manager, bar, dock, launcher, switcher | not started |
 | B3 | System Settings | not started |
 | B4 | my-kde app | not started |

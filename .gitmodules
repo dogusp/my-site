@@ -1,0 +1,3 @@
+[submodule "vendor/my-kde"]
+	path = vendor/my-kde
+	url = https://github.com/dogusp/my-kde.git
