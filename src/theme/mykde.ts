@@ -49,7 +49,8 @@ export function cssVars(t: Theme): Record<string, string> {
   t.ansi.bright.forEach((v, i) => (vars[`--ansi-${i + 8}`] = v));
   vars["--panel"] = alpha(c.bg0, t.opacity.panel);
   vars["--popup"] = alpha(c.raised, t.opacity.popup);
-  vars["--terminal"] = alpha(c.bg0, t.opacity.terminal);
+  // Konsole's background is the editor colour at the terminal's opacity (tools/build.py, konsole)
+  vars["--terminal"] = alpha(c.editor, t.opacity.terminal);
   vars["--hover"] = alpha(c.fg, state.hover);
   vars["--press"] = alpha(c.fg, state.press);
   vars["--focus"] = alpha(c.accent, state.focus);

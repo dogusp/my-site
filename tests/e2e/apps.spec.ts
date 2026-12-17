@@ -1,5 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Axe over the page. The terminal's ANSI colours and Kate's syntax and line number colours are my-kde's own, shown as
+ * the theme draws them (D30); every other text on the page is held to WCAG AA.
+ */
+const axe = (page: Page) => new AxeBuilder({ page }).exclude(".term").exclude(".kate-code").exclude(".kate-gutter");
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -26,7 +32,7 @@ test("Global Theme applies a theme only on Apply, and Reset drops the choice", a
   await expect(page.locator("[data-desktop]")).toHaveCSS("--bg0", "#d8dce3");
   await expect(page.locator(".dock")).toHaveCount(0);
   await expect(page.locator(".bar-launcher")).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect((await axe(page).analyze()).violations).toEqual([]);
 });
 
 test("my-kde shows its release and the screenshot of the current theme", async ({ page }) => {

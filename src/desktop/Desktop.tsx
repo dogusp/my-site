@@ -101,13 +101,14 @@ export default function Desktop() {
       className={"desktop" + (dock ? " has-dock" : "")}
       style={{ ...cssVars(theme(variant, accent)), colorScheme: variant } as CSSProperties}
     >
-      {windows.map((w, i) =>
+      {/* a stable DOM order (moving a node takes its focus away); the stack is the z-index */}
+      {[...windows].sort((a, b) => a.app.localeCompare(b.app)).map((w) =>
         w.desktop !== desktop ? null : (
           <div
             key={w.app}
             style={chosen ? { visibility: w.app === chosen ? "visible" : "hidden" } : undefined}
           >
-            <Window app={w.app} z={chosen === w.app ? 900 : i + 1} highlight={chosen === w.app} />
+            <Window app={w.app} z={chosen === w.app ? 900 : windows.indexOf(w) + 1} highlight={chosen === w.app} />
           </div>
         ),
       )}

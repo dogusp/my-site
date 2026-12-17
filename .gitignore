@@ -8,3 +8,4 @@ playwright-report/
 .claude/
 public/mykde/
 src/generated/
+public/fs/

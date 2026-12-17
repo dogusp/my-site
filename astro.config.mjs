@@ -7,4 +7,6 @@ export default defineConfig({
   site: "https://doguspeynirci.com",
   output: "static",
   integrations: [react()],
+  // the dev toolbar would sit on the desktop's own bottom edge
+  devToolbar: { enabled: false },
 });

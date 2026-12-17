@@ -1,4 +1,5 @@
 import { glyphs, type GlyphName } from "../generated/glyphs";
+export type { GlyphName };
 
 /** A symbolic icon from my-kde's build, drawn in the text colour. */
 export function Glyph({ name, size = 16 }: { name: GlyphName; size?: number }) {

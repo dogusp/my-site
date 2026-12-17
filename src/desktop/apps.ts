@@ -48,7 +48,7 @@ export const APPS: Record<AppId, App> = {
     note: "Use the command line",
     generic: "Terminal",
     icon: "org.kde.konsole",
-    title: "dogus@fedora: ~/my-kde — Konsole",
+    title: "my-kde : bash — Konsole",
     size: { w: 720, h: 270 },
   },
   kate: {

@@ -1,6 +1,8 @@
 import release from "../generated/release.json";
 import { AppIcon } from "../desktop/AppIcon";
 import { useDesktop } from "../desktop/store";
+import { openIn } from "./open";
+import { REPO } from "../fs/fs";
 
 /** "2026-12-17" as "17 Dec 2026". */
 export function releaseDate(iso: string): string {
@@ -13,7 +15,6 @@ export function releaseDate(iso: string): string {
 export function MyKde() {
   const variant = useDesktop((s) => s.variant);
   const dock = useDesktop((s) => s.dock);
-  const open = useDesktop((s) => s.open);
   const shot = `${variant}${dock ? "-dock" : ""}`;
   const alt = `my-kde, ${variant}${dock ? ", with the dock" : ""}`;
 
@@ -35,10 +36,10 @@ export function MyKde() {
       </p>
       <img className="mykde-shot" src={`/mykde/screenshots/${shot}.jpg`} alt={alt} draggable={false} />
       <div className="mykde-actions">
-        <button type="button" className="button primary" onClick={() => open("konsole")}>
+        <button type="button" className="button primary" onClick={() => openIn("konsole")}>
           Install
         </button>
-        <button type="button" className="button" onClick={() => open("kate")}>
+        <button type="button" className="button" onClick={() => openIn("kate", `${REPO}/CHANGELOG.md`)}>
           Changelog
         </button>
         <a className="button" href="https://github.com/dogusp/my-kde" target="_blank" rel="noopener noreferrer">

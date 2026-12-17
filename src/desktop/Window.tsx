@@ -1,12 +1,19 @@
 import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { APPS, type AppId } from "./apps";
+import { Dolphin } from "../apps/Dolphin";
+import { Kate } from "../apps/Kate";
+import { Konsole } from "../apps/Konsole";
+import { useTitle } from "../apps/titles";
 import { MyKde } from "../apps/MyKde";
 import { Settings } from "../apps/Settings";
 import { Glyph } from "./Glyph";
 import { clampRect, MIN, useDesktop, workArea, type Rect } from "./store";
 
 /** What an app shows inside its window. Each app's own view comes in its build step (B3 to B5). */
-export function AppBody({ app }: { app: AppId }): ReactNode {
+export function AppBody({ app, live = true }: { app: AppId; live?: boolean }): ReactNode {
+  if (app === "konsole") return <Konsole live={live} />;
+  if (app === "dolphin") return <Dolphin live={live} />;
+  if (app === "kate") return <Kate live={live} />;
   if (app === "settings") return <Settings />;
   if (app === "mykde") return <MyKde />;
   return null;
@@ -35,7 +42,7 @@ const EDGES: Edge[] = ["l", "r", "b", "bl", "br"];
 
 /** A window as my-kde's decoration draws it: no frame, no shadow, a 34 px title bar with Aurorae's glyphs. */
 export function WindowFrame({ app, rect, active, maximized, live, style }: FrameProps) {
-  const title = APPS[app].title;
+  const title = useTitle(app);
   return (
     <section
       className={"window" + (active ? " active" : "") + (maximized ? " maximized" : "")}
@@ -68,7 +75,7 @@ export function WindowFrame({ app, rect, active, maximized, live, style }: Frame
         </span>
       </div>
       <div className="window-body">
-        <AppBody app={app} />
+        <AppBody app={app} live={!!live} />
       </div>
       {live &&
         EDGES.map((edge) => (

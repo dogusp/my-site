@@ -914,3 +914,542 @@ a.button {
   gap: 8px;
   margin-top: auto;
 }
+
+/* ---------------------------------------------------------------- toolbars */
+
+.app-toolbar {
+  flex: 0 0 38px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  background: var(--header);
+}
+.tool {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.tool:hover {
+  background: var(--hover);
+}
+.tool:active,
+.tool[aria-pressed="true"] {
+  background: var(--press);
+}
+.tool:disabled {
+  color: var(--faint);
+  background: transparent;
+}
+.tool-sep {
+  flex: 0 0 1px;
+  height: 18px;
+  margin: 0 5px;
+  background: var(--border);
+}
+
+/* ---------------------------------------------------------------- Konsole */
+
+.konsole {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.term {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 9px;
+  background: var(--terminal);
+  color: var(--fg);
+  font: 14.67px/19.6px "Ubuntu Sans Mono", monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+  cursor: text;
+}
+.term:focus-visible {
+  outline: none;
+}
+.term-line {
+  display: inline;
+}
+.term > .term-line {
+  display: block;
+  min-height: 19.6px;
+}
+.term-line > .term-line {
+  display: inline;
+}
+.term-cursor {
+  background: var(--fg);
+}
+.term-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+}
+
+/* ---------------------------------------------------------------- Dolphin */
+
+.dolphin {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dolphin .tool-sep {
+  background: transparent;
+  margin: 0 3px;
+}
+.dolphin-views {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+  background: var(--bg0);
+}
+.dolphin-views.split {
+  grid-template-columns: 1fr 1fr;
+}
+.dolphin-view {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+}
+.pathbar {
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 3px;
+  background: var(--bg1);
+}
+.pathfield {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px 0 8px;
+  border-radius: var(--radius-control, 6px);
+  background: var(--bg0);
+}
+.pathfield input,
+.filterbar input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+.pathfield input:focus,
+.filterbar input:focus {
+  outline: none;
+}
+.pathfield:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tool.small {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+}
+.filterbar {
+  flex: 0 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: var(--bg1);
+}
+.details {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--bg2);
+  font: 13.33px/20px "Ubuntu Sans Mono", monospace;
+}
+.details:focus-visible {
+  outline: none;
+}
+.details-head,
+.details-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 76px 166px 98px;
+  align-items: center;
+  padding-right: 4px;
+}
+.details-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 30px;
+  background: var(--bg2);
+  color: var(--muted);
+  font-family: "Ubuntu Sans", sans-serif;
+}
+.details-head .col-name {
+  position: relative;
+  justify-content: center;
+}
+.details-head .col-name svg {
+  position: absolute;
+  right: 10px;
+}
+.details-head .col-date,
+.details-head .col-perm {
+  text-align: center;
+}
+.details-row {
+  height: 20px;
+  white-space: nowrap;
+  cursor: default;
+}
+.details-row.alt {
+  background: color-mix(in srgb, var(--bg2), var(--bg3));
+}
+.details-row.selected {
+  background: var(--selection-inactive);
+}
+.details:focus .details-row.selected,
+.dolphin-view.active .details-row.selected {
+  background: var(--selection);
+}
+.col-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.col-name .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.expander {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: var(--muted);
+}
+.col-size {
+  text-align: right;
+  padding-right: 8px;
+}
+.col-date {
+  padding-left: 10px;
+}
+.col-perm {
+  padding-left: 6px;
+}
+.col-size,
+.col-date,
+.col-perm {
+  overflow: hidden;
+}
+.details-empty {
+  margin: 40px 0;
+  text-align: center;
+  color: var(--muted);
+  font-family: "Ubuntu Sans", sans-serif;
+}
+.statusbar {
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: var(--bg1);
+  color: var(--fg-soft);
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------------- Kate */
+
+.kate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg1);
+}
+.kate-menubar {
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  background: var(--header);
+}
+.kate-menubar span {
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+.kate-toolbar {
+  flex-basis: 36px;
+}
+.text-tool {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.text-tool:hover {
+  background: var(--hover);
+}
+.text-tool:disabled {
+  color: var(--faint);
+  background: transparent;
+}
+.text-tool:not(:disabled) svg:last-child:not(:first-child) {
+  margin-left: -2px;
+}
+.kate-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.kate-side {
+  flex: 0 0 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 4px;
+}
+.side-tool {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+}
+.side-tool[aria-pressed="true"] {
+  background: var(--selection);
+}
+.kate-panel {
+  flex: 0 0 220px;
+  overflow: auto;
+  padding: 6px 4px;
+  background: var(--bg1);
+}
+.kate-panel-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kate-panel-list li {
+  padding: 2px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kate-panel-list button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+}
+.kate-panel-list button:hover {
+  background: var(--hover);
+}
+.kate-panel-list button.current {
+  background: var(--selection);
+}
+.kate-panel-list .mono {
+  font-family: "Ubuntu Sans Mono", monospace;
+}
+.soft {
+  color: var(--muted);
+}
+.kate-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.kate-tabs {
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+}
+.kate-tablist {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+}
+.kate-tab {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  cursor: default;
+}
+.kate-tab:hover {
+  background: var(--hover);
+}
+.kate-tab.current {
+  background: var(--selection);
+}
+.tab-close {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+}
+.tab-close:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.kate-crumbs {
+  flex: 0 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.kate-crumbs > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.kate-editor-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.kate-editor {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.kate-sheet {
+  position: relative;
+  font: 14.67px/18px "Ubuntu Sans Mono", monospace;
+}
+.kate-current {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+}
+.kate-gutter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  padding-right: 8px;
+  text-align: right;
+  user-select: none;
+}
+.kate-code,
+.kate-input {
+  position: absolute;
+  top: 0;
+  left: 52px;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  white-space: pre;
+  tab-size: 4;
+}
+.kate-code > div {
+  height: 18px;
+}
+.kate-input {
+  bottom: 0;
+  width: calc(100% - 52px);
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: transparent;
+}
+.kate-input::selection {
+  background: var(--sel);
+}
+.kate-minimap {
+  position: relative;
+  flex: 0 0 60px;
+  background: var(--bg0);
+  cursor: pointer;
+}
+.kate-minimap canvas {
+  width: 60px;
+  height: 100%;
+  display: block;
+}
+.kate-minimap-view {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--hover);
+}
+.kate-status {
+  flex: 0 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  background: var(--bg1);
+  font-size: 12px;
+}
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+.status-fill {
+  flex: 1;
+}
+.kate-tab-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}

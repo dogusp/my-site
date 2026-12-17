@@ -32,6 +32,12 @@ export interface Viewport {
 /** The smallest a window gets when resized: Plasma's own floor for most apps. */
 export const MIN = { w: 360, h: 200 };
 
+/** What an app forgets when its window closes, as a real app does when it quits. */
+const resets = new Map<AppId, () => void>();
+export function onReset(app: AppId, fn: () => void): void {
+  resets.set(app, fn);
+}
+
 /** The two virtual desktops of the owner's session. */
 export const DESKTOPS = 2;
 
@@ -97,9 +103,12 @@ export function placement(app: AppId, area: Rect, open: number): Rect {
   const w = Math.min(APPS[app].size.w, area.w - 32);
   const h = Math.min(APPS[app].size.h, area.h - 32);
   const step = 28 * (open % 6);
+  // the cascade steps down and right, but never past the work area's edge
+  const x = Math.min(area.x + (area.w - w) / 2 + step, area.x + area.w - w);
+  const y = Math.min(area.y + Math.max(16, (area.h - h) / 2) + step, area.y + area.h - h);
   return {
-    x: Math.round(area.x + (area.w - w) / 2 + step),
-    y: Math.round(area.y + Math.max(16, (area.h - h) / 2) + step),
+    x: Math.round(Math.max(area.x, x)),
+    y: Math.round(Math.max(area.y, y)),
     w,
     h,
   };
@@ -209,6 +218,7 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
   },
 
   close(app) {
+    resets.get(app)?.();
     set((s) => {
       const windows = s.windows.filter((w) => w.app !== app);
       return { windows, active: s.active === app ? topShowing(windows, s.desktop) : s.active };
@@ -300,6 +310,7 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
   },
 
   shutDown() {
+    for (const reset of resets.values()) reset();
     set(opening(get().viewport));
   },
 }));

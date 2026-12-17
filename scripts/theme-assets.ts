@@ -13,6 +13,7 @@
  * Both outputs are generated, never edited, and stay out of git.
  */
 import { execFileSync } from "node:child_process";
+import { prune } from "./prune.ts";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,6 +40,19 @@ export const ICONS: Record<string, string> = {
   "text-x-python": "mimetypes",
   "application-json": "mimetypes",
   "application-x-shellscript": "mimetypes",
+  "text-x-qml": "mimetypes",
+  "image-png": "mimetypes",
+  "image-jpeg": "mimetypes",
+  "image-svg+xml": "mimetypes",
+  "font-ttf": "mimetypes",
+  "application-javascript": "mimetypes",
+  "text-css": "mimetypes",
+  "application-xml": "mimetypes",
+  "application-x-yaml": "mimetypes",
+  "application-vnd.debian.binary-package": "mimetypes",
+  "text-x-copying": "mimetypes",
+  "folder-download": "places",
+  "drive-harddisk": "devices",
 };
 
 /** Symbolic icons, drawn in the text colour. */
@@ -55,6 +69,39 @@ export const SYMBOLIC = [
   "go-down",
   "edit-find",
   "edit-clear",
+  "pan-end",
+  "pan-down",
+  "pan-up",
+  "window-close",
+  "object-select",
+  "tab-new",
+  "folder-new",
+  "edit-copy",
+  "edit-move",
+  "edit-rename",
+  "user-trash",
+  "edit-cut",
+  "edit-paste",
+  "visibility",
+  "view-preview",
+  "view-filter",
+  "utilities-terminal",
+  "view-split-left-right",
+  "application-menu",
+  "drive-harddisk",
+  "edit-clear-locationbar-rtl",
+  "document-new",
+  "document-open",
+  "document-save",
+  "document-save-as",
+  "edit-undo",
+  "edit-redo",
+  "view-list-details",
+  "vcs-branch",
+  "code-context",
+  "view-list-text",
+  "dialog-warning",
+  "view-grid",
 ];
 
 /** The window buttons, from the decoration (Aurorae): the glyph of each button's active state. */
@@ -67,7 +114,7 @@ function fail(message: string): never {
 
 if (!existsSync(join(build, "icons"))) fail("vendor/my-kde/build is missing: run my-kde's tools/build.py first");
 
-rmSync(out, { recursive: true, force: true });
+const started = Date.now() - 1;
 
 // ---------------------------------------------------------------- icons
 for (const [variant, set] of [["dark", "my-kde-ion"], ["light", "my-kde-ion-light"]] as const) {
@@ -179,15 +226,21 @@ writeFileSync(
 // my-kde's own code works out each theme's colours (the accent tokens are derived, not stored), so the
 // site asks it rather than repeating the maths.
 const dump = `
-import json, sys
+import glob, json, os, sys
 sys.path.insert(0, sys.argv[1])
 import build
+# Kate's colour themes, as build.py wrote them, matched by their name
+kate = {}
+for f in glob.glob(os.path.join(sys.argv[1], "..", "build", "kate", "*.theme")):
+    t = json.load(open(f))
+    kate[t["metadata"]["name"]] = {"styles": t["text-styles"], "editor": t["editor-colors"]}
 themes = {}
 for key in build.VARIANTS:
     p = build.load_palette(key)
     themes[p["variant"] + "-" + p["accent_name"]] = {
         "name": p["display_name"], "variant": p["variant"], "accent": p["accent_name"],
         "accentLabel": p["accent_label"], "colors": p["colors"], "ansi": p["ansi"], "opacity": p["opacity"],
+        "kate": kate[p["display_name"]],
     }
 p = build.load_palette("dark")
 json.dump({"version": p["version"], "default": p["accents"]["default"], "accents": list(p["accents"]["colors"]),
@@ -210,6 +263,8 @@ writeFileSync(
   join(generated, "release.json"),
   JSON.stringify({ version: release[1], date: release[2], license: palette.license }, null, 2) + "\n",
 );
+
+prune(out, started);
 
 console.log(
   "theme-assets: %d icons x 2 variants, %d glyphs, 20 themes, fonts, wallpaper",

@@ -1,6 +1,9 @@
 import { APPS, PINNED, type AppId } from "./apps";
 import { AppIcon, Icon } from "./AppIcon";
 import { useDesktop } from "./store";
+import { openIn } from "../apps/open";
+import { TRASH } from "../apps/Dolphin";
+import { HOME } from "../fs/fs";
 
 /** The Dock edition's dock: the launcher first, the pinned and open apps, then Downloads and the trash. */
 export function Dock() {
@@ -10,7 +13,6 @@ export function Dock() {
   const launcher = useDesktop((s) => s.launcher);
   const setLauncher = useDesktop((s) => s.setLauncher);
   const dockClick = useDesktop((s) => s.dockClick);
-  const open = useDesktop((s) => s.open);
 
   const apps: AppId[] = [...PINNED, ...windows.map((w) => w.app).filter((a) => !PINNED.includes(a))];
 
@@ -46,10 +48,10 @@ export function Dock() {
         );
       })}
       <span className="dock-line" />
-      <button type="button" className="dock-item" aria-label="Downloads" title="Downloads" onClick={() => open("dolphin")}>
+      <button type="button" className="dock-item" aria-label="Downloads" title="Downloads" onClick={() => openIn("dolphin", `${HOME}/Downloads`)}>
         <Icon name="folder-download-stack" size={32} />
       </button>
-      <button type="button" className="dock-item" aria-label="Trash" title="Trash" onClick={() => open("dolphin")}>
+      <button type="button" className="dock-item" aria-label="Trash" title="Trash" onClick={() => openIn("dolphin", TRASH)}>
         <Icon name="user-trash" size={32} />
       </button>
     </nav>

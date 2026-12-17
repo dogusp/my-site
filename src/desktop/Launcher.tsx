@@ -3,6 +3,8 @@ import { ALL, APPS, PINNED, type AppId } from "./apps";
 import { AppIcon, Icon } from "./AppIcon";
 import { Glyph } from "./Glyph";
 import { useDesktop } from "./store";
+import { openIn } from "../apps/open";
+import { HOME, resolve } from "../fs/fs";
 
 /** The launcher's Recent list: files of the my-kde repository, which Kate opens (B5). */
 export const RECENT = [
@@ -97,7 +99,12 @@ export function Launcher() {
             </span>
             <div className="rows">
               {RECENT.map((f) => (
-                <button key={f.name} type="button" className="row" onClick={() => open("kate")}>
+                <button
+                  key={f.name}
+                  type="button"
+                  className="row"
+                  onClick={() => openIn("kate", resolve(HOME, `${f.where}/${f.name}`))}
+                >
                   <Icon name={f.icon} size={22} />
                   <span className="row-name">{f.name}</span>
                   <span className="row-note">{f.where}</span>

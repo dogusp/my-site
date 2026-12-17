@@ -1,5 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Axe over the page. The terminal's ANSI colours and Kate's syntax and line number colours are my-kde's own, shown as
+ * the theme draws them (D30); every other text on the page is held to WCAG AA.
+ */
+const axe = (page: Page) => new AxeBuilder({ page }).exclude(".term").exclude(".kate-code").exclude(".kate-gutter");
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -18,7 +24,7 @@ test("the launcher opens an app and closes", async ({ page }) => {
   await page.getByRole("button", { name: "Application launcher" }).click();
   const launcher = page.getByRole("dialog", { name: "Applications" });
   await expect(launcher).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect((await axe(page).analyze()).violations).toEqual([]);
   await page.getByLabel("Search apps, files, settings").fill("term");
   await page.keyboard.press("Enter");
   await expect(launcher).toBeHidden();
@@ -62,7 +68,7 @@ test("Alt+` switches windows (D26)", async ({ page }) => {
 test("the tray switches to light", async ({ page }) => {
   await page.getByRole("button", { name: "Switch to light" }).click();
   await expect(page.locator("[data-desktop]")).toHaveCSS("--bg0", "#d8dce3");
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect((await axe(page).analyze()).violations).toEqual([]);
 });
 
 test("sleep darkens until a move; shut down puts the desktop back", async ({ page }) => {

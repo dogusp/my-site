@@ -30,7 +30,7 @@ Started 2026-12-17, at the owner's word, with S5 still to draw; S5 comes before 
 | B2 | Desktop shell: window manager, bar, dock, launcher, switcher | in progress 2026-12-17: windows (move, resize, minimize, maximize, close, focus), two desktops, the bar, the dock, the launcher (pinned, all apps, search, recent, foot), Alt+` switcher, the tray's light/dark switch, Sleep and Shut down; measured against `reference/`. Left: the lock screen and the bar's popups (S6) |
 | B3 | System Settings | in progress 2026-12-17: Global Theme (10 accents, dark and light, Dock edition, Apply and Reset; the whole desktop follows). Left: Wallpaper and About this site (S6) |
 | B4 | my-kde app | done 2026-12-17: the release, version and date from my-kde's CHANGELOG, the README's description, the screenshot of the theme in use, Install, Changelog, Source (D28) |
-| B5 | Konsole, Dolphin, Kate on a virtual file system built from the my-kde repository | not started |
+| B5 | Konsole, Dolphin, Kate on a virtual file system built from the my-kde repository | done 2026-12-17 (D29–D31): the opening Konsole session of the reference, Dolphin split on the repository and `src`, Kate on `tools/build.py`; launcher Recent, Downloads, the trash and the my-kde app open in them |
 | B6 | Phone and no-JavaScript page | not started |
 | B7 | Accessibility, tests, size budget | not started |
 | B8 | Hosting on Cloudflare, `doguspeynirci.com` | not started |

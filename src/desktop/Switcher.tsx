@@ -1,7 +1,12 @@
-import { APPS } from "./apps";
+import { useTitle } from "../apps/titles";
+import { APPS, type AppId } from "./apps";
 import { AppIcon } from "./AppIcon";
 import { useDesktop, workArea } from "./store";
 import { WindowFrame } from "./Window";
+
+function Caption({ app }: { app: AppId }) {
+  return <span>{useTitle(app)}</span>;
+}
 
 /** A cell's thumbnail box, from my-kde's switcher: 198 x 124 inside a 214 x 172 cell. */
 const THUMB = { w: 198, h: 124 };
@@ -30,7 +35,7 @@ export function Switcher() {
             className="cell"
             role="option"
             aria-selected={i === switcher.index}
-            aria-label={APPS[app].title}
+            aria-label={APPS[app].name}
             onClick={() => {
               pick(i);
               commit();
@@ -50,7 +55,7 @@ export function Switcher() {
               </div>
               <div className="cell-caption">
                 <AppIcon app={app} size={14} />
-                <span>{APPS[app].title}</span>
+                <Caption app={app} />
               </div>
             </div>
           </div>
