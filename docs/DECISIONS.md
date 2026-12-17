@@ -73,3 +73,14 @@ Design canvas: https://claude.ai/artifact/DRNtbhkBDjpS58tBDF7yK9 (private to the
   GitHub; About me (D16); the licences and the site's source at the foot. The line under the name says the
   site is a Plasma desktop on a wide screen with a mouse. Without JavaScript the switch and Copy are not
   shown and the colours follow `prefers-color-scheme`. Recommendation: as drawn.
+- B7, the size budget (D13 set one, not its size). Measured 2026-12-17 on the built site, desktop at
+  1440 x 900: 17 requests, 2.95 MB uncompressed. The largest: `ubuntu-sans.ttf` 1.08 MB, the wallpaper
+  805 KB, the desktop's script 334 KB, `ubuntu-sans-mono.ttf` 230 KB, React 212 KB, the my-kde screenshot
+  185 KB. Options: (a) budget **1.5 MB transferred** for the first load, checked by a Playwright test in CI;
+  the fonts as WOFF2 made from my-kde's own TTFs at build time (lossless, same glyphs), the wallpaper
+  as WebP at the screen's width with the JPEG kept as the original; (b) the same, and the fonts cut to Latin
+  (smaller, but text in other scripts falls back to another font); (c) no number, only a report.
+  Recommendation: (a): nothing changes on screen, and a number in CI catches growth. WOFF2 needs a tool:
+  `fontTools` with `brotli` (Python, beside my-kde's build) or an npm package; recommendation `fontTools`,
+  the reference implementation.
+
