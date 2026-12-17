@@ -1,0 +1,121 @@
+---
+/**
+ * The page for an unknown address (the approved S9 board): Cloudflare serves it with status 404
+ * (`not_found_handling: 404-page`). Konsole on the wallpaper says what bash would; one line of script
+ * puts the asked-for path in the command. No desktop loads on it.
+ */
+import { cssVars, defaultAccent, theme } from "../theme/mykde";
+import { SITE } from "../content/profile";
+import "../fonts.css";
+
+const vars = Object.entries(cssVars(theme("dark", defaultAccent)))
+  .map(([k, v]) => `${k}:${v}`)
+  .join(";");
+const host = new URL(SITE).host;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Not found — Dogus Peynirci</title>
+    <style is:inline set:html={`:root{${vars};color-scheme:dark}`}></style>
+    <style>
+      html, body { margin: 0; height: 100%; }
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+        /* my-kde's Obsidian wallpaper, near black, as on the one-page site */
+        background: #0a0b0d url("/mykde/wallpaper-1920.jpg") center / cover no-repeat;
+        color: var(--fg);
+        font-family: "Ubuntu Sans", sans-serif;
+      }
+      @media (min-width: 1921px) { body { background-image: url("/mykde/wallpaper-2560.jpg"); } }
+      @media (min-width: 2561px) { body { background-image: url("/mykde/wallpaper-3840.jpg"); } }
+      .bar {
+        display: flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 16px;
+        background: color-mix(in srgb, var(--bg0) 86%, transparent);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .bar a { color: var(--fg); text-decoration: none; }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        padding: 24px 16px;
+      }
+      .win {
+        width: min(640px, 100%);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--terminal);
+      }
+      .title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 34px;
+        background: var(--header);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      pre {
+        margin: 0;
+        padding: 10px 12px 14px;
+        font: 14px/1.5 "Ubuntu Sans Mono", monospace;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      @media (max-width: 480px) { pre { font-size: 12.5px; } }
+      .user { color: var(--ansi-10); font-weight: 700; }
+      .dir { color: var(--ansi-12); font-weight: 700; }
+      .cursor { display: inline-block; width: 0.6em; height: 1.15em; vertical-align: -0.2em; background: var(--fg); }
+      h1 { margin: 0; font-size: 16px; font-weight: 400; text-align: center; text-shadow: 0 1px 3px rgb(0 0 0 / 60%); }
+      .home {
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 18px;
+        border-radius: 6px;
+        background: var(--control-fill);
+        color: #ffffff;
+        font-size: 14px;
+        text-decoration: none;
+      }
+      .home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <header class="bar"><a href="/">{host}</a></header>
+    <main>
+      <div class="win">
+        <div class="title" aria-hidden="true">~ : bash — Konsole</div>
+        <pre><span class="user">dogus@fedora</span>:<span class="dir">~</span>$ cd<span data-path></span>
+bash: cd:<span data-path></span> No such file or directory
+<span class="user">dogus@fedora</span>:<span class="dir">~</span>$ <span class="cursor" aria-hidden="true"></span></pre>
+      </div>
+      <h1>There is no page at this address.</h1>
+      <a class="home" href="/">Go to {host}</a>
+    </main>
+    <script is:inline>
+      // the asked-for path, as text, in the command and in bash's answer
+      let path = location.pathname;
+      try {
+        path = decodeURIComponent(path);
+      } catch {
+        // a malformed escape: the path as it came
+      }
+      document.querySelectorAll("[data-path]").forEach((s, i) => (s.textContent = i ? ` ${path}:` : ` ${path}`));
+    </script>
+  </body>
+</html>
