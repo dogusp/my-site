@@ -640,3 +640,277 @@ button.tray-item:active {
     animation: none !important;
   }
 }
+
+/* ---------------------------------------------------------------- controls (Union, my-kde's app style) */
+
+.field {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg0);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+}
+.field::placeholder {
+  color: var(--faint);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.button {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: transparent;
+  font-weight: 600;
+}
+.button:hover {
+  background: var(--hover);
+}
+.button.primary {
+  border: 0;
+  padding: 0 18px;
+  background: var(--control-fill);
+  color: #ffffff;
+}
+.button:disabled {
+  border: 0;
+  background: var(--bg3);
+  color: var(--muted);
+}
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--bg3);
+}
+.segmented button {
+  min-height: 28px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--bg1);
+  color: var(--fg);
+}
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+}
+.switch-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--border-strong);
+}
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: #ffffff;
+  transition: left 0.15s ease-out;
+}
+.switch[aria-checked="true"] .switch-track {
+  background: var(--control-fill);
+}
+.switch[aria-checked="true"] .switch-knob {
+  left: 19px;
+}
+.soft {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fg-soft);
+}
+
+/* ---------------------------------------------------------------- System Settings */
+
+.settings {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.settings-side {
+  flex: 0 0 200px;
+  box-sizing: border-box;
+  padding: 12px 10px;
+  background: var(--bg1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.settings-side label {
+  display: block;
+  margin-bottom: 10px;
+}
+.side-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  flex: 0 0 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-soft);
+  text-align: left;
+}
+.side-item:hover {
+  background: var(--hover);
+}
+.side-item[aria-current="page"] {
+  background: var(--selection);
+  color: var(--fg);
+  font-weight: 600;
+}
+.settings-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+}
+.settings-page {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: auto;
+}
+.settings-page h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+.theme {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+.theme-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.theme-preview span {
+  position: absolute;
+}
+.theme-preview .mark {
+  border-radius: 2px;
+}
+.theme[aria-checked="true"] .theme-preview {
+  box-shadow: 0 0 0 2px var(--bg2), 0 0 0 4px var(--accent);
+}
+.theme-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+.settings-foot {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--bg1);
+}
+a.button {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--fg);
+  text-decoration: none;
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------- the my-kde app */
+
+.mykde {
+  position: absolute;
+  inset: 0;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: auto;
+}
+.mykde-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mykde-head h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.mykde-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--positive);
+}
+.mykde-shot {
+  display: block;
+  width: 352px;
+  max-width: 100%;
+  height: 220px;
+  object-fit: cover;
+  align-self: center;
+  border: 1px solid var(--border);
+}
+.mykde-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}

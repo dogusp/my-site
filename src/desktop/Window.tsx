@@ -1,11 +1,14 @@
 import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { APPS, type AppId } from "./apps";
+import { MyKde } from "../apps/MyKde";
+import { Settings } from "../apps/Settings";
 import { Glyph } from "./Glyph";
 import { clampRect, MIN, useDesktop, workArea, type Rect } from "./store";
 
 /** What an app shows inside its window. Each app's own view comes in its build step (B3 to B5). */
 export function AppBody({ app }: { app: AppId }): ReactNode {
-  void app;
+  if (app === "settings") return <Settings />;
+  if (app === "mykde") return <MyKde />;
   return null;
 }
 

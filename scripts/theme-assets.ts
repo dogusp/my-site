@@ -92,6 +92,11 @@ const FONTS: Record<string, string> = {
 };
 for (const [from, to] of Object.entries(FONTS)) copyFileSync(join(fonts, from), join(out, "fonts", to));
 
+// my-kde's own screenshots, as its README shows them
+mkdirSync(join(out, "screenshots"), { recursive: true });
+for (const f of ["dark.jpg", "light.jpg", "dark-dock.jpg", "light-dock.jpg"])
+  copyFileSync(join(mykde, "docs", "screenshots", f), join(out, "screenshots", f));
+
 const images = join(build, "wallpaper", "my-kde", "contents", "images");
 const wallpaper = readdirSync(images).find((f) => f.endsWith(".jpg"));
 if (!wallpaper) fail("no wallpaper image in " + images);
@@ -193,6 +198,17 @@ json.dump({"version": p["version"], "default": p["accents"]["default"], "accents
 writeFileSync(
   join(generated, "themes.json"),
   execFileSync("python3", ["-I", "-c", dump, join(mykde, "tools")], { encoding: "utf8" }),
+);
+
+// the release the site shows: its version, date and licence, from my-kde's CHANGELOG and palette
+const changelog = readFileSync(join(mykde, "CHANGELOG.md"), "utf8");
+const release = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})/m.exec(changelog);
+if (!release) fail("no release in my-kde's CHANGELOG.md");
+const palette = JSON.parse(readFileSync(join(mykde, "palette", "my-kde.json"), "utf8"));
+if (palette.version !== release[1]) fail(`palette ${palette.version} and CHANGELOG ${release[1]} disagree`);
+writeFileSync(
+  join(generated, "release.json"),
+  JSON.stringify({ version: release[1], date: release[2], license: palette.license }, null, 2) + "\n",
 );
 
 console.log(
