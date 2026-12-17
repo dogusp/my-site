@@ -1,0 +1,41 @@
+name: Deploy
+
+# Started by hand only: the site goes live once, when the whole site is done (D6, R1). It builds and
+# tests exactly as CI does, then uploads dist/ to Cloudflare Workers with doguspeynirci.com as its
+# Custom Domain (D8). Needs the repository secret CLOUDFLARE_API_TOKEN ("Edit Cloudflare Workers" plus
+# Zone > Workers Routes > Edit on doguspeynirci.com) and the variable CLOUDFLARE_ACCOUNT_ID.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Upload to Cloudflare
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

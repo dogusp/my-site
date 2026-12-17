@@ -29,6 +29,8 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - name: Cloudflare's view of the build (no upload, no credentials)
+        run: npx wrangler deploy --dry-run
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - if: failure()
