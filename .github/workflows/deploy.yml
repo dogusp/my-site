@@ -20,6 +20,10 @@ concurrency:
   group: deploy
   cancel-in-progress: false
 
+# no usage data to Cloudflare from Wrangler (D15); wrangler.jsonc says so too, the variable covers every command
+env:
+  WRANGLER_SEND_METRICS: "false"
+
 jobs:
   check:
     if: inputs.mode == 'check'
