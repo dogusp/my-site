@@ -31,6 +31,7 @@ Design canvas: https://claude.ai/artifact/DRNtbhkBDjpS58tBDF7yK9 (private to the
 | D19 | **No usage widget** on the bar (CPU, memory, network). | 2026-12-17 | A browser cannot read those values and a made-up number would be wrong. Rejected: the page's own download rate only; made-up values. |
 | D20 | **Tray**: only items that work in a browser: notifications and the light/dark switch. | 2026-12-17 | An icon that does nothing when clicked is not one to one either. Rejected: every item of the owner's tray, most of them inert. |
 | D21 | **my-kde's app icon** is drawn in Ion's frame in the my-kde repository (`tools/ion.py`) and the site takes it from my-kde's build. | 2026-12-17 | The site and the theme share one icon. Rejected: keep the placeholder. |
+| D22 | **Reference screenshots** of the owner's real desktop live in the repository under `reference/`, with personal details pixelated. | 2026-12-17 | The owner: anonymised, so they can be public; the side-by-side check in D18 needs them. Rejected: keeping them out of git. |
 
 ## Open
 
