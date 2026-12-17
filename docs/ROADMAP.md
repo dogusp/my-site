@@ -15,6 +15,7 @@ owner has approved it and this file says so.
 | S6 | The bar's popups and the lock screen: notifications, the calendar, my-kde's lock screen (D20, D23); System Settings › Wallpaper and About this site | approved 2026-12-17 (D32–D35) |
 | S7 | The owner: Welcome Center, the card on the wallpaper, the CV in Okular (D39–D41); Firefox (D42) | approved 2026-12-17; Firefox by description, its board added after the build |
 | S8 | GitHub in the desktop's Firefox (D44): the profile and a repository's README | approved 2026-12-17 |
+| S9 | The 404 page: Konsole's `No such file or directory` on the wallpaper, and the way home | drawn 2026-12-17, waits for the owner's approval |
 
 ## Outside this repo
 
@@ -40,4 +41,4 @@ Started 2026-12-17, at the owner's word.
 | B10 | LinkedIn as a plain link to a new tab (D43) | done 2026-12-17 |
 | B11 | GitHub in Firefox (D44) | done 2026-12-17: `src/apps/github.ts` (addresses, GitHub's public API kept for the visit, the README cleaned) and `GitHubPage.tsx`; profiles and repositories in Firefox, back and forward without asking again, the hourly limit said in words; GitHub's other pages and LinkedIn in a new tab (D43); 60 unit and 30 browser tests, GitHub's API mocked in them |
 | R1 | Release | done 2026-12-17: Deploy (`mode: deploy`) tested and uploaded the site; `https://doguspeynirci.com` serves it as a Custom Domain, checked live (desktop, Welcome Center, GitHub from the API, the CV and its PDF, the phone page). The first run stopped before uploading: the workflow lacked `npm run theme`, added |
-| R2 | After the release | `www.doguspeynirci.com` redirect done 2026-12-17 (D45: the owner's Redirect Rule, `http.host eq "www.doguspeynirci.com"` to `concat("https://doguspeynirci.com", http.request.uri)`, 301; checked with path and query); `http://` to `https://` (Cloudflare's Always Use HTTPS, the owner's switch); a 404 page, to be drawn and approved (today an unknown address gets an empty 404) |
+| R2 | After the release | `www.doguspeynirci.com` redirect done 2026-12-17 (D45: the owner's Redirect Rule, `http.host eq "www.doguspeynirci.com"` to `concat("https://doguspeynirci.com", http.request.uri)`, 301; checked with path and query); `http://` to `https://` (Cloudflare's Always Use HTTPS, the owner's switch); a 404 page (S9, drawn; today an unknown address gets an empty 404) |
