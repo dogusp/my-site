@@ -66,3 +66,10 @@ Design canvas: https://claude.ai/artifact/DRNtbhkBDjpS58tBDF7yK9 (private to the
   `package.json` and the submodule's tag at build time; the licences from the README; then **About me**,
   which only the owner can write (D16). Options: (a) the owner writes it now; (b) the page goes up without
   About me and it is added later. Recommendation: (a), since the site has one release (D6).
+- S5, the phone page (`Phone` on the canvas, D10): one column on the wallpaper's colours. The bar with the
+  site's name and the light/dark switch; the owner's name over a strip of the wallpaper; the my-kde card as
+  the desktop's my-kde app shows it (release, README description, the screenshot with Dark and Light), the
+  README's own install block with Copy in place of the Install button, Source and Changelog as links to
+  GitHub; About me (D16); the licences and the site's source at the foot. The line under the name says the
+  site is a Plasma desktop on a wide screen with a mouse. Without JavaScript the switch and Copy are not
+  shown and the colours follow `prefers-color-scheme`. Recommendation: as drawn.

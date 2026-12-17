@@ -11,7 +11,7 @@ owner has approved it and this file says so.
 | S2 | Desktop: bar, dock, System Settings › Global Theme, my-kde, Konsole | approved 2026-12-17 (redrawn that day to match my-kde 2.4.5, D18) |
 | S3 | Launcher open (home, All apps, search), Alt+Tab-style switcher | approved 2026-12-17 |
 | S4 | Dolphin, Kate | approved 2026-12-17 |
-| S5 | Phone version | not started |
+| S5 | Phone version | drawn 2026-12-17, waiting for the owner's review: `Phone` on the canvas (replaces S1's one-page idea); one open question in DECISIONS |
 | S6 | The bar's popups and the lock screen: notifications, the calendar, my-kde's lock screen (D20, D23); System Settings › Wallpaper and About this site | drawn 2026-12-17, waiting for the owner's review: `BarPopups`, `Lock` and `SettingsS6` on the canvas; four open questions in DECISIONS |
 
 ## Outside this repo
