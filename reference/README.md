@@ -4,8 +4,7 @@ The owner's real desktop with my-kde v2.4.5 (My KDE Dark Blue Dock), taken on 20
 `docs/DECISIONS.md`: the site is checked by putting it beside these.
 
 Taken on a separate virtual desktop on a 3072 × 1728 screen at 125 % scale, so each file is
-3840 × 2160 device pixels; lossless WebP. Kate is not installed there; KWrite uses the same editor
-component and the same my-kde colours.
+3840 × 2160 device pixels; lossless WebP.
 
 Pixelated before they were added: the "Recent" list and the user's name in the launcher, and two
 tray icons of third-party apps.
@@ -21,3 +20,4 @@ tray icons of third-party apps.
 | `06-dolphin.webp` | Dolphin, split view |
 | `07-kwrite.webp` | KWrite with `tools/build.py` |
 | `08-konsole.webp` | Konsole in the my-kde repository |
+| `09-kate.webp` | Kate 26.12.0 with `tools/build.py` |
