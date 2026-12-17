@@ -1,0 +1,642 @@
+/* The desktop's look, from the approved boards (S2 to S4). Colours are the theme's custom properties
+   (src/theme/mykde.ts, set on .desktop); every measure here is my-kde's own. */
+
+@font-face {
+  font-family: "Ubuntu Sans";
+  src: url("/mykde/fonts/ubuntu-sans.ttf") format("truetype");
+  font-weight: 100 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ubuntu Sans";
+  src: url("/mykde/fonts/ubuntu-sans-italic.ttf") format("truetype");
+  font-weight: 100 800;
+  font-stretch: 75% 100%;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ubuntu Sans Mono";
+  src: url("/mykde/fonts/ubuntu-sans-mono.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0b0d;
+}
+
+.desktop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* Plasma's 10 pt at 96 dpi */
+  font: 13.33px/1.45 "Ubuntu Sans", sans-serif;
+  color: var(--fg);
+  background: #0a0b0d url("/mykde/wallpaper.jpg") center / cover no-repeat;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+.desktop button {
+  font: inherit;
+  color: inherit;
+  cursor: default;
+}
+.desktop :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- the bar */
+
+.bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  background: var(--panel);
+  backdrop-filter: blur(20px);
+  z-index: 1000;
+}
+.bar-launcher {
+  flex: 0 0 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.bar-launcher::before {
+  content: "";
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+}
+.bar-launcher:hover::before {
+  background: var(--hover);
+}
+.bar-launcher[aria-expanded="true"]::before {
+  background: var(--press);
+}
+.bar-launcher img {
+  position: relative;
+}
+/* the dots' own side room (8 and a 2 px hit margin); with the dock the first dot sits 17 px in */
+.desktops {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+}
+.desktop.has-dock .desktops {
+  padding-left: 17px;
+}
+.desktops button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--border-strong);
+  transition: width 0.15s ease-out;
+}
+.desktops button::after {
+  /* a pointer target bigger than the dot */
+  content: "";
+  position: absolute;
+  margin: -10px 0 0 -6px;
+  width: 18px;
+  height: 26px;
+}
+.desktops button[aria-pressed="true"] {
+  width: 18px;
+  background: var(--accent);
+}
+/* my-kde's activeapp: a hairline 4 after the dots and 16 before the 18 px icon, the name 8 after it */
+.active-app {
+  display: flex;
+  align-items: center;
+  max-width: 252px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.active-app-line {
+  flex: 0 0 1px;
+  height: 16px;
+  margin: 0 17px 0 8px;
+  background: var(--border);
+}
+.active-app-name {
+  margin: 0 6px 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* my-kde's clockdrawer: a quiet pill, the text colour at 0.05, 14 px either side of the text */
+.clock {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 14px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tray {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 8px;
+}
+.tray-item {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+button.tray-item:hover {
+  background: var(--hover);
+}
+button.tray-item:active {
+  background: var(--press);
+}
+
+/* ---------------------------------------------------------------- the dock */
+
+.dock {
+  position: absolute;
+  left: 0;
+  top: 36px;
+  bottom: 0;
+  width: 52px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  /* measured on the owner's desktop (reference/00-desktop): the launcher's icon 54 px from the top
+     of the screen, the trash's 12 px from the bottom */
+  padding: 14px 0 8px;
+  background: var(--panel);
+  backdrop-filter: blur(20px);
+  z-index: 999;
+}
+.dock-item {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.dock-item[aria-expanded="true"] {
+  background: var(--press);
+}
+.dock-mark {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  height: 2px;
+  border-radius: 1px;
+  width: 0;
+  transition: width 0.15s ease-out;
+}
+.dock-mark.open {
+  width: 8px;
+  background: var(--muted);
+}
+.dock-mark.active {
+  width: 14px;
+  background: var(--accent);
+}
+.dock-line {
+  margin-top: auto;
+  margin-bottom: 4px;
+  flex: 0 0 1px;
+  width: 18px;
+  background: var(--border);
+}
+
+/* ---------------------------------------------------------------- windows */
+
+.window {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg1);
+}
+.window.maximized .resize {
+  display: none;
+}
+.titlebar {
+  position: relative;
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--header);
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.window.active .titlebar {
+  color: var(--fg);
+  font-weight: 600;
+}
+.titlebar-text {
+  max-width: calc(100% - 2 * 124px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.titlebar-buttons {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  display: flex;
+  gap: 2px;
+  color: var(--faint);
+}
+.window.active .titlebar-buttons {
+  color: var(--muted);
+}
+.titlebar-buttons button {
+  width: 36px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+.titlebar-buttons button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.titlebar-buttons button:active {
+  background: var(--press);
+}
+.window-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg2);
+}
+.resize {
+  position: absolute;
+  z-index: 1;
+}
+.resize.l {
+  left: -4px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  cursor: ew-resize;
+}
+.resize.r {
+  right: -4px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  cursor: ew-resize;
+}
+.resize.b {
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  cursor: ns-resize;
+}
+.resize.bl {
+  left: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  cursor: nesw-resize;
+}
+.resize.br {
+  right: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+}
+
+/* ---------------------------------------------------------------- Plasma's dialogs */
+
+.popup {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 12px;
+  background: var(--popup);
+  backdrop-filter: blur(24px);
+  z-index: 1001;
+}
+.row {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+}
+.row:hover,
+.tile:hover,
+.text-button:hover,
+.icon-button:hover {
+  background: var(--hover);
+}
+.row:active,
+.tile:active,
+.text-button:active,
+.icon-button:active {
+  background: var(--press);
+}
+.row.current {
+  background: var(--selection);
+}
+.row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.row-note {
+  max-width: 45%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--muted);
+}
+.heading {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.text-button {
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12px;
+}
+.icon-button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+
+/* the launcher */
+.launcher {
+  top: 36px;
+  width: 564px;
+  height: 600px;
+  border-radius: 0 0 10px 0;
+}
+.launcher-body {
+  width: 540px;
+  height: 576px;
+  box-sizing: border-box;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.launcher-search {
+  flex: 0 0 28px;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg0);
+  color: var(--fg);
+  font: inherit;
+  outline: none;
+}
+.launcher-search::placeholder {
+  color: var(--faint);
+}
+.launcher-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.launcher-head {
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+.launcher-head .text-button {
+  margin-left: auto;
+  margin-right: -6px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 90px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.tile span {
+  max-width: 98px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.rows {
+  margin: 0 -8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pin {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  opacity: 0.6;
+}
+.launcher-line {
+  flex: 0 0 1px;
+  background: var(--border);
+}
+.launcher-foot {
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.face {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+.launcher-foot .user {
+  flex: 1;
+  padding-left: 4px;
+}
+.launcher-foot .icon-button:last-child {
+  margin-right: -10px;
+}
+
+/* Alt+Tab (my-kde's src/switcher) */
+.switcher {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  border-radius: 10px;
+  z-index: 1002;
+}
+.cell {
+  position: relative;
+  width: 214px;
+  height: 172px;
+  flex: 0 0 214px;
+}
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+}
+.cell[aria-selected="true"]::before {
+  background: var(--selection);
+  border: 1.5px solid var(--accent);
+}
+.cell-inner {
+  position: absolute;
+  inset: 8px;
+  display: flex;
+  flex-direction: column;
+}
+.thumb {
+  position: relative;
+  flex: 0 0 124px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.thumb-window {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+}
+.thumb-window > .window {
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.cell-caption {
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.cell-caption span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cell[aria-selected="true"] .cell-caption span {
+  color: var(--fg);
+}
+
+/* ---------------------------------------------------------------- the screen */
+
+.sleep {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  z-index: 2000;
+  animation: fade-in 0.4s ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop *,
+  .desktop *::before,
+  .desktop *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

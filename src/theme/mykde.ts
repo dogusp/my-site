@@ -1,30 +1,57 @@
 /**
  * my-kde, the source of every colour, font and icon on the site (D9, D18).
  *
- * The palette is read from the my-kde submodule, pinned to a release tag; `npm run theme` runs
- * my-kde's own tools/build.py first, so the generated files under vendor/my-kde/build match it.
+ * src/generated/themes.json comes from my-kde's own tools/build.py (load_palette) at the pinned release:
+ * every theme it builds, ten accents in dark and light, with the accent tokens it derives.
  */
-import palette from "../../vendor/my-kde/palette/my-kde.json";
+import data from "../generated/themes.json";
 
 export type Variant = "dark" | "light";
+export type ThemeKey = keyof typeof data.themes;
+export type Colours = (typeof data.themes)["dark-blue"]["colors"];
+export type Theme = (typeof data.themes)["dark-blue"];
 
-/** The colour names both variants share (bg0 to bg3, header, border, fg, muted and the rest). */
-export type ColourName = keyof typeof palette.colors;
+/** The my-kde release the site shows. */
+export const version: string = data.version;
 
-export type Colours = Record<ColourName, string>;
+/** Ubuntu's ten accents in my-kde's order; blue is the default. */
+export const accents: readonly string[] = data.accents;
+export const defaultAccent: string = data.default;
 
-/** The palette's colours for a variant: dark is the palette's base, light overrides it. */
-export function colours(variant: Variant): Colours {
-  if (variant === "dark") return { ...palette.colors };
-  return { ...palette.colors, ...palette.variants.light.colors };
+/** How strongly a control lifts when pointed at (hover) and while pressed or open (press). */
+export const state = data.state;
+export const radius = data.radius;
+export const panel = data.panel;
+
+/** One theme: a variant and an accent. An accent my-kde does not have falls back to the default. */
+export function theme(variant: Variant, accent: string): Theme {
+  const themes = data.themes as Record<string, Theme>;
+  return themes[`${variant}-${accent}`] ?? themes[`${variant}-${data.default}`];
 }
 
-/** The palette's version: the my-kde release the site shows. */
-export const version: string = palette.version;
+/** The name my-kde gives the theme in System Settings, with the Dock edition's suffix. */
+export function themeName(t: Theme, dock: boolean): string {
+  return t.name + (dock ? " Dock" : "");
+}
 
-/** Ubuntu's ten accents in my-kde's order, with the default (blue) named apart. */
-export const accents = {
-  default: palette.accents.default,
-  names: Object.keys(palette.accents.colors),
-  label: (name: string): string => (palette.accents.names as Record<string, string>)[name] ?? name,
-};
+/** "#rrggbb" at an opacity, as CSS. */
+export function alpha(hex: string, a: number): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+/** The theme as CSS custom properties, set on the desktop's root. */
+export function cssVars(t: Theme): Record<string, string> {
+  const c = t.colors;
+  const vars: Record<string, string> = {};
+  for (const [name, value] of Object.entries(c)) vars["--" + name.replaceAll("_", "-")] = value;
+  t.ansi.normal.forEach((v, i) => (vars[`--ansi-${i}`] = v));
+  t.ansi.bright.forEach((v, i) => (vars[`--ansi-${i + 8}`] = v));
+  vars["--panel"] = alpha(c.bg0, t.opacity.panel);
+  vars["--popup"] = alpha(c.raised, t.opacity.popup);
+  vars["--terminal"] = alpha(c.bg0, t.opacity.terminal);
+  vars["--hover"] = alpha(c.fg, state.hover);
+  vars["--press"] = alpha(c.fg, state.press);
+  vars["--focus"] = alpha(c.accent, state.focus);
+  return vars;
+}

@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: "http://localhost:4321" },
+  use: { baseURL: "http://localhost:4322" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: { command: "npm run preview -- --ignore-lock", url: "http://localhost:4321", reuseExistingServer: !process.env.CI },
+  webServer: { command: "npm run preview -- --ignore-lock --port 4322", url: "http://localhost:4322", reuseExistingServer: !process.env.CI },
 });

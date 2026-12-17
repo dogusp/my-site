@@ -7,7 +7,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "theme": "python3 vendor/my-kde/tools/build.py",
+    "theme": "python3 vendor/my-kde/tools/build.py && node scripts/theme-assets.ts",
     "predev": "npm run theme",
     "dev": "astro dev",
     "prebuild": "npm run theme",

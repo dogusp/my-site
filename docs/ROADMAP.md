@@ -12,6 +12,7 @@ owner has approved it and this file says so.
 | S3 | Launcher open (home, All apps, search), Alt+Tab-style switcher | approved 2026-12-17 |
 | S4 | Dolphin, Kate | approved 2026-12-17 |
 | S5 | Phone version | not started |
+| S6 | The bar's popups and the lock screen: notifications, the calendar, my-kde's lock screen (D20, D23) | not started; the bell and the clock show but do nothing until then, Lock waits for it |
 
 ## Outside this repo
 
@@ -26,7 +27,7 @@ Started 2026-12-17, at the owner's word, with S5 still to draw; S5 comes before 
 | # | Step | State |
 | --- | --- | --- |
 | B1 | Project setup: Astro, React, TypeScript, Zustand at their latest versions; my-kde submodule; CI | done 2026-12-17: Astro 7.5.2, React 19.3.1, TypeScript 7.0.2, Zustand 5.1.0, Vitest 5.1.2, Playwright 1.66.0 with axe, my-kde v2.4.5 |
-| B2 | Desktop shell: window manager, bar, dock, launcher, switcher | not started |
+| B2 | Desktop shell: window manager, bar, dock, launcher, switcher | in progress 2026-12-17: windows (move, resize, minimize, maximize, close, focus), two desktops, the bar, the dock, the launcher (pinned, all apps, search, recent, foot), Alt+` switcher, the tray's light/dark switch, Sleep and Shut down; measured against `reference/`. Left: the lock screen and the bar's popups (S6) |
 | B3 | System Settings | not started |
 | B4 | my-kde app | not started |
 | B5 | Konsole, Dolphin, Kate on a virtual file system built from the my-kde repository | not started |
