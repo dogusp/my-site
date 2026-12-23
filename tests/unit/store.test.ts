@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { clampRect, opening, recentFirst, useDesktop, workArea } from "../../src/desktop/store";
+import { BRIGHTNESS, clampRect, opening, recentFirst, useDesktop, workArea } from "../../src/desktop/store";
 
 const s = useDesktop.getState;
 
@@ -14,12 +14,23 @@ describe("the desktop as it opens", () => {
     expect(s().active).toBe("settings");
     expect(s().variant).toBe("dark");
     expect(s().accent).toBe("blue");
-    expect(s().dock).toBe(true);
+    expect(s().tasks).toEqual(["konsole", "mykde", "settings"]);
   });
 
-  it("frees the area right of the dock and under the bar", () => {
-    expect(workArea(s())).toEqual({ x: 52, y: 36, w: 1388, h: 864 });
-    expect(workArea({ ...s(), dock: false })).toEqual({ x: 0, y: 36, w: 1440, h: 864 });
+  it("frees the area between the bar and the task bar", () => {
+    expect(workArea(s().viewport)).toEqual({ x: 0, y: 36, w: 1440, h: 828 });
+  });
+
+  it("opens every window whole between the two bars, down to the smallest screen the desktop starts on", () => {
+    for (const viewport of [{ w: 1024, h: 600 }, { w: 1280, h: 720 }, { w: 1366, h: 650 }, { w: 1440, h: 900 }, { w: 2560, h: 1300 }]) {
+      const area = workArea(viewport);
+      for (const { rect } of opening(viewport, true).windows) {
+        expect(rect.x).toBeGreaterThanOrEqual(area.x);
+        expect(rect.y).toBeGreaterThanOrEqual(area.y);
+        expect(rect.x + rect.w).toBeLessThanOrEqual(area.x + area.w);
+        expect(rect.y + rect.h).toBeLessThanOrEqual(area.y + area.h);
+      }
+    }
   });
 });
 
@@ -41,12 +52,29 @@ describe("windows", () => {
     expect(s().active).toBe("konsole");
   });
 
-  it("minimizes the active app from the dock and brings it back", () => {
-    s().dockClick("settings");
+  it("minimizes the window in use from the task bar and brings it back", () => {
+    s().taskClick("settings");
     expect(s().windows.find((w) => w.app === "settings")?.minimized).toBe(true);
-    s().dockClick("settings");
+    s().taskClick("settings");
     expect(s().active).toBe("settings");
     expect(s().windows.find((w) => w.app === "settings")?.minimized).toBe(false);
+  });
+
+  it("keeps the task bar in the order the apps were opened", () => {
+    s().open("dolphin");
+    s().focus("konsole");
+    s().minimize("mykde");
+    expect(s().tasks).toEqual(["konsole", "mykde", "settings", "dolphin"]);
+    s().close("mykde");
+    s().open("mykde");
+    expect(s().tasks).toEqual(["konsole", "settings", "dolphin", "mykde"]);
+  });
+
+  it("goes to another desktop's window from the task bar", () => {
+    s().setDesktop(1);
+    s().taskClick("konsole");
+    expect(s().desktop).toBe(0);
+    expect(s().active).toBe("konsole");
   });
 
   it("maximizes and keeps the size to restore", () => {
@@ -58,7 +86,7 @@ describe("windows", () => {
   });
 
   it("keeps a title bar on the screen", () => {
-    const area = workArea(s());
+    const area = workArea(s().viewport);
     const r = clampRect({ x: 5000, y: -300, w: 800, h: 560 }, area);
     expect(r.y).toBe(36);
     expect(r.x).toBe(area.x + area.w - 80);
@@ -98,7 +126,7 @@ describe("the switcher", () => {
   });
 });
 
-describe("the launcher's foot (D23)", () => {
+describe("the system menu (D23, D48)", () => {
   it("locks, sleeps and wakes", () => {
     s().lock();
     expect(s().screen).toBe("locked");
@@ -118,26 +146,56 @@ describe("the launcher's foot (D23)", () => {
     expect(s().screen).toBe("on");
   });
 
-  it("one bar popup at a time, and the launcher closes them (D32)", () => {
+  it("logs out to a fresh desktop behind the lock screen", () => {
+    s().open("kate");
+    s().logOut();
+    expect(s().screen).toBe("locked");
+    expect(s().windows.map((w) => w.app)).toEqual(["konsole", "mykde", "settings"]);
+  });
+
+  it("opens one thing over the windows at a time", () => {
     s().setPopup("calendar");
-    s().setPopup("tray");
-    expect(s().popup).toBe("tray");
-    s().setLauncher(true);
+    s().setPopup("control");
+    expect(s().popup).toBe("control");
+    s().setMenu("File");
+    expect(s().popup).toBe(null);
+    s().setOverview(true);
+    expect(s().menu).toBe(null);
+    s().setPopup("system");
+    expect(s().overview).toBe(false);
+    s().setForceQuit(true);
     expect(s().popup).toBe(null);
     s().setPopup("notifications");
-    expect(s().launcher).toBe(false);
     s().lock();
     expect(s().popup).toBe(null);
-    s().unlock();
+  });
+
+  it("opening an app leaves Overview", () => {
+    s().setOverview(true);
+    s().open("okular");
+    expect(s().overview).toBe(false);
+    expect(s().active).toBe("okular");
   });
 
   it("shuts down to the desktop as it opened", () => {
     s().open("kate");
-    s().setTheme({ variant: "light", accent: "red", dock: false });
+    s().setTheme({ variant: "light", accent: "red" });
+    s().toggleNightLight();
+    s().setBrightness(0.5);
     s().shutDown();
     const fresh = opening({ w: 1440, h: 900 });
     expect(s().windows).toEqual(fresh.windows);
     expect(s().variant).toBe("dark");
-    expect(s().dock).toBe(true);
+    expect(s().nightLight).toBe(false);
+    expect(s().brightness).toBe(1);
+  });
+});
+
+describe("the Control Center (D50)", () => {
+  it("never dims the screen past reading", () => {
+    s().setBrightness(0);
+    expect(s().brightness).toBe(BRIGHTNESS.min);
+    s().setBrightness(9);
+    expect(s().brightness).toBe(BRIGHTNESS.max);
   });
 });

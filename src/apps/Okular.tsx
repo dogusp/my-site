@@ -1,25 +1,19 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Glyph } from "../desktop/Glyph";
-import { useDesktop } from "../desktop/store";
 import { Cv } from "../cv/Cv";
-import { CV_PDF } from "../content/profile";
 import { openUrl } from "./links";
+import { useOkular } from "./okularStore";
 
 const PAGE_W = 794;
-/** Okular's zoom steps, around Fit Width. */
-const ZOOMS = [0.5, 0.7, 0.85, 1, 1.25, 1.5, 2];
 
 /**
- * Okular 26.12.0 with the CV (D41), measured from the real app: the menu bar, the toolbar (sidebar, zoom,
+ * Okular 26.12.0 with the CV (D41), measured from the real app: the toolbar (sidebar, zoom,
  * Fit Width, View Mode; the page and its count; Browse, Text Selection, the highlighter), the Thumbnails
- * sidebar and the page. File › Save As… gives the PDF; the CV's links open in Firefox.
+ * sidebar and the page. File › Save As… on the bar (D51) gives the PDF; the CV's links open in Firefox.
  */
 export function Okular() {
-  const close = useDesktop((s) => s.close);
-  const [sidebar, setSidebar] = useState(true);
-  const [zoom, setZoom] = useState<number | null>(null); // null: Fit Width
-  const [menu, setMenu] = useState(false);
-  const [fit, setFit] = useState(1);
+  const { sidebar, zoom, fit } = useOkular();
+  const { toggleSidebar, setZoom, setFit, step } = useOkular.getState();
   const view = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -30,58 +24,12 @@ export function Okular() {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [sidebar]);
-
-  useEffect(() => {
-    if (!menu) return;
-    const off = (e: PointerEvent) => {
-      if (!(e.target as HTMLElement).closest(".okular-menu, .okular-file")) setMenu(false);
-    };
-    window.addEventListener("pointerdown", off);
-    return () => window.removeEventListener("pointerdown", off);
-  }, [menu]);
+  }, [sidebar, setFit]);
 
   const scale = zoom ?? fit;
-  // the next step up or down from the current scale, Fit Width included
-  const step = (by: 1 | -1) => {
-    const next = by > 0 ? ZOOMS.find((z) => z > scale + 0.001) : ZOOMS.findLast((z) => z < scale - 0.001);
-    if (next) setZoom(next);
-  };
 
   return (
     <div className="okular">
-      <div className="menubar" role="menubar" aria-label="Menu">
-        <button
-          type="button"
-          role="menuitem"
-          className={"okular-file" + (menu ? " open" : "")}
-          aria-haspopup="menu"
-          aria-expanded={menu}
-          onClick={() => setMenu(!menu)}
-        >
-          File
-        </button>
-        {["View", "Edit", "Go", "Bookmarks", "Tools", "Settings", "Help"].map((m) => (
-          <span key={m} className="menubar-item" aria-hidden="true">
-            {m}
-          </span>
-        ))}
-        {menu && (
-          <div className="okular-menu popup-menu" role="menu" aria-label="File">
-            <a role="menuitem" href={CV_PDF} download onClick={() => setMenu(false)}>
-              <Glyph name="document-save-as" />
-              <span>Save As…</span>
-              <kbd>Ctrl+Shift+S</kbd>
-            </a>
-            <button type="button" role="menuitem" onClick={() => close("okular")}>
-              <Glyph name="window-close" />
-              <span>Quit</span>
-              <kbd>Ctrl+Q</kbd>
-            </button>
-          </div>
-        )}
-      </div>
-
       <div className="toolbar okular-toolbar">
         <button
           type="button"
@@ -89,7 +37,7 @@ export function Okular() {
           aria-label="Show Sidebar"
           title="Show Sidebar"
           aria-pressed={sidebar}
-          onClick={() => setSidebar(!sidebar)}
+          onClick={() => toggleSidebar()}
         >
           <Glyph name="sidebar-show" />
         </button>

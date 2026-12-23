@@ -8,6 +8,7 @@ import { MYKDE_DESCRIPTION } from "../apps/mykdeCopy";
 import { ABOUT_ME } from "../apps/aboutMe";
 import { CV_PDF, LINKS, ROLE } from "../content/profile";
 import { releaseDate } from "../apps/MyKde";
+import { glyphs } from "../generated/glyphs";
 import release from "../generated/release.json";
 import { cssVars, defaultAccent, theme } from "../theme/mykde";
 import "../fonts.css";
@@ -55,12 +56,9 @@ const DESKTOP = "(min-width: 1024px) and (min-height: 600px) and (pointer: fine)
       <div class="page-main">
         <article class="card" aria-labelledby="mykde">
           <div class="card-head">
-            <svg width="44" height="44" viewBox="0 0 56 56" aria-hidden="true">
-              <rect width="56" height="56" rx="14" fill="var(--control-fill)"></rect>
-              <rect x="10" y="12" width="36" height="4" rx="1" fill="#ffffff"></rect>
-              <rect x="10" y="19" width="6" height="25" rx="1.5" fill="#ffffff" opacity=".7"></rect>
-              <rect x="19" y="19" width="27" height="25" rx="3" fill="#ffffff"></rect>
-            </svg>
+            <span class="page-mark" aria-hidden="true">
+              <svg width="27" height="27" viewBox={glyphs["my-kde-mark"].viewBox} fill="currentColor" set:html={glyphs["my-kde-mark"].body} />
+            </span>
             <div>
               <h2 id="mykde">my-kde</h2>
               <p class="card-meta"><span class="page-dot" aria-hidden="true"></span>v{release.version}, released {releaseDate(release.date)} · {release.license}</p>
@@ -68,8 +66,8 @@ const DESKTOP = "(min-width: 1024px) and (min-height: 600px) and (pointer: fine)
           </div>
           <p class="card-text">{MYKDE_DESCRIPTION}</p>
           <picture>
-            <source media="(prefers-color-scheme: light)" srcset="/mykde/screenshots/light-dock.jpg" data-shot-source />
-            <img class="shot" src="/mykde/screenshots/dark-dock.jpg" alt="my-kde with the dock" width="1920" height="1080" loading="lazy" data-shot />
+            <source media="(prefers-color-scheme: light)" srcset="/mykde/screenshots/light.jpg" data-shot-source />
+            <img class="shot" src="/mykde/screenshots/dark.jpg" alt="my-kde, dark" width="1920" height="1200" loading="lazy" data-shot />
           </picture>
           <div class="page-seg" role="group" aria-label="Screenshot" data-js hidden>
             <button type="button" data-shot-pick="dark">Dark</button>

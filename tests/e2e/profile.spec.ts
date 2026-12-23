@@ -1,17 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { expectAccessible } from "./helpers";
 
 /** The owner on the desktop (D39 to D42): Welcome Center, the card, the CV in Okular, links in Firefox. */
-
-async function axe(page: Page) {
-  const r = await new AxeBuilder({ page })
-    .exclude(".term")
-    .exclude(".kate-code")
-    .exclude(".kate-gutter")
-    .exclude(".cv")
-    .analyze();
-  expect(r.violations).toEqual([]);
-}
 
 async function desktop(page: Page) {
   await page.goto("/");
@@ -27,7 +17,7 @@ test.describe("first visit", () => {
     await expect(welcome).toBeVisible();
     await expect(welcome.getByRole("heading", { name: "Dogus Peynirci" })).toBeVisible();
     await expect(welcome).toContainText("CTO and co-founder of EasyContact AI");
-    await axe(page);
+    await expectAccessible(page);
     await welcome.getByRole("button", { name: "Next" }).click();
     await expect(welcome.getByRole("heading", { name: "My Projects" })).toBeVisible();
     await welcome.getByRole("button", { name: "Next" }).click();
@@ -51,9 +41,9 @@ test.describe("later visits", () => {
     const okular = page.getByRole("region", { name: "Okular" });
     await expect(okular.getByRole("article", { name: "Dogus Peynirci, CV" })).toBeVisible();
     await expect(okular).toContainText("DevSecOps Manager");
-    await axe(page);
-    await okular.getByRole("menuitem", { name: "File" }).click();
-    const save = okular.getByRole("menuitem", { name: /Save As/ });
+    await expectAccessible(page);
+    await page.getByRole("menubar", { name: "Okular menus" }).getByRole("menuitem", { name: "File" }).click();
+    const save = page.getByRole("menu", { name: "File" }).getByRole("menuitem", { name: /Save As/ });
     await expect(save).toHaveAttribute("href", "/Dogus-Peynirci-CV.pdf");
     const pdf = await request.get("/Dogus-Peynirci-CV.pdf");
     expect(pdf.ok()).toBe(true);
@@ -77,7 +67,7 @@ test.describe("later visits", () => {
     await address.fill("www.linkedin.com/in/someone");
     await address.press("Enter");
     await expect(firefox.getByRole("alert")).toContainText("www.linkedin.com will not allow Firefox");
-    await axe(page);
+    await expectAccessible(page);
     const popup = page.waitForEvent("popup");
     await firefox.getByRole("button", { name: "Open Site in New Window" }).click();
     expect((await popup).url()).toContain("linkedin.com/in/someone");
@@ -121,7 +111,7 @@ test.describe("later visits", () => {
     await expect(firefox.getByRole("heading", { name: "Dogus Peynirci", level: 1 })).toBeVisible();
     await expect(firefox).toContainText("on GitHub since July 2025 · 2 public repositories");
     await expect(firefox.locator(".firefox-tab")).toContainText("dogusp");
-    await axe(page);
+    await expectAccessible(page);
 
     await firefox.getByRole("link", { name: /^my-kde/ }).click();
     const address = firefox.getByRole("textbox", { name: "Address" });
@@ -133,7 +123,7 @@ test.describe("later visits", () => {
     await expect(readme.getByRole("link", { name: "Licence" })).toHaveAttribute("target", "_blank");
     expect(await page.evaluate(() => (window as unknown as { hacked?: number }).hacked)).toBeUndefined();
     expect(await readme.locator("[onclick], [onerror], script").count()).toBe(0);
-    await axe(page);
+    await expectAccessible(page);
 
     await readme.getByRole("link", { name: "Profile" }).click();
     await expect(address).toHaveValue("https://github.com/dogusp");

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Glyph } from "./Glyph";
+import { useDismiss } from "./Menu";
 import { useDesktop } from "./store";
 
 export const MONTHS = [
@@ -47,31 +48,13 @@ export function decade(year: number): number[] {
   return Array.from({ length: 12 }, (_, i) => start + i);
 }
 
-/** A press anywhere outside closes the popup, as a Plasma popup closes when it loses focus; so does Escape. */
-function useDismiss(box: React.RefObject<HTMLElement | null>) {
-  const setPopup = useDesktop((s) => s.setPopup);
-  useEffect(() => {
-    const onDown = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) setPopup(null);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPopup(null);
-    };
-    window.addEventListener("pointerdown", onDown);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [box, setPopup]);
-}
-
 type View = "Days" | "Months" | "Years";
 
 /** The clock's month calendar (my-kde's org.mykde.clockdrawer, Plasma's MonthView; D32, reference/10). */
 export function Calendar() {
   const box = useRef<HTMLElement>(null);
-  useDismiss(box);
+  const setPopup = useDesktop((s) => s.setPopup);
+  useDismiss(box, () => setPopup(null));
   const [today] = useState(() => new Date());
   const [shown, setShown] = useState(() => ({ year: today.getFullYear(), month: today.getMonth() }));
   const [view, setView] = useState<View>("Days");
@@ -193,70 +176,41 @@ export function Calendar() {
   );
 }
 
-/**
- * The tray's overflow (Plasma's system tray; D32, reference/11 and 12): only Notifications is in it
- * (D20). Its own page has a back arrow, Do not disturb, and says when nothing is unread.
- */
-export function TrayPopup() {
+/** The bell's notifications (Plasma's; D32, D50): Do not disturb, and that nothing is unread. */
+export function Notifications() {
   const box = useRef<HTMLElement>(null);
-  useDismiss(box);
-  const popup = useDesktop((s) => s.popup);
   const setPopup = useDesktop((s) => s.setPopup);
+  useDismiss(box, () => setPopup(null));
   const dnd = useDesktop((s) => s.dnd);
   const toggleDnd = useDesktop((s) => s.toggleDnd);
   const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => first.current?.focus(), [popup]);
+  useEffect(() => first.current?.focus(), []);
 
   return (
-    <section ref={box} className="popup bar-popup tray-popup" role="dialog" aria-label="Status and Notifications">
-      {popup === "tray" ? (
-        <>
-          <div className="tray-top">
-            <h2>Status and Notifications</h2>
-          </div>
-          <div className="tray-grid">
-            <button ref={first} type="button" className="tray-entry" onClick={() => setPopup("notifications")}>
-              <Glyph name="notification-inactive" size={22} />
-              Notifications
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="tray-top">
-            <button
-              ref={first}
-              type="button"
-              className="icon-button small"
-              aria-label="Back"
-              onClick={() => setPopup("tray")}
-            >
-              <Glyph name="go-previous" />
-            </button>
-            <h2>Notifications</h2>
-          </div>
-          <button type="button" role="switch" aria-checked={dnd} className="switch small" onClick={toggleDnd}>
-            <span className="switch-track" aria-hidden="true">
-              <span className="switch-knob" />
-            </span>
-            Do not disturb
-          </button>
-          <div className="tray-empty">
-            <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
-              <circle cx="48" cy="48" r="48" fill="var(--positive)" />
-              <path
-                d="M28 49l13 13 27-27"
-                fill="none"
-                stroke="var(--raised)"
-                strokeWidth="9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <p>No unread notifications</p>
-          </div>
-        </>
-      )}
+    <section ref={box} className="popup bar-popup notifications" role="dialog" aria-label="Notifications">
+      <div className="notifications-top">
+        <h2>Notifications</h2>
+      </div>
+      <button ref={first} type="button" role="switch" aria-checked={dnd} className="switch small" onClick={toggleDnd}>
+        <span className="switch-track" aria-hidden="true">
+          <span className="switch-knob" />
+        </span>
+        Do not disturb
+      </button>
+      <div className="notifications-empty">
+        <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+          <circle cx="48" cy="48" r="48" fill="var(--positive)" />
+          <path
+            d="M28 49l13 13 27-27"
+            fill="none"
+            stroke="var(--raised)"
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <p>No unread notifications</p>
+      </div>
     </section>
   );
 }

@@ -8,7 +8,6 @@ import { mode, styleOf, tokenize, type KateTheme, type Token } from "./highlight
 import { useKate, type Doc, type Panel } from "./kateStore";
 
 const LINE = 18;
-const MENUS = ["File", "Edit", "Selection", "View", "Go", "Projects", "LSP Client", "Sessions", "Tools", "Settings", "Help"];
 
 function useFs(): Fs | null {
   const [fs, setFs] = useState<Fs | null>(null);
@@ -304,11 +303,6 @@ export function Kate({ live = true }: { live?: boolean }): ReactNode {
 
   return (
     <div className="kate" inert={!live}>
-      <div className="kate-menubar" aria-hidden="true">
-        {MENUS.map((m) => (
-          <span key={m}>{m}</span>
-        ))}
-      </div>
       <div className="app-toolbar kate-toolbar" role="toolbar" aria-label="Main Toolbar">
         <ToolButton glyph="document-new" label="New" onClick={newDoc} />
         <ToolButton glyph="document-open" label="Open" chevron />
@@ -316,6 +310,9 @@ export function Kate({ live = true }: { live?: boolean }): ReactNode {
         <ToolButton glyph="document-save-as" label="Save As" />
         <ToolButton glyph="edit-undo" label="Undo" />
         <ToolButton glyph="edit-redo" label="Redo" />
+        <button type="button" className="tool kate-hamburger" aria-label="Menu" title="Menu" disabled>
+          <Glyph name="application-menu" />
+        </button>
       </div>
       <div className="kate-body">
         <nav className="kate-side" aria-label="Sidebar">
@@ -329,7 +326,7 @@ export function Kate({ live = true }: { live?: boolean }): ReactNode {
               aria-pressed={panel === b.id || (b.id === "documents" && panel === null)}
               onClick={() => togglePanel(b.id)}
             >
-              <Glyph name={b.glyph} />
+              <Glyph name={b.glyph} size={22} />
             </button>
           ))}
         </nav>

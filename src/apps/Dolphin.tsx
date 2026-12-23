@@ -2,10 +2,8 @@ import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Glyph, type GlyphName } from "../desktop/Glyph";
 import { Icon } from "../desktop/AppIcon";
 import { CV_FILE, dolphinDate, fileIcon, HOME, humanSize, load, permissions, type Fs, type Node } from "../fs/fs";
-import { useDolphin, type Pane } from "./dolphinStore";
+import { openTerminal, parentOf, TRASH, useDolphin, type Pane } from "./dolphinStore";
 import { openIn } from "./open";
-
-export const TRASH = "trash:/";
 
 /** The folder's name as Dolphin's title and tabs show it. */
 export function placeName(path: string): string {
@@ -137,7 +135,7 @@ function View({ fs, index, live }: { fs: Fs | null; index: number; live: boolean
   return (
     <section
       className={"dolphin-view" + (isActive && split ? " active" : "")}
-      aria-label={placeName(pane.path)}
+      aria-label={`${split ? (index ? "Right pane" : "Left pane") : "Folder"}: ${placeName(pane.path)}`}
       onPointerDownCapture={() => setActive(index)}
     >
       <form
@@ -151,9 +149,6 @@ function View({ fs, index, live }: { fs: Fs | null; index: number; live: boolean
           setTyped(null);
         }}
       >
-        <button type="button" className="tool" aria-label="Places" title="Places" onClick={() => go(HOME, index)} tabIndex={live ? 0 : -1}>
-          <Icon name="drive-harddisk" size={16} />
-        </button>
         <label className="pathfield">
           <Icon name="folder" size={16} />
           <input
@@ -227,7 +222,7 @@ function View({ fs, index, live }: { fs: Fs | null; index: number; live: boolean
               >
                 {n.type === "dir" && <Glyph name={pane.expanded.includes(n.path) ? "pan-down" : "pan-end"} />}
               </span>
-              <Icon name={fileIcon(n)} size={16} />
+              <Icon name={fileIcon(n)} size={24} />
               <span className="name">{n.name}</span>
             </span>
             <span role="gridcell" className="col-size">
@@ -248,7 +243,54 @@ function View({ fs, index, live }: { fs: Fs | null; index: number; live: boolean
   );
 }
 
-/** Dolphin as my-kde sets it up: details view, split, hidden files and previews shown. */
+/** The places my-kde gives Dolphin, in its order; the ones this home has can be opened. */
+const PLACES: { heading: string; places: { glyph: GlyphName; name: string; path?: string }[] }[] = [
+  {
+    heading: "Places",
+    places: [
+      { glyph: "user-home", name: "Home", path: HOME },
+      { glyph: "user-desktop", name: "Desktop" },
+      { glyph: "folder-documents", name: "Documents", path: `${HOME}/Documents` },
+      { glyph: "folder-download", name: "Downloads", path: `${HOME}/Downloads` },
+      { glyph: "folder-music", name: "Music" },
+      { glyph: "folder-pictures", name: "Pictures" },
+      { glyph: "folder-videos", name: "Videos" },
+      { glyph: "user-trash", name: "Trash", path: TRASH },
+    ],
+  },
+  { heading: "Remote", places: [{ glyph: "folder-network", name: "Network" }] },
+  { heading: "Recent", places: [{ glyph: "document-open-recent", name: "Recent Files" }] },
+];
+
+function Places({ current }: { current: string }) {
+  const go = useDolphin((s) => s.go);
+  return (
+    <nav className="places" aria-label="Places">
+      {PLACES.map((s) => (
+        <div key={s.heading} role="group" aria-label={s.heading}>
+          <div className="places-head" aria-hidden="true">
+            {s.heading}
+          </div>
+          {s.places.map(({ glyph, name, path }) => (
+            <button
+              key={name}
+              type="button"
+              className="place"
+              aria-current={path === current ? "location" : undefined}
+              aria-disabled={path ? undefined : true}
+              onClick={path ? () => go(path) : undefined}
+            >
+              <Glyph name={glyph} />
+              {name}
+            </button>
+          ))}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+/** Dolphin as my-kde sets it up: the places, details view, split, hidden files and previews shown. */
 export function Dolphin({ live = true }: { live?: boolean }): ReactNode {
   const fs = useFs();
   const split = useDolphin((s) => s.split);
@@ -256,7 +298,7 @@ export function Dolphin({ live = true }: { live?: boolean }): ReactNode {
   const filterBar = useDolphin((s) => s.filterBar);
   const pane = useDolphin((s) => s.panes[s.active]);
   const { back, forward, go, toggleSplit, toggleHidden, toggleFilter } = useDolphin.getState();
-  const parent = pane.path === TRASH || pane.path === "/" ? null : pane.path.slice(0, pane.path.lastIndexOf("/")) || "/";
+  const parent = parentOf(pane.path);
 
   return (
     <div
@@ -304,22 +346,13 @@ export function Dolphin({ live = true }: { live?: boolean }): ReactNode {
         <Tool glyph="edit-find" label="Search" />
         <Tool glyph="application-menu" label="Menu" />
       </div>
-      <div className={"dolphin-views" + (split ? " split" : "")}>
-        <View fs={fs} index={0} live={live} />
-        {split && <View fs={fs} index={1} live={live} />}
+      <div className="dolphin-main">
+        <Places current={pane.path} />
+        <div className={"dolphin-views" + (split ? " split" : "")}>
+          <View fs={fs} index={0} live={live} />
+          {split && <View fs={fs} index={1} live={live} />}
+        </div>
       </div>
     </div>
   );
 }
-
-function openTerminal(path: string) {
-  void import("./konsoleStore").then(({ useKonsole }) => {
-    const k = useKonsole.getState();
-    if (!k.started) void k.start().then(() => k.submit(`cd ${quote(path)}`));
-    else void k.submit(`cd ${quote(path)}`);
-    openIn("konsole");
-  });
-}
-
-const quote = (p: string) => (/^[\w./~-]+$/.test(p) ? p : `'${p}'`);
-

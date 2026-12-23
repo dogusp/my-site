@@ -1,24 +1,34 @@
+import { useEffect } from "react";
 import { APPS, type AppId } from "./apps";
+import { Glyph } from "./Glyph";
 import { useDesktop } from "./store";
 
-/** An Ion icon of the current variant (D18). */
-export function Icon({ name, size }: { name: string; size: number }) {
-  const variant = useDesktop((s) => s.variant);
-  return <img src={`/mykde/icons/${variant}/${name}.svg`} alt="" width={size} height={size} draggable={false} />;
+function iconUrl(name: string, variant: string, accent: string): string {
+  return `/mykde/icons/${name.startsWith("folder") ? `${variant}/${accent}` : variant}/${name}.svg`;
 }
 
-/**
- * my-kde's interim mark, as drawn on the approved boards: a window with a bar and a dock on the accent.
- * It gives way to my-kde's own icon in Ion's frame when my-kde ships it (X1, D21).
- */
+/** An Ion icon of the current variant (D18); a folder is of the accent too, as my-kde's are. */
+export function Icon({ name, size }: { name: string; size: number }) {
+  const variant = useDesktop((s) => s.variant);
+  const accent = useDesktop((s) => s.accent);
+  return <img src={iconUrl(name, variant, accent)} alt="" width={size} height={size} draggable={false} />;
+}
+
+/** The icons a menu needs the moment it opens, fetched ahead of it once the desktop stands. */
+export function useIconsAhead(names: string[]) {
+  const variant = useDesktop((s) => s.variant);
+  const accent = useDesktop((s) => s.accent);
+  useEffect(() => {
+    for (const n of names) new Image().src = iconUrl(n, variant, accent);
+  }, [names, variant, accent]);
+}
+
+/** my-kde's icon on the site (D52): the theme's own mark, white, in a frame of the accent. */
 function MyKdeMark({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true">
-      <rect width="56" height="56" rx="14" fill="var(--control-fill)" />
-      <rect x="10" y="12" width="36" height="4" rx="1" fill="#ffffff" />
-      <rect x="10" y="19" width="6" height="25" rx="1.5" fill="#ffffff" opacity=".7" />
-      <rect x="19" y="19" width="27" height="25" rx="3" fill="#ffffff" />
-    </svg>
+    <span className="mykde-mark" aria-hidden="true" style={{ width: size, height: size, borderRadius: size / 4 }}>
+      <Glyph name="my-kde-mark" size={Math.round(size * 0.62)} />
+    </span>
   );
 }
 

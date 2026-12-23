@@ -1,5 +1,5 @@
 /**
- * The desktop's state: the theme, the windows and their stacking, the virtual desktops, the launcher,
+ * The desktop's state: the theme, the windows and their stacking, the virtual desktops, Overview,
  * the switcher and the screen (on, locked, asleep). Nothing is kept between visits: Shut down puts it
  * back as it was when the page opened (D23).
  */
@@ -24,7 +24,6 @@ export interface Win {
 
 export type Screen = "on" | "locked" | "asleep";
 
-/** The bar's popups (D32): the clock's calendar, and the tray's overflow on its list or on Notifications. */
 /**
  * The wallpaper (D34), as Plasma's Image and Plain Color plugins keep it: the image's fill mode and,
  * when it does not fill the screen, a blurred copy or a solid colour around it.
@@ -41,7 +40,11 @@ export interface Wallpaper {
 }
 export const WALLPAPER: Wallpaper = { type: "image", fill: "crop", blur: false, back: "#ffffff", color: "#1d99f3" };
 
-export type Popup = "calendar" | "tray" | "notifications" | null;
+/** What is open from the bars, one at a time: the system menu, the clock's calendar, the bell, the Control Center. */
+export type Popup = "system" | "calendar" | "notifications" | "control" | null;
+
+/** The display's brightness in the Control Center: the site's own screen, never too dark to read (D50). */
+export const BRIGHTNESS = { min: 0.4, max: 1 };
 
 export interface Viewport {
   w: number;
@@ -63,14 +66,20 @@ export const DESKTOPS = 2;
 interface Data {
   variant: Variant;
   accent: string;
-  dock: boolean;
   wallpaper: Wallpaper;
   viewport: Viewport;
   /** Stacking order: the last one is on top. */
   windows: Win[];
+  /** The open apps in the order they were opened: the task bar's, so a pill keeps its place. */
+  tasks: AppId[];
   active: AppId | null;
   desktop: number;
-  launcher: boolean;
+  /** Overview (D49): the open windows side by side, the desktops, the search. */
+  overview: boolean;
+  /** The active app's menu that is open on the bar (D51), by its title. */
+  menu: string | null;
+  /** The Force Quit window, from the system menu. */
+  forceQuit: boolean;
   /** The switcher's list (most recently used first) and the chosen entry, while it is open. */
   switcher: { list: AppId[]; index: number } | null;
   screen: Screen;
@@ -79,11 +88,14 @@ interface Data {
   popup: Popup;
   /** Notifications' Do not disturb switch. */
   dnd: boolean;
+  /** The Control Center's Night Light and brightness (D50). */
+  nightLight: boolean;
+  brightness: number;
 }
 
 interface Actions {
   setViewport(v: Viewport): void;
-  setTheme(t: Partial<Pick<Data, "variant" | "accent" | "dock">>): void;
+  setTheme(t: Partial<Pick<Data, "variant" | "accent">>): void;
   toggleVariant(): void;
   setWallpaper(w: Wallpaper): void;
   open(app: AppId): void;
@@ -92,12 +104,16 @@ interface Actions {
   minimize(app: AppId): void;
   toggleMaximize(app: AppId): void;
   setRect(app: AppId, rect: Rect): void;
-  /** A click on the app's dock entry: open it, bring it up, or minimize it when it is the active one. */
-  dockClick(app: AppId): void;
+  /** A click on a task bar pill: go to the window, or minimize it when it is the one in use. */
+  taskClick(app: AppId): void;
   setDesktop(n: number): void;
-  setLauncher(open: boolean): void;
+  setOverview(open: boolean): void;
+  setMenu(title: string | null): void;
+  setForceQuit(open: boolean): void;
   setPopup(popup: Popup): void;
   toggleDnd(): void;
+  toggleNightLight(): void;
+  setBrightness(value: number): void;
   switcherStep(by: number): void;
   switcherPick(index: number): void;
   switcherCommit(): void;
@@ -107,14 +123,14 @@ interface Actions {
   wake(): void;
   unlock(): void;
   shutDown(): void;
+  logOut(): void;
 }
 
 export type DesktopState = Data & Actions;
 
-/** The free area: right of the dock, under the bar. */
-export function workArea(s: Pick<Data, "dock" | "viewport">): Rect {
-  const left = s.dock ? panel.dock_height : 0;
-  return { x: left, y: panel.height, w: Math.max(0, s.viewport.w - left), h: Math.max(0, s.viewport.h - panel.height) };
+/** The free area: between the top bar and the task bar. */
+export function workArea(viewport: Viewport): Rect {
+  return { x: 0, y: panel.height, w: viewport.w, h: Math.max(0, viewport.h - 2 * panel.height) };
 }
 
 /** A window kept on the screen: its title bar stays reachable, as KWin keeps it. */
@@ -124,6 +140,17 @@ export function clampRect(r: Rect, area: Rect): Rect {
   const x = Math.min(Math.max(r.x, area.x - w + 80), area.x + area.w - 80);
   const y = Math.min(Math.max(r.y, area.y), area.y + area.h - 34);
   return { x, y, w, h };
+}
+
+/** A window wholly inside the free area, as it opens: nothing of it under the task bar. */
+export function fitRect(r: Rect, area: Rect): Rect {
+  const { w, h } = clampRect(r, area);
+  return {
+    x: Math.max(area.x, Math.min(r.x, area.x + area.w - w)),
+    y: Math.max(area.y, Math.min(r.y, area.y + area.h - h)),
+    w,
+    h,
+  };
 }
 
 /** Where a newly opened window goes: centred in the free area, a step down and right for each open one. */
@@ -164,42 +191,46 @@ export function markWelcomed(): void {
 }
 
 /**
- * The desktop as the page opens: the approved S2 board (1440 x 900) at the visitor's size. System
+ * The desktop as the page opens: the approved S10 board (1440 x 900) at the visitor's size. System
  * Settings is in front, my-kde beside it, Konsole behind both; on the first visit Welcome Center is in
  * front of them all (the approved board, D39).
  */
 export function opening(viewport: Viewport, welcome = false): Data {
   const sx = viewport.w / 1440;
   const sy = viewport.h / 900;
-  const base = { dock: true, viewport };
-  const area = workArea(base);
+  const area = workArea(viewport);
   const at = (app: AppId, x: number, y: number, w: number, h: number): Win => ({
     app,
     desktop: 0,
-    rect: clampRect({ x: Math.round(x * sx), y: Math.round(y * sy), w, h }, area),
+    rect: fitRect({ x: Math.round(x * sx), y: Math.round(y * sy), w, h }, area),
     minimized: false,
     maximized: false,
   });
+  const windows = [
+    at("konsole", 600, 590, 720, 266),
+    at("mykde", 916, 60, 492, 520),
+    at("settings", 84, 60, 800, 560),
+    ...(welcome ? [at("welcome", (viewport.w - 670) / 2 / sx, 130, 670, 635)] : []),
+  ];
   return {
     variant: "dark",
     accent: defaultAccent,
-    dock: true,
     wallpaper: WALLPAPER,
     viewport,
-    windows: [
-      at("konsole", 600, 600, 720, 270),
-      at("mykde", 916, 64, 492, 520),
-      at("settings", 84, 64, 800, 560),
-      ...(welcome ? [at("welcome", (viewport.w - 670) / 2 / sx, 150, 670, 635)] : []),
-    ],
+    windows,
+    tasks: windows.map((w) => w.app),
     active: welcome ? "welcome" : "settings",
     desktop: 0,
-    launcher: false,
+    overview: false,
+    menu: null,
+    forceQuit: false,
     switcher: null,
     screen: "on",
     wakeTo: "on",
     popup: null,
     dnd: false,
+    nightLight: false,
+    brightness: BRIGHTNESS.max,
   };
 }
 
@@ -226,22 +257,21 @@ function raise(windows: Win[], app: AppId, patch: Partial<Win> = {}): Win[] {
   return [...windows.filter((x) => x.app !== app), { ...w, ...patch }];
 }
 
+/** Everything that opens over the windows, closed. */
+const CLOSED = { overview: false, menu: null, popup: null, switcher: null } as const;
+
 export const useDesktop = create<DesktopState>()((set, get) => ({
   ...opening({ w: 1440, h: 900 }),
 
   setViewport(viewport) {
     set((s) => {
-      const area = workArea({ dock: s.dock, viewport });
+      const area = workArea(viewport);
       return { viewport, windows: s.windows.map((w) => ({ ...w, rect: clampRect(w.rect, area) })) };
     });
   },
 
   setTheme(t) {
-    set((s) => {
-      const next = { ...s, ...t };
-      const area = workArea(next);
-      return { ...t, windows: s.windows.map((w) => ({ ...w, rect: clampRect(w.rect, area) })) };
-    });
+    set(t);
   },
 
   setWallpaper(wallpaper) {
@@ -261,16 +291,17 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
         desktop: existing.desktop,
         windows: raise(s.windows, app, { minimized: false }),
         active: app,
-        launcher: false,
+        ...CLOSED,
       });
       return;
     }
-    const area = workArea(s);
+    const area = workArea(s.viewport);
     const open = s.windows.filter((w) => w.desktop === s.desktop && !w.minimized).length;
     set({
       windows: [...s.windows, { app, desktop: s.desktop, rect: placement(app, area, open), minimized: false, maximized: false }],
+      tasks: [...s.tasks, app],
       active: app,
-      launcher: false,
+      ...CLOSED,
     });
   },
 
@@ -284,7 +315,12 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
     resets.get(app)?.();
     set((s) => {
       const windows = s.windows.filter((w) => w.app !== app);
-      return { windows, active: s.active === app ? topShowing(windows, s.desktop) : s.active };
+      return {
+        windows,
+        tasks: s.tasks.filter((t) => t !== app),
+        active: s.active === app ? topShowing(windows, s.desktop) : s.active,
+        menu: null,
+      };
     });
   },
 
@@ -309,7 +345,7 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
     set((s) => ({ windows: s.windows.map((w) => (w.app === app ? { ...w, rect, maximized: false } : w)) }));
   },
 
-  dockClick(app) {
+  taskClick(app) {
     const s = get();
     const w = s.windows.find((x) => x.app === app);
     if (w && s.active === app && !w.minimized && w.desktop === s.desktop) get().minimize(app);
@@ -317,19 +353,35 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
   },
 
   setDesktop(n) {
-    set((s) => (s.desktop === n ? {} : { desktop: n, active: topShowing(s.windows, n), launcher: false }));
+    set((s) => (s.desktop === n ? {} : { desktop: n, active: topShowing(s.windows, n), menu: null }));
   },
 
-  setLauncher(open) {
-    set(open ? { launcher: true, popup: null } : { launcher: false });
+  setOverview(open) {
+    set({ ...CLOSED, overview: open });
+  },
+
+  setMenu(menu) {
+    set({ ...CLOSED, menu });
+  },
+
+  setForceQuit(forceQuit) {
+    set({ ...CLOSED, forceQuit });
   },
 
   setPopup(popup) {
-    set(popup ? { popup, launcher: false, switcher: null } : { popup: null });
+    set({ ...CLOSED, popup });
   },
 
   toggleDnd() {
     set((s) => ({ dnd: !s.dnd }));
+  },
+
+  toggleNightLight() {
+    set((s) => ({ nightLight: !s.nightLight }));
+  },
+
+  setBrightness(value) {
+    set({ brightness: Math.min(BRIGHTNESS.max, Math.max(BRIGHTNESS.min, value)) });
   },
 
   switcherStep(by) {
@@ -340,7 +392,7 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
       // the first press chooses the window after the active one
       const start = s.active && list[0] === s.active ? 0 : -1;
       const index = (((start + by) % list.length) + list.length) % list.length;
-      set({ switcher: { list, index }, launcher: false, popup: null });
+      set({ ...CLOSED, switcher: { list, index } });
       return;
     }
     const { list, index } = s.switcher;
@@ -365,16 +417,14 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
   },
 
   lock() {
-    set({ screen: "locked", launcher: false, switcher: null, popup: null });
+    set({ ...CLOSED, screen: "locked" });
   },
 
   sleep() {
     set((s) => ({
       screen: "asleep",
       wakeTo: s.screen === "locked" ? "locked" : "on",
-      launcher: false,
-      switcher: null,
-      popup: null,
+      ...CLOSED,
     }));
   },
 
@@ -389,5 +439,11 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
   shutDown() {
     for (const reset of resets.values()) reset();
     set(opening(get().viewport, !welcomed()));
+  },
+
+  // the session ends and its lock screen, the nearest thing to a login screen here, comes up
+  logOut() {
+    get().shutDown();
+    get().lock();
   },
 }));

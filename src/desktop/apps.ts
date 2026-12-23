@@ -4,15 +4,11 @@ export type AppId = "mykde" | "dolphin" | "konsole" | "kate" | "settings" | "wel
 
 export interface App {
   id: AppId;
-  /** The name in the launcher's list and the dock's tooltip. */
+  /** The name in Overview, the system menu and the bar. */
   name: string;
-  /** The shorter name under a pinned tile. */
-  tile: string;
-  /** What the launcher shows beside the name. */
-  note: string;
-  /** The generic name a search also matches. */
+  /** The generic name: beside the name in Overview's results, and what a search also matches. */
   generic: string;
-  /** Ion's icon; null for my-kde, whose own icon comes with X1 (D21). */
+  /** Ion's icon; null for my-kde, whose icon is the theme's mark in the site's frame (D52). */
   icon: string | null;
   /** The window's title, as the app sets it. */
   title: string;
@@ -26,8 +22,6 @@ export const APPS: Record<AppId, App> = {
   mykde: {
     id: "mykde",
     name: "my-kde",
-    tile: "my-kde",
-    note: "A KDE Plasma 6 theme",
     generic: "Plasma theme",
     icon: null,
     title: "my-kde",
@@ -36,8 +30,6 @@ export const APPS: Record<AppId, App> = {
   dolphin: {
     id: "dolphin",
     name: "Dolphin",
-    tile: "Dolphin",
-    note: "Manage your files",
     generic: "File Manager",
     icon: "org.kde.dolphin",
     title: "my-kde — Dolphin",
@@ -46,18 +38,14 @@ export const APPS: Record<AppId, App> = {
   konsole: {
     id: "konsole",
     name: "Konsole",
-    tile: "Konsole",
-    note: "Use the command line",
     generic: "Terminal",
     icon: "org.kde.konsole",
     title: "my-kde : bash — Konsole",
-    size: { w: 720, h: 270 },
+    size: { w: 720, h: 266 },
   },
   kate: {
     id: "kate",
     name: "Kate",
-    tile: "Kate",
-    note: "KDE Advanced Text Editor",
     generic: "Advanced Text Editor",
     icon: "org.kde.kate",
     title: "build.py — Kate",
@@ -66,19 +54,15 @@ export const APPS: Record<AppId, App> = {
   settings: {
     id: "settings",
     name: "System Settings",
-    tile: "Settings",
-    note: "Configure the system’s behavior and appearance",
     generic: "System Settings",
     icon: "systemsettings",
     title: "Global Theme — System Settings",
     size: { w: 800, h: 560 },
   },
-  // the names, notes and icons from the apps' own desktop files on Fedora 45 (D39 to D42)
+  // the names and icons from the apps' own desktop files on Fedora 45 (D39 to D42)
   welcome: {
     id: "welcome",
     name: "Welcome Center",
-    tile: "Welcome Center",
-    note: "Learn more about KDE Plasma",
     generic: "Welcome Center",
     icon: "start-here-kde-plasma",
     title: "Welcome Center",
@@ -87,8 +71,6 @@ export const APPS: Record<AppId, App> = {
   okular: {
     id: "okular",
     name: "Okular",
-    tile: "Okular",
-    note: "Universal document viewer",
     generic: "Document Viewer",
     icon: "okular",
     title: "Dogus Peynirci — CV — Okular",
@@ -97,8 +79,6 @@ export const APPS: Record<AppId, App> = {
   firefox: {
     id: "firefox",
     name: "Firefox",
-    tile: "Firefox",
-    note: "Browse the Web",
     generic: "Web Browser",
     icon: "firefox",
     title: "Mozilla Firefox",
@@ -107,10 +87,17 @@ export const APPS: Record<AppId, App> = {
   },
 };
 
-/** The dock's pinned apps, in order, and the launcher's pinned tiles. */
-export const PINNED: AppId[] = ["mykde", "dolphin", "konsole", "kate", "settings"];
+/**
+ * The system menu's Recent Items › Applications. A real session lists the six used last; here every app
+ * is on it, so that a closed one is two clicks away (D49).
+ */
+export const RECENT_APPS: AppId[] = ["settings", "mykde", "dolphin", "konsole", "kate", "firefox", "okular", "welcome"];
 
-/** The launcher's All apps list: alphabetical, as Plasma sorts it. */
-export const ALL: AppId[] = (Object.keys(APPS) as AppId[]).sort((a, b) =>
-  APPS[a].name.localeCompare(APPS[b].name, "en", { sensitivity: "base" }),
-);
+/** Overview's search over the apps: by name or generic name, alphabetical. */
+export function searchApps(query: string): AppId[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return (Object.keys(APPS) as AppId[])
+    .filter((a) => `${APPS[a].name} ${APPS[a].generic}`.toLowerCase().includes(q))
+    .sort((a, b) => APPS[a].name.localeCompare(APPS[b].name, "en", { sensitivity: "base" }));
+}

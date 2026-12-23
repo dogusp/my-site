@@ -3,11 +3,12 @@
  * and puts it where the site serves it (D9, D18, D25):
  *
  *   public/mykde/icons/{dark,light}/<name>.svg   Ion's full-colour icons, one file per variant
+ *   public/mykde/icons/{dark,light}/<accent>/     the folders, which follow the accent
  *   public/mykde/fonts/*                          Ubuntu Sans and Ubuntu Sans Mono, with their licence
  *   public/mykde/wallpaper.jpg                    the wallpaper
  *   src/generated/glyphs.ts                       Ion's symbolic icons and the window buttons' glyphs,
  *                                                 as paths drawn in the text colour (currentColor)
- *   src/generated/themes.json                     every theme my-kde builds (10 accents, dark and light),
+ *   src/generated/themes.json                     every theme my-kde builds (8 accents, dark and light),
  *                                                 resolved by my-kde's own load_palette in tools/build.py
  *
  * Both outputs are generated, never edited, and stay out of git.
@@ -25,7 +26,6 @@ const out = join(root, "public", "mykde");
 
 /** Full-colour icons the site shows, by their name in the icon theme and their folder in Ion. */
 export const ICONS: Record<string, string> = {
-  "org.mykde.launcher": "apps",
   "org.kde.dolphin": "apps",
   "org.kde.konsole": "apps",
   "org.kde.kate": "apps",
@@ -34,11 +34,6 @@ export const ICONS: Record<string, string> = {
   okular: "apps",
   firefox: "apps",
   "application-pdf": "mimetypes",
-  "folder-download-stack": "apps",
-  "user-trash": "apps",
-  "user-trash-full": "apps",
-  folder: "places",
-  "folder-documents": "places",
   "text-plain": "mimetypes",
   "text-markdown": "mimetypes",
   "text-x-python": "mimetypes",
@@ -55,12 +50,30 @@ export const ICONS: Record<string, string> = {
   "application-x-yaml": "mimetypes",
   "application-vnd.debian.binary-package": "mimetypes",
   "text-x-copying": "mimetypes",
-  "folder-download": "places",
   "drive-harddisk": "devices",
 };
 
-/** Symbolic icons, drawn in the text colour. */
+/** Folders follow the accent (my-kde 2.9.0): one file per variant and accent. */
+const FOLDERS = ["folder", "folder-documents", "folder-download"];
+
+/** Symbolic icons, drawn in the text colour; the app menus' own (src/apps/menus.json) are added to them. */
 export const SYMBOLIC = [
+  // the bar, the system menu and the Control Center
+  "my-kde-mark",
+  "my-kde-control-center",
+  "my-kde-appearance",
+  "night-light",
+  "notifications-disabled",
+  // Dolphin's places
+  "user-home",
+  "user-desktop",
+  "folder-documents",
+  "folder-download",
+  "folder-music",
+  "folder-pictures",
+  "folder-videos",
+  "folder-network",
+  "document-open-recent",
   "external-link",
   "zoom-in",
   "zoom-out",
@@ -83,10 +96,7 @@ export const SYMBOLIC = [
   // the above: Welcome Center, Okular and Firefox (D39 to D42)
   "notification-inactive",
   "brightness-high",
-  "view-pin",
-  "system-lock-screen",
   "system-suspend",
-  "system-shutdown",
   "go-previous",
   "go-next",
   "go-up",
@@ -126,7 +136,6 @@ export const SYMBOLIC = [
   "vcs-branch",
   "code-context",
   "view-list-text",
-  "dialog-warning",
   "view-grid",
 ];
 
@@ -182,7 +191,7 @@ copy(join(fonts, "UbuntuFont-LICENCE.txt"), join(out, "fonts", "UbuntuFont-LICEN
 
 // my-kde's own screenshots, as its README shows them
 mkdirSync(join(out, "screenshots"), { recursive: true });
-for (const f of ["dark.jpg", "light.jpg", "dark-dock.jpg", "light-dock.jpg"])
+for (const f of ["dark.jpg", "light.jpg"])
   copy(join(mykde, "docs", "screenshots", f), join(out, "screenshots", f));
 
 const images = join(build, "wallpaper", "my-kde", "contents", "images");
@@ -242,19 +251,29 @@ function symbolic(name: string): Glyph {
   return { viewBox, body };
 }
 
-/** A decoration button's glyph: the path of its active state, which Aurorae draws 10, 5 into a 36 x 26 button. */
+/** A decoration button's glyph: the path of its active state, which Aurorae draws 4, 4 into a 24 x 24 circle. */
 function decoration(name: string): Glyph {
   const file = join(build, "aurorae", "my-kde", name + ".svg");
   if (!existsSync(file)) fail("no decoration button " + name);
   const svg = readFileSync(file, "utf8");
-  const active = /<g id="active-center"[\s\S]*?<g transform="translate\(10 5\)">([\s\S]*?)<\/g><\/g>/.exec(svg);
+  const active = /<g id="active-center"[\s\S]*?<g transform="translate\(4 4\)">([\s\S]*?)<\/g><\/g>/.exec(svg);
   if (!active) fail("no active state in " + name + ".svg");
-  const body = active[1].replace(/fill="#[0-9a-fA-F]{3,8}"/g, 'fill="currentColor"').replace(/\s+/g, " ").trim();
+  const body = active[1].replace(/(fill|stroke)="#[0-9a-fA-F]{3,8}"/g, '$1="currentColor"').replace(/\s+/g, " ").trim();
   return { viewBox: "0 0 16 16", body };
 }
 
 const glyphs: Record<string, Glyph> = {};
 for (const name of SYMBOLIC) glyphs[name] = symbolic(name);
+// an app menu's icon that neither Ion nor Yaru draws as a symbol is left out, and named below
+type MenuItem = "-" | { icon?: string };
+const menus = JSON.parse(readFileSync(join(root, "src", "apps", "menus.json"), "utf8")) as Record<string, { items: MenuItem[] }[]>;
+const undrawn = new Set<string>();
+for (const menu of Object.values(menus).flat())
+  for (const item of menu.items) {
+    if (item === "-" || !item.icon || glyphs[item.icon]) continue;
+    if (findSymbolic(item.icon)) glyphs[item.icon] = symbolic(item.icon);
+    else undrawn.add(item.icon);
+  }
 for (const name of DECORATION) glyphs["window-" + name] = decoration(name);
 
 const generated = join(root, "src", "generated");
@@ -292,10 +311,21 @@ json.dump({"version": p["version"], "default": p["accents"]["default"], "accents
            "radius": {k: v for k, v in p["radius"].items() if k != "comment"},
            "panel": p["panel"], "themes": themes}, sys.stdout, indent=1)
 `;
-writeFileSync(
-  join(generated, "themes.json"),
-  execFileSync("python3", ["-I", "-c", dump, join(mykde, "tools")], { encoding: "utf8" }),
-);
+const themes = execFileSync("python3", ["-I", "-c", dump, join(mykde, "tools")], { encoding: "utf8" });
+const themeCount = Object.keys(JSON.parse(themes).themes).length;
+const accents = JSON.parse(themes) as { accents: string[]; default: string };
+for (const [variant, base] of [["dark", "my-kde"], ["light", "my-kde-light"]] as const)
+  for (const accent of accents.accents) {
+    const set = accent === accents.default ? base : `${base}-${accent}`;
+    const dir = join(out, "icons", variant, accent);
+    mkdirSync(dir, { recursive: true });
+    for (const name of FOLDERS) {
+      const src = join(build, "icons", set, "places", "scalable", name + ".svg");
+      if (!existsSync(src)) fail("no icon " + name + " in " + set);
+      copy(src, join(dir, name + ".svg"));
+    }
+  }
+writeFileSync(join(generated, "themes.json"), themes);
 
 /** The README's install block, word for word: the phone page shows it in place of Konsole (D36). */
 function installBlock(): string {
@@ -326,7 +356,9 @@ writeFileSync(
 prune(out, started);
 
 console.log(
-  "theme-assets: %d icons x 2 variants, %d glyphs, 20 themes, fonts, wallpaper",
+  "theme-assets: %d icons x 2 variants, %d glyphs, %d themes, fonts, wallpaper; menu icons without a symbol: %s",
   Object.keys(ICONS).length,
   Object.keys(glyphs).length,
+  themeCount,
+  [...undrawn].join(", ") || "none",
 );

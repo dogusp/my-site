@@ -17,9 +17,6 @@ export function releaseDate(iso: string): string {
 /** The my-kde app, as drawn in S2: the release, what it is (from its README), its screenshot, three ways on. */
 export function MyKde() {
   const variant = useDesktop((s) => s.variant);
-  const dock = useDesktop((s) => s.dock);
-  const shot = `${variant}${dock ? "-dock" : ""}`;
-  const alt = `my-kde, ${variant}${dock ? ", with the dock" : ""}`;
 
   return (
     <div className="mykde">
@@ -34,7 +31,7 @@ export function MyKde() {
         </div>
       </div>
       <p className="soft">{MYKDE_DESCRIPTION}</p>
-      <img className="mykde-shot" src={`/mykde/screenshots/${shot}.jpg`} alt={alt} draggable={false} />
+      <img className="mykde-shot" src={`/mykde/screenshots/${variant}.jpg`} alt={`my-kde, ${variant}`} draggable={false} />
       <div className="mykde-actions">
         <button type="button" className="button primary" onClick={() => openIn("konsole")}>
           Install

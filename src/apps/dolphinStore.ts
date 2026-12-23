@@ -1,7 +1,26 @@
 import { create } from "zustand";
 import { HOME, REPO } from "../fs/fs";
 import { onReset } from "../desktop/store";
-import { onOpen } from "./open";
+import { onOpen, openIn } from "./open";
+import { useKonsole } from "./konsoleStore";
+
+export const TRASH = "trash:/";
+
+/** The folder above, where Up goes; none above the root or the trash. */
+export function parentOf(path: string): string | null {
+  if (path === TRASH || path === "/") return null;
+  return path.slice(0, path.lastIndexOf("/")) || "/";
+}
+
+const quote = (p: string) => (/^[\w./~-]+$/.test(p) ? p : `'${p}'`);
+
+/** Open Terminal Here: Konsole, in the folder shown. */
+export function openTerminal(path: string): void {
+  const k = useKonsole.getState();
+  if (k.started) void k.submit(`cd ${quote(path)}`);
+  else void k.start().then(() => useKonsole.getState().submit(`cd ${quote(path)}`));
+  openIn("konsole");
+}
 
 export interface Pane {
   path: string;
@@ -90,5 +109,5 @@ export const useDolphin = create<DolphinState>()((set, get) => {
 onReset("dolphin", () => useDolphin.setState(fresh()));
 onOpen("dolphin", (path) => {
   const s = useDolphin.getState();
-  s.go(path === "trash:/" || path.startsWith("/") ? path : HOME, s.active);
+  s.go(path === TRASH || path.startsWith("/") ? path : HOME, s.active);
 });

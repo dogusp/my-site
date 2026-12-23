@@ -83,7 +83,7 @@ export function useTitleHandlers() {
 }
 
 /**
- * A window as my-kde's decoration draws it: no frame, no shadow, a 34 px title bar with Aurorae's glyphs.
+ * A window as my-kde's decoration draws it: no frame, no shadow, a 34 px title bar with round buttons and Aurorae's glyphs.
  * An app with client-side decorations (Firefox) draws its own and puts TitleButtons in it.
  */
 export function WindowFrame({ app, rect, active, maximized, live, style }: FrameProps) {
@@ -118,10 +118,10 @@ export function WindowFrame({ app, rect, active, maximized, live, style }: Frame
 /** A live window: KWin's moves and resizes, focus on press, a double click on the title maximizes. */
 export function Window({ app, z, highlight = false }: { app: AppId; z: number; highlight?: boolean }) {
   const win = useDesktop((s) => s.windows.find((w) => w.app === app));
-  const active = useDesktop((s) => s.active === app);
-  const dock = useDesktop((s) => s.dock);
+  // the Force Quit window, while it is open, is the one in use
+  const active = useDesktop((s) => s.active === app && !s.forceQuit);
   const viewport = useDesktop((s) => s.viewport);
-  const area = workArea({ dock, viewport });
+  const area = workArea(viewport);
   const { focus, minimize, close, toggleMaximize, setRect } = useDesktop.getState();
   const drag = useRef<{ x: number; y: number; rect: Rect } | null>(null);
   if (!win) return null;

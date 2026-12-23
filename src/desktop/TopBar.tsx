@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
-import { APPS } from "./apps";
-import { AppIcon, Icon } from "./AppIcon";
-import { Glyph } from "./Glyph";
-import { DESKTOPS, useDesktop } from "./store";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { appMenu, menuTitles } from "../apps/appMenus";
+import { APPS, type AppId } from "./apps";
+import { AppIcon, useIconsAhead } from "./AppIcon";
+import { Glyph, type GlyphName } from "./Glyph";
+import { Menu, useDismiss } from "./Menu";
+import { RECENT_DOCS } from "./SystemMenu";
+import { DESKTOPS, useDesktop, type Popup } from "./store";
 
 /** The clock's text, as my-kde's clock draws it: "Thu 17 Dec · 12:10". */
 export function clockParts(d: Date): { date: string; time: string } {
@@ -41,41 +44,97 @@ function Clock() {
       onClick={() => setPopup(open ? null : "calendar")}
     >
       <time dateTime={now.toISOString()}>
-        {date} <span style={{ color: "var(--muted)" }}>·</span> {time}
+        {date} · {time}
       </time>
     </button>
   );
 }
 
-/** The bar: (without the dock, the launcher) desktop dots, the active app, the clock, the tray. */
+/** The active app's name and its menus, Plasma's Global Menu (D51): a press opens one, the pointer or the arrows go along. */
+function ActiveApp({ app }: { app: AppId }) {
+  const menu = useDesktop((s) => s.menu);
+  const setMenu = useDesktop((s) => s.setMenu);
+  const titles = menuTitles(app);
+  const box = useRef<HTMLSpanElement>(null);
+  const [left, setLeft] = useState(0);
+  useDismiss(box, () => useDesktop.getState().menu !== null && setMenu(null));
+  useLayoutEffect(() => {
+    const button = menu && box.current?.querySelector<HTMLElement>(`[data-menu="${menu}"]`);
+    if (button) setLeft(button.getBoundingClientRect().left);
+  }, [menu]);
+  const side = (by: 1 | -1) => setMenu(titles[(titles.indexOf(menu!) + by + titles.length) % titles.length]);
+  return (
+    <span className="active-app" ref={box}>
+      <span className="bar-line" aria-hidden="true" />
+      <AppIcon app={app} size={18} />
+      <span className="active-app-name">{APPS[app].name}</span>
+      {titles.length > 0 && (
+        <span className="app-menus" role="menubar" aria-label={`${APPS[app].name} menus`}>
+          {titles.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="menuitem"
+              data-menu={t}
+              aria-haspopup="menu"
+              aria-expanded={menu === t}
+              onClick={() => setMenu(menu === t ? null : t)}
+              onPointerEnter={() => menu !== null && menu !== t && setMenu(t)}
+              onKeyDown={(e) => {
+                if (e.key !== "ArrowDown") return;
+                e.preventDefault();
+                setMenu(t);
+              }}
+            >
+              {t}
+            </button>
+          ))}
+        </span>
+      )}
+      {menu && titles.includes(menu) && (
+        <Menu key={menu} label={menu} items={appMenu(app, menu)} style={{ left, top: 37 }} onClose={() => setMenu(null)} onSide={side} />
+      )}
+    </span>
+  );
+}
+
+/** A button of the bar that opens a popup under it. */
+function BarButton({ popup: own, label, glyph, className }: { popup: Exclude<Popup, null>; label: string; glyph: GlyphName; className: string }) {
+  const open = useDesktop((s) => s.popup === own);
+  const setPopup = useDesktop((s) => s.setPopup);
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-label={label}
+      title={label}
+      aria-expanded={open}
+      aria-haspopup={own === "system" ? "menu" : "dialog"}
+      // the press that opened it must not count as a press outside it
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={() => setPopup(open ? null : own)}
+    >
+      <Glyph name={glyph} size={own === "system" ? 17 : 16} />
+    </button>
+  );
+}
+
+/** What the system menu's Recent Items show. */
+const MENU_ICONS = [...Object.values(APPS).flatMap((a) => a.icon ?? []), ...RECENT_DOCS.map((d) => d.icon)];
+
+/** The bar (S10): the system menu, the desktop dots, the active app and its menus; the bell, the Control Center, the clock. */
 export function TopBar() {
-  const dock = useDesktop((s) => s.dock);
   const desktop = useDesktop((s) => s.desktop);
   const setDesktop = useDesktop((s) => s.setDesktop);
+  const windows = useDesktop((s) => s.windows);
   const active = useDesktop((s) => s.active);
-  const launcher = useDesktop((s) => s.launcher);
-  const setLauncher = useDesktop((s) => s.setLauncher);
-  const variant = useDesktop((s) => s.variant);
-  const toggleVariant = useDesktop((s) => s.toggleVariant);
-  const popup = useDesktop((s) => s.popup);
-  const setPopup = useDesktop((s) => s.setPopup);
-  const trayOpen = popup === "tray" || popup === "notifications";
+  const dnd = useDesktop((s) => s.dnd);
+  useIconsAhead(MENU_ICONS);
 
   return (
     <header className="bar">
-      {!dock && (
-        <button
-          type="button"
-          className="bar-launcher"
-          aria-label="Application launcher"
-          aria-expanded={launcher}
-          title="Applications"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={() => setLauncher(!launcher)}
-        >
-          <Icon name="org.mykde.launcher" size={32} />
-        </button>
-      )}
+      <BarButton popup="system" label="System menu" glyph="my-kde-mark" className="bar-button bar-mark" />
+      <span className="bar-line" aria-hidden="true" />
       <nav className="desktops" aria-label="Desktops">
         {Array.from({ length: DESKTOPS }, (_, i) => (
           <button
@@ -83,42 +142,21 @@ export function TopBar() {
             type="button"
             aria-label={`Desktop ${i + 1}`}
             aria-pressed={desktop === i}
+            className={windows.some((w) => w.desktop === i) ? "busy" : undefined}
             onClick={() => setDesktop(i)}
           />
         ))}
       </nav>
-      {active && (
-        <span className="active-app">
-          <span className="active-app-line" aria-hidden="true" />
-          <AppIcon app={active} size={18} />
-          <span className="active-app-name">{APPS[active].name}</span>
-        </span>
-      )}
-      <Clock />
+      {active && <ActiveApp key={active} app={active} />}
       <span className="tray">
-        <button
-          type="button"
-          className="tray-item"
-          aria-label={variant === "dark" ? "Switch to light" : "Switch to dark"}
-          title={variant === "dark" ? "Switch to light" : "Switch to dark"}
-          onClick={toggleVariant}
-        >
-          <Glyph name="brightness-high" />
-        </button>
-        {/* Plasma keeps the bell in here until a notification arrives (D32) */}
-        <button
-          type="button"
-          className="tray-item"
-          aria-label="Status and Notifications"
-          title="Status and Notifications"
-          aria-expanded={trayOpen}
-          aria-haspopup="dialog"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={() => setPopup(trayOpen ? null : "tray")}
-        >
-          {/* Plasma 6.8's ExpanderArrow: arrow-down, arrow-up while open */}
-          <Glyph name={trayOpen ? "arrow-up" : "arrow-down"} />
-        </button>
+        <BarButton
+          popup="notifications"
+          label="Notifications"
+          glyph={dnd ? "notifications-disabled" : "notification-inactive"}
+          className="bar-button"
+        />
+        <BarButton popup="control" label="Control Center" glyph="my-kde-control-center" className="bar-button" />
+        <Clock />
       </span>
     </header>
   );

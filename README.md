@@ -4,8 +4,8 @@ The source of [doguspeynirci.com](https://doguspeynirci.com): a KDE Plasma deskt
 dressed in [my-kde](https://github.com/dogusp/my-kde). Each of my open source projects is an app on it;
 my-kde is the first.
 
-Not live yet: the site goes up once, when every step in [docs/ROADMAP.md](docs/ROADMAP.md) is done. Why it
-is built the way it is: [docs/DECISIONS.md](docs/DECISIONS.md).
+The work, done and open: [docs/ROADMAP.md](docs/ROADMAP.md). Why it is built the way it is:
+[docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Build
 

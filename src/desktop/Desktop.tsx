@@ -1,20 +1,24 @@
 import { useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
 import { cssVars, theme } from "../theme/mykde";
 import { AboutCard } from "./AboutCard";
-import { Dock } from "./Dock";
-import { Calendar, TrayPopup } from "./BarPopups";
-import { Launcher } from "./Launcher";
+import { Calendar, Notifications } from "./BarPopups";
+import { ControlCenter, ScreenLight } from "./ControlCenter";
+import { ForceQuit } from "./ForceQuit";
 import { Lock } from "./Lock";
 import { screenUrl, WallpaperLayer } from "./WallpaperLayer";
 import { useDesktop } from "./store";
+import { Overview } from "./Overview";
 import { Switcher } from "./Switcher";
+import { SystemMenu } from "./SystemMenu";
+import { TaskBar } from "./TaskBar";
 import { TopBar } from "./TopBar";
 import { Window } from "./Window";
 import "./desktop.css";
 
 /**
- * The switcher's keys (D12, D26): Alt+` steps forward, Alt+Shift+` back, letting go of Alt chooses,
- * Escape cancels. Alt+F1 opens the launcher, as in Plasma. Alt+Tab and Meta stay the visitor's own.
+ * The desktop's keys. The switcher (D12, D26): Alt+` steps forward, Alt+Shift+` back, letting go of Alt
+ * chooses, Escape cancels. Alt+W opens Overview (D49), Alt+F1 the system menu, as in my-kde. Alt+Tab and
+ * Meta stay the visitor's own.
  */
 function useKeys() {
   useEffect(() => {
@@ -32,9 +36,10 @@ function useKeys() {
         s().switcherCancel();
       } else if (e.altKey && e.key === "F1") {
         e.preventDefault();
-        s().setLauncher(!s().launcher);
-      } else if (e.key === "Escape" && s().launcher) {
-        s().setLauncher(false);
+        s().setPopup(s().popup === "system" ? null : "system");
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyW") {
+        e.preventDefault();
+        s().setOverview(!s().overview);
       }
     };
     const onUp = (e: KeyboardEvent) => {
@@ -73,10 +78,10 @@ function Sleep() {
 export default function Desktop() {
   const variant = useDesktop((s) => s.variant);
   const accent = useDesktop((s) => s.accent);
-  const dock = useDesktop((s) => s.dock);
   const windows = useDesktop((s) => s.windows);
   const desktop = useDesktop((s) => s.desktop);
-  const launcher = useDesktop((s) => s.launcher);
+  const overview = useDesktop((s) => s.overview);
+  const forceQuit = useDesktop((s) => s.forceQuit);
   const switcher = useDesktop((s) => s.switcher);
   const screen = useDesktop((s) => s.screen);
   const popup = useDesktop((s) => s.popup);
@@ -105,30 +110,41 @@ export default function Desktop() {
     <div
       data-desktop
       data-ready={ready || undefined}
-      className={"desktop" + (dock ? " has-dock" : "")}
+      className="desktop"
       style={{ ...cssVars(theme(variant, accent)), colorScheme: variant, "--wallpaper": wallpaper } as CSSProperties}
     >
       <WallpaperLayer />
-      <AboutCard />
-      {/* a stable DOM order (moving a node takes its focus away); the stack is the z-index */}
-      {[...windows].sort((a, b) => a.app.localeCompare(b.app)).map((w) =>
-        w.desktop !== desktop ? null : (
-          <div
-            key={w.app}
-            style={chosen ? { visibility: w.app === chosen ? "visible" : "hidden" } : undefined}
-          >
-            <Window app={w.app} z={chosen === w.app ? 900 : windows.indexOf(w) + 1} highlight={chosen === w.app} />
-          </div>
-        ),
-      )}
-      <TopBar />
-      {dock && <Dock />}
-      {launcher && <Launcher />}
-      {popup === "calendar" && <Calendar />}
-      {(popup === "tray" || popup === "notifications") && <TrayPopup />}
+      {/* Overview takes the screen: what is under it takes no keys or clicks until it closes */}
+      <div className="workspace" inert={overview}>
+        <AboutCard />
+        {/* a stable DOM order (moving a node takes its focus away); the stack is the z-index */}
+        {[...windows].sort((a, b) => a.app.localeCompare(b.app)).map((w) =>
+          w.desktop !== desktop ? null : (
+            <div
+              key={w.app}
+              style={chosen ? { visibility: w.app === chosen ? "visible" : "hidden" } : undefined}
+            >
+              <Window app={w.app} z={chosen === w.app ? 900 : windows.indexOf(w) + 1} highlight={chosen === w.app} />
+            </div>
+          ),
+        )}
+        <TopBar />
+        <TaskBar />
+        {forceQuit && <ForceQuit />}
+        {popup === "system" && (
+          <nav aria-label="System">
+            <SystemMenu />
+          </nav>
+        )}
+        {popup === "calendar" && <Calendar />}
+        {popup === "notifications" && <Notifications />}
+        {popup === "control" && <ControlCenter />}
+      </div>
+      {overview && <Overview />}
       <Switcher />
       {(screen === "locked" || (screen === "asleep" && wakeTo === "locked")) && <Lock />}
       {screen === "asleep" && <Sleep />}
+      <ScreenLight />
     </div>
   );
 }

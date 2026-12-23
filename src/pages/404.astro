@@ -39,7 +39,7 @@ const host = new URL(SITE).host;
         align-items: center;
         height: 36px;
         padding: 0 16px;
-        background: color-mix(in srgb, var(--bg0) 86%, transparent);
+        background: var(--panel);
         font-size: 14px;
         font-weight: 600;
       }
@@ -56,8 +56,6 @@ const host = new URL(SITE).host;
       .win {
         width: min(640px, 100%);
         overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: 8px;
         background: var(--terminal);
       }
       .title {
@@ -87,7 +85,7 @@ const host = new URL(SITE).host;
         height: 36px;
         padding: 0 18px;
         border-radius: 6px;
-        background: var(--control-fill);
+        background: var(--selection);
         color: #ffffff;
         font-size: 14px;
         text-decoration: none;

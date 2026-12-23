@@ -29,7 +29,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Switch between dark and light" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-variant", "light");
     await expect(page.getByRole("button", { name: "Light", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("img.shot")).toHaveAttribute("src", "/mykde/screenshots/light-dock.jpg");
+    await expect(page.locator("img.shot")).toHaveAttribute("src", "/mykde/screenshots/light.jpg");
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole("button", { name: "Copy" }).click();
     await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
@@ -46,7 +46,7 @@ test.describe("without JavaScript", () => {
     await expect(page.locator("pre.install")).toContainText("git clone https://github.com/dogusp/my-kde.git");
     await expect(page.getByRole("button", { name: "Switch between dark and light" })).toBeHidden();
     await expect(page.getByRole("button", { name: "Copy" })).toBeHidden();
-    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(225, 228, 234)");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(236, 236, 236)");
   });
 });
 

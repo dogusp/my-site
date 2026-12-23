@@ -4,6 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 // astro preview in the foreground: Astro 7 sends it to the background when an AI agent runs it.
 export default defineConfig({
   testDir: "tests/e2e",
+  // every test opens its own page and shares nothing, so the tests of one file run side by side too
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "github" : "list",
   // Welcome Center opens on a first visit only (D39): the tests start as a returning visitor, and the

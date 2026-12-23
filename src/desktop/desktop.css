@@ -1,4 +1,4 @@
-/* The desktop's look, from the approved boards (S2 to S4). Colours are the theme's custom properties
+/* The desktop's look, from the approved boards (S2 to S4, and S10 for my-kde 2.9.0). Colours are the theme's custom properties
    (src/theme/mykde.ts, set on .desktop); every measure here is my-kde's own. */
 
 /* only once the desktop has started (DesktopGate): the phone page loads this file too */
@@ -50,47 +50,46 @@ html[data-mode="desktop"] body {
   display: flex;
   align-items: center;
   background: var(--panel);
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(24px) saturate(1.6);
   z-index: 1000;
 }
-.bar-launcher {
-  flex: 0 0 36px;
-  height: 36px;
+.bar-line {
+  flex: 0 0 1px;
+  height: 18px;
+  background: color-mix(in srgb, var(--fg) 18%, transparent);
+}
+.bar-button {
+  flex: 0 0 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: 0;
+  border-radius: 6px;
   background: transparent;
 }
-.bar-launcher::before {
-  content: "";
-  position: absolute;
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
+.bar-mark {
+  margin: 0 8px 0 7px;
 }
-.bar-launcher:hover::before {
+.bar-button:hover,
+.app-menus button:hover {
   background: var(--hover);
 }
-.bar-launcher[aria-expanded="true"]::before {
+.bar-button:active,
+.bar-button[aria-expanded="true"],
+.app-menus button[aria-expanded="true"] {
   background: var(--press);
 }
-.bar-launcher img {
-  position: relative;
-}
-/* the dots' own side room (8 and a 2 px hit margin); with the dock the first dot sits 17 px in */
 .desktops {
   height: 36px;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 10px;
-}
-.desktop.has-dock .desktops {
-  padding-left: 17px;
+  padding: 0 18px 0 21px;
 }
 .desktops button {
+  position: relative;
   width: 6px;
   height: 6px;
   padding: 0;
@@ -99,145 +98,587 @@ html[data-mode="desktop"] body {
   background: var(--border-strong);
   transition: width 0.15s ease-out;
 }
+.desktops button.busy {
+  background: var(--muted);
+}
 .desktops button::after {
   /* a pointer target bigger than the dot */
   content: "";
   position: absolute;
-  margin: -10px 0 0 -6px;
-  width: 18px;
-  height: 26px;
+  inset: -15px -3px;
 }
 .desktops button[aria-pressed="true"] {
   width: 18px;
   background: var(--accent);
 }
-/* my-kde's activeapp: a hairline 4 after the dots and 16 before the 18 px icon, the name 8 after it */
+/* my-kde's activeapp, then Plasma's Global Menu */
 .active-app {
   display: flex;
   align-items: center;
-  max-width: 252px;
-  font-weight: 600;
+  min-width: 0;
   white-space: nowrap;
 }
-.active-app-line {
-  flex: 0 0 1px;
-  height: 16px;
-  margin: 0 17px 0 8px;
-  background: var(--border);
+.active-app > img,
+.active-app > .mykde-mark {
+  margin-left: 18px;
 }
 .active-app-name {
-  margin: 0 6px 0 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin: 0 10px 0 9px;
+  font-weight: 600;
 }
-/* my-kde's clockdrawer: a quiet pill, the text colour at 0.05, 14 px either side of the text */
-.clock {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 3px 14px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--fg) 5%, transparent);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.app-menus {
+  display: flex;
 }
-button.clock {
-  height: 26px;
+.app-menus button {
+  height: 28px;
+  padding: 0 8.5px;
   border: 0;
-}
-button.clock:hover {
-  background: var(--hover);
-}
-button.clock[aria-expanded="true"],
-button.tray-item[aria-expanded="true"] {
-  background: var(--press);
+  border-radius: 6px;
+  background: transparent;
 }
 .tray {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 2px;
-  padding-right: 8px;
+  padding-right: 7px;
 }
-.tray-item {
-  display: flex;
-  width: 30px;
-  height: 30px;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
+/* my-kde's clockdrawer: a pill, 14 px either side of the text */
+.clock {
+  height: 28px;
+  margin-left: 4px;
+  padding: 0 14px;
   border: 0;
   border-radius: 6px;
-  background: transparent;
+  background: var(--pill);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-button.tray-item:hover {
-  background: var(--hover);
-}
-button.tray-item:active {
+.clock:hover {
   background: var(--press);
 }
+.clock[aria-expanded="true"] {
+  background: var(--pill-active);
+}
+.mykde-mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--control-fill);
+  color: #ffffff;
+}
 
-/* ---------------------------------------------------------------- the dock */
+/* ---------------------------------------------------------------- the task bar (org.mykde.tasks) */
 
-.dock {
+.task-bar {
+  top: auto;
+  bottom: 0;
+  gap: 4px;
+  padding: 0 4px;
+}
+/* the button is as tall as the bar, so a click at the screen's edge finds it; the pill is inside */
+.task {
+  flex: 0 1 200px;
+  min-width: 36px;
+  height: 36px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  container-type: inline-size;
+}
+.task-in {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--pill);
+}
+.task:hover .task-in {
+  background: var(--press);
+}
+.task.active .task-in {
+  background: var(--pill-active);
+  font-weight: 600;
+}
+.task.minimized .task-in {
+  opacity: 0.7;
+}
+.task-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container (max-width: 71px) {
+  .task-title {
+    display: none;
+  }
+  .task-in {
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- menus: an app's, a task's, the system menu */
+
+.menu {
   position: absolute;
+  z-index: 1002;
+  box-sizing: border-box;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 5px 0;
+  border-radius: 10px;
+  background: var(--raised);
+  white-space: nowrap;
+  outline: none !important;
+}
+.menu-gap {
+  height: 9px;
+}
+.menu-row {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 7px;
+  padding: 0 13px 0 9px;
+  border-radius: 4px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.menu-row[aria-disabled="true"] {
+  color: var(--faint);
+}
+.menu-icon {
+  flex: 0 0 16px;
+  height: 16px;
+  display: flex;
+}
+.menu-text {
+  flex: 1;
+}
+.menu-row kbd {
+  margin-left: 28px;
+  font: inherit;
+  color: var(--muted);
+}
+.menu-row[aria-disabled="true"] kbd {
+  color: inherit;
+}
+.menu-row.current,
+.system-row.current,
+.menu-row.current kbd,
+.system-row.current kbd {
+  background: var(--selection);
+  color: var(--on-accent);
+}
+.system-menu {
   left: 0;
   top: 36px;
-  bottom: 0;
-  width: 52px;
-  box-sizing: border-box;
+  width: 294px;
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 12px 0;
+  border-radius: 0 0 10px 0;
+  outline: none !important;
+}
+.system-gap {
+  height: 8px;
+}
+.system-heading {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  padding-left: 39px;
+  color: var(--muted-glass);
+}
+.system-row {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px;
+  padding: 0 8px;
+  border-radius: 4px;
+}
+.system-row.indent {
+  padding-left: 27px;
+}
+.system-row kbd {
+  font: inherit;
+  color: var(--muted-glass);
+}
+
+/* ---------------------------------------------------------------- the Control Center (org.mykde.controlcenter) */
+
+.control-center {
+  right: 0;
+  top: 36px;
+  width: 384px;
+  display: grid;
+  grid-template-columns: 1fr 83px 82px;
+  gap: 10px;
+  border-radius: 0 0 0 10px;
+}
+.cc-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--tile);
+  text-align: left;
+}
+button.cc-tile:hover {
+  background: color-mix(in srgb, var(--fg) 13%, transparent);
+}
+.cc-dnd {
+  font-weight: 600 !important;
+}
+.cc-dnd small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+.cc-small {
+  height: 72px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  font-size: 12px !important;
+}
+.cc-round {
+  flex: 0 0 30px;
+  height: 30px;
+  width: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--press);
+}
+.cc-round.on {
+  background: var(--control-fill);
+  color: #ffffff;
+}
+.cc-display {
+  grid-column: 1 / -1;
+  display: block;
+}
+.cc-display h2 {
+  margin: 0 0 6px;
+  font-size: inherit;
+  font-weight: 600;
+}
+.cc-display label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.slider {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  border-radius: 9px;
+}
+/* the filled part ends under the knob's middle */
+.slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--control-fill), var(--control-fill)) 0 / calc(9px + (100% - 18px) * var(--filled)) 100% no-repeat var(--track);
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--knob);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
+}
+.slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.slider::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--control-fill);
+}
+.slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--knob);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
+}
+.screen-night,
+.screen-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 3000;
+  pointer-events: none;
+}
+/* KWin's Night Light at its default 4500 K */
+.screen-night {
+  background: #ffdbba;
+  mix-blend-mode: multiply;
+}
+.screen-dim {
+  background: #000000;
+}
+
+/* ---------------------------------------------------------------- Force Quit */
+
+.force-quit {
+  z-index: 950;
+}
+.force-quit-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+.force-quit-body p {
+  margin: 0;
+}
+.force-quit-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--bg2);
+}
+.force-quit-row {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: 4px;
+}
+.force-quit-row[aria-selected="true"] {
+  background: var(--selection);
+  color: var(--on-accent);
+}
+.force-quit-foot {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.force-quit-foot > span {
+  flex: 1;
+}
+
+/* ---------------------------------------------------------------- Overview (KWin's) */
+
+.overview {
+  position: absolute;
+  inset: 0;
+  z-index: 1003;
+  background: color-mix(in srgb, var(--bg0) 93%, transparent);
+  backdrop-filter: blur(24px);
+  animation: fade-in 0.15s ease-out;
+}
+.overview-desktops {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.overview-desktop {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  /* measured on the owner's desktop (reference/00-desktop): the launcher's icon 54 px from the top
-     of the screen, the trash's 12 px from the bottom */
-  padding: 14px 0 8px;
-  background: var(--panel);
-  backdrop-filter: blur(20px);
-  z-index: 999;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px !important;
 }
-.dock-item {
+.overview-mini {
   position: relative;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #0a0b0d var(--wallpaper) center / cover;
+  box-shadow: 0 0 0 1.5px var(--muted);
+}
+.overview-desktop[aria-pressed="true"] .overview-mini {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.overview-mini > span {
+  position: absolute;
+  border-top: 3px solid var(--bg1);
+  box-sizing: border-box;
+  background: var(--bg2);
+}
+.overview-search {
+  position: absolute;
+  z-index: 1;
+  top: 94px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 220px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 1px 0 9px;
+  border-radius: 6px;
+  background: var(--field);
+}
+.overview-search:focus-within {
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+.overview-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none !important;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+.overview-search input::placeholder {
+  color: var(--muted);
+}
+.overview-panel {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0a0b0d var(--wallpaper) center / cover;
+  box-shadow: 0 0 14px rgba(0, 0, 0, 0.5);
+}
+.overview-window {
+  position: absolute;
+}
+.overview-shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.overview-shot > .window {
+  transform-origin: 0 0;
+}
+.overview-pick {
+  position: absolute;
+  inset: 0 0 -34px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+}
+.overview-window:hover .overview-shot,
+.overview-window.chosen .overview-shot,
+.overview-window:has(.overview-pick:focus-visible) .overview-shot {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.overview-label {
+  position: absolute;
+  top: calc(100% - 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 110%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+.overview-label > span:last-child {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--popup);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.overview-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 6px;
-  background: transparent;
+  border-radius: 50%;
+  background: var(--raised);
+  opacity: 0;
 }
-.dock-item[aria-expanded="true"] {
-  background: var(--press);
+.overview-window:hover .overview-close,
+.overview-close:focus-visible {
+  opacity: 1;
 }
-.dock-mark {
+.overview-results {
   position: absolute;
+  top: 134px;
   left: 50%;
-  bottom: 0;
   transform: translateX(-50%);
-  height: 2px;
-  border-radius: 1px;
-  width: 0;
-  transition: width 0.15s ease-out;
+  width: 720px;
 }
-.dock-mark.open {
-  width: 8px;
-  background: var(--muted);
+.overview-results p {
+  margin: 0 0 26px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg-soft);
 }
-.dock-mark.active {
-  width: 14px;
-  background: var(--accent);
+/* the kind stands at the left of the first row, on the row's own highlight, as in KWin's */
+.overview-found {
+  position: relative;
 }
-.dock-line {
-  margin-top: auto;
-  margin-bottom: 4px;
-  flex: 0 0 1px;
-  width: 18px;
-  background: var(--border);
+.overview-kind {
+  position: absolute;
+  left: 0;
+  width: 101px;
+  line-height: 30px;
+  text-align: right;
+  color: var(--fg-soft);
+}
+.overview-row {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 8px 0 108px;
+  border-radius: 4px;
+}
+.overview-row[aria-selected="true"] {
+  background: var(--tint);
+}
+.overview-row > span:last-child:not(.mykde-mark) {
+  color: var(--fg-soft);
 }
 
 /* ---------------------------------------------------------------- windows */
@@ -269,39 +710,35 @@ button.tray-item:active {
   font-weight: 600;
 }
 .titlebar-text {
-  max-width: calc(100% - 2 * 124px);
+  max-width: calc(100% - 2 * 92px);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .titlebar-buttons {
   position: absolute;
-  right: 4px;
-  top: 4px;
+  right: 5px;
+  top: 5px;
   display: flex;
-  gap: 2px;
-  color: var(--faint);
-}
-.window.active .titlebar-buttons {
-  color: var(--muted);
+  gap: 3px;
 }
 .titlebar-buttons button {
-  width: 36px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 6px;
-  background: transparent;
+  border-radius: 50%;
+  background: var(--title-button);
   color: inherit;
 }
 .titlebar-buttons button:hover {
-  background: var(--hover);
+  background: color-mix(in srgb, var(--fg) 16%, transparent);
   color: var(--fg);
 }
 .titlebar-buttons button:active {
-  background: var(--press);
+  background: color-mix(in srgb, var(--fg) 20%, transparent);
 }
 .window-body {
   position: relative;
@@ -357,56 +794,16 @@ button.tray-item:active {
   box-sizing: border-box;
   padding: 12px;
   background: var(--popup);
-  backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px) saturate(1.6);
   z-index: 1001;
 }
-.row {
-  height: 36px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  text-align: left;
-}
-.row:hover,
-.tile:hover,
 .text-button:hover,
 .icon-button:hover {
   background: var(--hover);
 }
-.row:active,
-.tile:active,
 .text-button:active,
 .icon-button:active {
   background: var(--press);
-}
-.row.current {
-  background: var(--selection);
-}
-.row-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.row-note {
-  max-width: 45%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  color: var(--muted);
-}
-.heading {
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--muted);
 }
 .text-button {
   padding: 3px 6px;
@@ -425,115 +822,6 @@ button.tray-item:active {
   border: 0;
   border-radius: 6px;
   background: transparent;
-}
-
-/* the launcher */
-.launcher {
-  top: 36px;
-  width: 564px;
-  height: 600px;
-  border-radius: 0 0 10px 0;
-}
-.launcher-body {
-  width: 540px;
-  height: 576px;
-  box-sizing: border-box;
-  padding: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.launcher-search {
-  flex: 0 0 28px;
-  box-sizing: border-box;
-  height: 28px;
-  padding: 0 8px;
-  border: 1.5px solid var(--accent);
-  border-radius: 6px;
-  background: var(--bg0);
-  color: var(--fg);
-  font: inherit;
-  outline: none;
-}
-.launcher-search::placeholder {
-  color: var(--faint);
-}
-.launcher-page {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.launcher-head {
-  display: flex;
-  align-items: center;
-  height: 24px;
-}
-.launcher-head .text-button {
-  margin-left: auto;
-  margin-right: -6px;
-}
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-auto-rows: 90px;
-}
-.tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-}
-.tile span {
-  max-width: 98px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 12px;
-}
-.rows {
-  margin: 0 -8px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.pin {
-  width: 16px;
-  height: 16px;
-  display: flex;
-  opacity: 0.6;
-}
-.launcher-line {
-  flex: 0 0 1px;
-  background: var(--border);
-}
-.launcher-foot {
-  flex: 0 0 36px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.face {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--fg) 8%, transparent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-}
-.launcher-foot .user {
-  flex: 1;
-  padding-left: 4px;
-}
-.launcher-foot .icon-button:last-child {
-  margin-right: -10px;
 }
 
 /* Alt+Tab (my-kde's src/switcher) */
@@ -558,7 +846,7 @@ button.tray-item:active {
   border-radius: 8px;
 }
 .cell[aria-selected="true"]::before {
-  background: var(--selection);
+  background: var(--tint);
   border: 1.5px solid var(--accent);
 }
 .cell-inner {
@@ -594,7 +882,7 @@ button.tray-item:active {
   gap: 6px;
   min-width: 0;
 }
-.cell-caption span {
+.cell-caption > span:last-child {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -603,7 +891,7 @@ button.tray-item:active {
   font-size: 12px;
   color: var(--muted);
 }
-.cell[aria-selected="true"] .cell-caption span {
+.cell[aria-selected="true"] .cell-caption > span:last-child {
   color: var(--fg);
 }
 
@@ -636,50 +924,45 @@ button.tray-item:active {
 .field {
   box-sizing: border-box;
   width: 100%;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
+  height: 30px;
+  padding: 0 9px;
+  border: 0;
   border-radius: 6px;
-  background: var(--bg0);
+  background: var(--field);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.25);
   color: var(--fg);
   font: inherit;
-  font-size: 13px;
 }
 .field::placeholder {
-  color: var(--faint);
+  color: var(--muted);
 }
 .field:focus {
   outline: none;
-  border-color: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--accent);
 }
 .button {
-  min-height: 34px;
+  min-height: 32px;
   padding: 0 16px;
-  border: 1px solid var(--border-strong);
+  border: 0;
   border-radius: 6px;
-  background: transparent;
-  font-weight: 600;
+  background: var(--bg3);
 }
 .button:hover {
-  background: var(--hover);
+  background: color-mix(in srgb, var(--fg) 7%, var(--bg3));
 }
 .button.primary {
-  border: 0;
-  padding: 0 18px;
-  background: var(--control-fill);
-  color: #ffffff;
+  background: var(--selection);
+  color: var(--on-accent);
 }
 .button:disabled {
-  border: 0;
   background: var(--bg3);
-  color: var(--muted);
+  color: var(--faint);
 }
 .segmented {
   display: inline-flex;
   padding: 3px;
-  gap: 2px;
-  border-radius: 8px;
-  background: var(--bg3);
+  border-radius: 7px;
+  background: var(--bg1);
 }
 .segmented button {
   min-height: 28px;
@@ -688,12 +971,11 @@ button.tray-item:active {
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
 }
 .segmented button[aria-pressed="true"] {
-  background: var(--bg1);
+  background: var(--tint);
   color: var(--fg);
+  font-weight: 600;
 }
 .switch {
   display: flex;
@@ -709,7 +991,7 @@ button.tray-item:active {
   width: 36px;
   height: 20px;
   border-radius: 10px;
-  background: var(--border-strong);
+  background: var(--track);
 }
 .switch-knob {
   position: absolute;
@@ -718,7 +1000,7 @@ button.tray-item:active {
   width: 14px;
   height: 14px;
   border-radius: 7px;
-  background: #ffffff;
+  background: var(--knob);
   transition: left 0.15s ease-out;
 }
 .switch[aria-checked="true"] .switch-track {
@@ -772,8 +1054,7 @@ button.tray-item:active {
 }
 .side-item[aria-current="page"] {
   background: var(--selection);
-  color: var(--fg);
-  font-weight: 600;
+  color: var(--on-accent);
 }
 .settings-main {
   flex: 1;
@@ -804,8 +1085,8 @@ button.tray-item:active {
 }
 .themes {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 14px;
 }
 .theme {
   padding: 0;
@@ -845,7 +1126,6 @@ button.tray-item:active {
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 24px;
-  border-top: 1px solid var(--border);
   background: var(--bg1);
 }
 a.button {
@@ -892,12 +1172,12 @@ a.button {
 }
 .mykde-shot {
   display: block;
-  width: 352px;
+  /* the picture gives way before the text and the buttons do */
+  flex: 0 1 auto;
+  min-height: 120px;
   max-width: 100%;
-  height: 220px;
-  object-fit: cover;
+  object-fit: contain;
   align-self: center;
-  border: 1px solid var(--border);
 }
 .mykde-actions {
   display: flex;
@@ -934,15 +1214,13 @@ a.button {
 .tool[aria-pressed="true"] {
   background: var(--press);
 }
-.tool:disabled {
+.tool:disabled:not([aria-pressed="true"]) {
   color: var(--faint);
   background: transparent;
 }
+/* my-kde draws no lines: a separator is room */
 .tool-sep {
-  flex: 0 0 1px;
-  height: 18px;
-  margin: 0 5px;
-  background: var(--border);
+  flex: 0 0 8px;
 }
 
 /* ---------------------------------------------------------------- Konsole */
@@ -998,17 +1276,52 @@ a.button {
   display: flex;
   flex-direction: column;
 }
-.dolphin .tool-sep {
+.dolphin-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.places {
+  flex: 0 0 168px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  background: var(--bg1);
+}
+.places-head {
+  height: 28px;
+  margin-top: 7px;
+  display: flex;
+  align-items: flex-end;
+  padding-left: 6px;
+  color: var(--muted);
+}
+.place {
+  width: 100%;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
-  margin: 0 3px;
+  text-align: left;
+}
+.place:not([aria-disabled]):hover {
+  background: var(--hover);
+}
+.place[aria-current] {
+  background: var(--selection);
+  color: var(--on-accent);
 }
 .dolphin-views {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2px;
-  background: var(--bg0);
+  gap: 1px;
+  background: var(--border);
 }
 .dolphin-views.split {
   grid-template-columns: 1fr 1fr;
@@ -1019,6 +1332,7 @@ a.button {
   display: flex;
   flex-direction: column;
   background: var(--bg2);
+  container-type: inline-size;
 }
 .pathbar {
   flex: 0 0 34px;
@@ -1036,8 +1350,9 @@ a.button {
   align-items: center;
   gap: 6px;
   padding: 0 2px 0 8px;
-  border-radius: var(--radius-control, 6px);
-  background: var(--bg0);
+  border-radius: 6px;
+  background: var(--field);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.25);
 }
 .pathfield input,
 .filterbar input {
@@ -1069,12 +1384,17 @@ a.button {
   padding: 0 10px;
   background: var(--bg1);
 }
+.dolphin-views.split > .dolphin-view:not(.active) .details,
+.dolphin-views.split > .dolphin-view:not(.active) .details-head {
+  /* the pane that is not in use, a shade off */
+  background: color-mix(in srgb, var(--bg2), var(--bg1) 35%);
+}
 .details {
   flex: 1;
   min-height: 0;
   overflow: auto;
   background: var(--bg2);
-  font: 13.33px/20px "Ubuntu Sans Mono", monospace;
+  font: 14.67px/28px "Ubuntu Sans Mono", monospace;
 }
 .details:focus-visible {
   outline: none;
@@ -1082,7 +1402,7 @@ a.button {
 .details-head,
 .details-row {
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) 76px 166px 98px;
+  grid-template-columns: minmax(130px, 1fr) 84px 168px 94px;
   align-items: center;
   padding-right: 4px;
 }
@@ -1093,7 +1413,7 @@ a.button {
   height: 30px;
   background: var(--bg2);
   color: var(--muted);
-  font-family: "Ubuntu Sans", sans-serif;
+  font: 13.33px/30px "Ubuntu Sans", sans-serif;
 }
 .details-head .col-name {
   position: relative;
@@ -1107,8 +1427,18 @@ a.button {
 .details-head .col-perm {
   text-align: center;
 }
+/* too narrow for four columns: Modified steps aside, so that the names can be read */
+@container (max-width: 520px) {
+  .details-head,
+  .details-row {
+    grid-template-columns: minmax(130px, 1fr) 84px 94px;
+  }
+  .details .col-date {
+    display: none;
+  }
+}
 .details-row {
-  height: 20px;
+  height: 28px;
   white-space: nowrap;
   cursor: default;
 }
@@ -1121,6 +1451,7 @@ a.button {
 .details:focus .details-row.selected,
 .dolphin-view.active .details-row.selected {
   background: var(--selection);
+  color: var(--on-accent);
 }
 .col-name {
   display: flex;
@@ -1136,6 +1467,7 @@ a.button {
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
+  display: flex;
   color: var(--muted);
 }
 .col-size {
@@ -1178,18 +1510,6 @@ a.button {
   flex-direction: column;
   background: var(--bg1);
 }
-.kate-menubar {
-  flex: 0 0 28px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 4px;
-  background: var(--header);
-}
-.kate-menubar span {
-  padding: 3px 6px;
-  border-radius: 4px;
-}
 .kate-toolbar {
   flex-basis: 36px;
 }
@@ -1213,6 +1533,9 @@ a.button {
 .text-tool:not(:disabled) svg:last-child:not(:first-child) {
   margin-left: -2px;
 }
+.kate-hamburger {
+  margin-left: auto;
+}
 .kate-body {
   flex: 1;
   min-height: 0;
@@ -1232,7 +1555,7 @@ a.button {
   flex-basis: 32px;
 }
 .side-tool[aria-pressed="true"] {
-  background: var(--selection);
+  background: var(--tint);
 }
 .kate-panel {
   flex: 0 0 220px;
@@ -1267,6 +1590,7 @@ a.button {
 }
 .kate-panel-list button.current {
   background: var(--selection);
+  color: var(--on-accent);
 }
 .kate-panel-list .mono {
   font-family: "Ubuntu Sans Mono", monospace;
@@ -1308,19 +1632,23 @@ a.button {
   background: var(--hover);
 }
 .kate-tab.current {
-  background: var(--selection);
+  background: var(--tint);
 }
 .tab-close {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--muted);
+  border-radius: 50%;
+  background: var(--title-button);
+  color: inherit;
+}
+.tab-close svg {
+  width: 12px;
+  height: 12px;
 }
 .tab-close:hover {
   background: var(--hover);
@@ -1471,13 +1799,12 @@ a.button {
   background: var(--press);
 }
 
-/* the clock's calendar: 19 x 18 grid units of the month view, under the clock */
+/* the clock's calendar: 19 x 18 grid units of the month view, under the clock at the right edge */
 .calendar {
-  left: 50%;
-  transform: translateX(-50%);
-  width: 368px;
+  right: 0;
+  width: 366px;
   height: 348px;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 0 10px;
 }
 .cal-top {
   flex: 0 0 56px;
@@ -1542,7 +1869,7 @@ a.button {
 }
 .cal-day.today,
 .cal-pick.today {
-  background: color-mix(in srgb, var(--selection) 55%, transparent);
+  background: var(--tint);
 }
 .cal-picks {
   flex: 1;
@@ -1562,41 +1889,19 @@ a.button {
   background: var(--hover);
 }
 
-/* the tray's overflow: 456 x 456 at the screen's right edge */
-.tray-popup {
+/* the bell's notifications: 456 x 456 at the screen's right edge */
+.notifications {
   right: 0;
   width: 456px;
   height: 456px;
   border-radius: 0 0 0 10px;
 }
-.tray-top {
+.notifications-top {
   flex: 0 0 48px;
   display: flex;
   align-items: center;
   gap: 6px;
   padding-left: 4px;
-}
-.tray-top .icon-button {
-  margin-left: -4px;
-}
-.tray-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-}
-.tray-entry {
-  height: 34px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  text-align: left;
-}
-.tray-entry:hover {
-  background: var(--hover);
 }
 .switch.small {
   align-self: flex-start;
@@ -1619,7 +1924,7 @@ a.button {
 .switch.small[aria-checked="true"] .switch-knob {
   left: 17px;
 }
-.tray-empty {
+.notifications-empty {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1628,7 +1933,7 @@ a.button {
   gap: 12px;
   padding-bottom: 60px;
 }
-.tray-empty p {
+.notifications-empty p {
   margin: 0;
   font-size: 16px;
   font-weight: 500;
@@ -1806,7 +2111,7 @@ a.button {
   padding: 0 28px 0 8px;
   border: 0;
   border-radius: 6px;
-  background: var(--bg3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3.5 6l4.5 4 4.5-4' fill='none' stroke='%239aa3b2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 6px center no-repeat;
+  background: var(--bg3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3.5 6l4.5 4 4.5-4' fill='none' stroke='%23a6a6a6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 6px center no-repeat;
   color: var(--fg);
   font: inherit;
   appearance: none;
@@ -1863,7 +2168,7 @@ a.button {
   font-size: 12px;
 }
 .wallpaper-tile[aria-pressed="true"] {
-  background: var(--selection);
+  background: var(--tint);
 }
 .wallpaper-thumb {
   display: block;
@@ -1939,7 +2244,7 @@ a.button {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--control-fill);
+  background: var(--selection);
   color: #ffffff;
   font-weight: 600;
 }
@@ -1948,7 +2253,7 @@ a.button {
   flex-wrap: wrap;
   gap: 6px 20px;
 }
-.welcome-link {
+.desktop .welcome-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1996,7 +2301,6 @@ a.button {
   align-items: center;
   padding: 0 12px 0 20px;
   background: var(--header);
-  border-top: 1px solid var(--border);
 }
 .welcome-header h2 {
   margin: 0;
@@ -2071,7 +2375,6 @@ a.button {
   align-items: center;
   padding: 0 10px;
   background: var(--header);
-  border-top: 1px solid var(--border);
 }
 .welcome-dots {
   position: absolute;
@@ -2095,11 +2398,11 @@ a.button {
   gap: 4px;
 }
 
-/* the card on the wallpaper, under every window (the approved board: 84, 652 at 1440 x 900) */
+/* the card on the wallpaper, under every window (the approved board: 84, 650 at 1440 x 900) */
 .about-card {
   position: absolute;
-  left: 32px;
-  bottom: 48px;
+  left: 84px;
+  bottom: 60px;
   z-index: 0;
   box-sizing: border-box;
   width: 490px;
@@ -2107,15 +2410,11 @@ a.button {
   flex-direction: column;
   gap: 12px;
   padding: 18px 20px;
-  border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--panel);
-  backdrop-filter: blur(20px);
+  background: var(--popup);
+  backdrop-filter: blur(24px) saturate(1.6);
   font-size: 14px;
   line-height: 1.45;
-}
-.desktop.has-dock .about-card {
-  left: calc(52px + 32px);
 }
 .about-card p {
   margin: 0;
@@ -2140,66 +2439,6 @@ a.button {
   flex-direction: column;
   background: var(--bg1);
 }
-.menubar {
-  position: relative;
-  flex: 0 0 28px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 4px;
-  background: var(--header);
-}
-.menubar > button,
-.menubar-item {
-  padding: 3px 8px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
-}
-.menubar > button:hover,
-.menubar > button.open {
-  background: var(--hover);
-}
-.okular-menu {
-  position: absolute;
-  left: 4px;
-  top: 28px;
-  z-index: 10;
-  min-width: 260px;
-  display: flex;
-  flex-direction: column;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--popup);
-  backdrop-filter: blur(20px);
-}
-.okular-menu > * {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 30px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-}
-.okular-menu > *:hover {
-  background: var(--selection);
-}
-.okular-menu span {
-  flex: 1;
-}
-.okular-menu kbd {
-  font: inherit;
-  color: var(--muted);
-}
 .okular-toolbar {
   position: relative;
   flex: 0 0 38px;
@@ -2208,11 +2447,10 @@ a.button {
   gap: 4px;
   padding: 0 6px;
   background: var(--header);
-  border-bottom: 1px solid var(--border);
 }
 .okular-toolbar .checked,
 .okular-tabs .checked {
-  background: var(--bg3);
+  background: var(--tint);
 }
 .okular-zoom {
   min-width: 120px;
@@ -2246,7 +2484,7 @@ a.button {
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  background: var(--bg0);
+  background: var(--field);
   color: var(--fg);
 }
 .okular-toolbar > .okular-tool.checked {
@@ -2264,7 +2502,6 @@ a.button {
   flex-direction: column;
   gap: 8px;
   padding: 8px;
-  border-right: 1px solid var(--border);
 }
 .okular-tabs {
   display: flex;
@@ -2299,7 +2536,7 @@ a.button {
   align-items: center;
   padding: 0 8px;
   border-radius: 4px;
-  background: var(--bg0);
+  background: var(--field);
   color: var(--muted);
 }
 .okular-thumb {
@@ -2311,6 +2548,7 @@ a.button {
   padding: 6px 8px;
   border-radius: 4px;
   background: var(--selection);
+  color: var(--on-accent);
 }
 .okular-thumb-page {
   width: 159px;
@@ -2346,11 +2584,11 @@ a.button {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 130px 0 40px;
+  padding: 0 100px 0 40px;
   background: var(--header);
 }
 .firefox-tabs .titlebar-buttons {
-  top: 8px;
+  top: 9px;
 }
 .firefox-tab {
   display: flex;
@@ -2396,7 +2634,6 @@ a.button {
   gap: 4px;
   padding: 0 8px;
   background: var(--bg2);
-  border-bottom: 1px solid var(--border);
 }
 .firefox-nav .icon-button:disabled {
   color: var(--faint);
@@ -2415,7 +2652,7 @@ a.button {
   margin: 0 8px;
   padding: 0 10px;
   border-radius: 8px;
-  background: var(--bg0);
+  background: var(--field);
   color: var(--fg-soft);
 }
 .firefox-url input {

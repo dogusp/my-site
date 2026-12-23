@@ -15,9 +15,8 @@ const THUMB = { w: 198, h: 124 };
 export function Switcher() {
   const switcher = useDesktop((s) => s.switcher);
   const windows = useDesktop((s) => s.windows);
-  const dock = useDesktop((s) => s.dock);
   const viewport = useDesktop((s) => s.viewport);
-  const area = workArea({ dock, viewport });
+  const area = workArea(viewport);
   const pick = useDesktop((s) => s.switcherPick);
   const commit = useDesktop((s) => s.switcherCommit);
   if (!switcher) return null;

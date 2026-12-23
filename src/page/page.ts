@@ -22,8 +22,8 @@ export function setupPage(doc: Document = document): void {
     // once chosen, the picture no longer follows the system's scheme
     doc.querySelector("[data-shot-source]")?.remove();
     if (img) {
-      img.src = `/mykde/screenshots/${v}-dock.jpg`;
-      img.alt = `my-kde, ${v}, with the dock`;
+      img.src = `/mykde/screenshots/${v}.jpg`;
+      img.alt = `my-kde, ${v}`;
     }
     for (const b of picks) b.setAttribute("aria-pressed", String(b.dataset.shotPick === v));
   };

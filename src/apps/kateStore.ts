@@ -27,6 +27,10 @@ interface KateState {
   newDoc(): void;
   activate(i: number): void;
   close(i: number): void;
+  closeOthers(): void;
+  closeAll(): void;
+  /** The tab beside the open one, round the ends, as Next Tab and Previous Tab go. */
+  step(by: 1 | -1): void;
   edit(i: number, text: string, caret: number): void;
   setCaret(i: number, caret: number): void;
   goBack(): void;
@@ -71,6 +75,16 @@ export const useKate = create<KateState>()((set, get) => ({
       back: [],
       forward: [],
     });
+  },
+  closeOthers() {
+    set((s) => ({ docs: [s.docs[s.active]], active: 0, back: [], forward: [] }));
+  },
+  closeAll() {
+    set({ docs: [{ path: null, name: "Untitled", text: "", modified: false, caret: 0 }], active: 0, back: [], forward: [] });
+  },
+  step(by) {
+    const { docs, active, activate } = get();
+    activate((active + by + docs.length) % docs.length);
   },
   edit(i, text, caret) {
     set((s) => ({ docs: s.docs.map((d, j) => (j === i ? { ...d, text, caret, modified: true } : d)) }));

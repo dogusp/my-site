@@ -97,6 +97,16 @@ button[hidden] {
   align-items: center;
   gap: 12px;
 }
+.page-mark {
+  flex: 0 0 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--control-fill);
+  color: #ffffff;
+}
 .card-meta {
   margin: 0;
   display: flex;
@@ -189,15 +199,15 @@ button[hidden] {
   justify-content: center;
   min-height: 44px;
   box-sizing: border-box;
-  border: 1px solid var(--border-strong);
+  border: 0;
   border-radius: 6px;
+  background: var(--bg3);
   color: var(--fg);
   font-weight: 600;
   text-decoration: none;
 }
 .link-button.page-primary {
-  border: 0;
-  background: var(--control-fill);
+  background: var(--selection);
   color: #ffffff;
 }
 .page-foot {
@@ -208,6 +218,7 @@ button[hidden] {
   font-size: 12px;
   color: var(--muted);
 }
+.card a:not(.link-button),
 .page-foot a {
   color: var(--accent);
 }

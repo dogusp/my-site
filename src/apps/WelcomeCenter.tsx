@@ -55,7 +55,7 @@ export function Avatar({ size }: { size: number }) {
 /**
  * KDE's Welcome Center (plasma-welcome 6.8.4), measured from the real app (D39): the page's title and a
  * menu in the header, the page, and a footer with Skip, the page's dots and Next, Back or Finish. It opens
- * by itself on the first visit; afterwards it is in the launcher.
+ * by itself on the first visit; afterwards it is under the system menu's Recent Items.
  */
 export function WelcomeCenter() {
   const [page, setPage] = useState(0);
@@ -101,20 +101,21 @@ export function WelcomeCenter() {
                 v{release.version} · {release.license}
               </span>
             </button>
-            <p className="welcome-foot muted">Click it to open the app, or find it in the dock.</p>
+            <p className="welcome-foot muted">Click it to open the app, or find it in the system menu under Recent Items.</p>
           </>
         )}
         {page === 2 && (
           <>
             <p>This desktop works like the one it copies, Fedora 45 with KDE Plasma 6.8 and my-kde:</p>
             <ul className="soft welcome-list">
-              <li>The dock on the left opens the apps; the grid at its top opens the launcher (Alt+F1).</li>
+              <li>The mark at the top left opens the system menu (Alt+F1), with every app under Recent Items.</li>
+              <li>Alt+W opens Overview: the open windows side by side, and a search that finds the apps.</li>
               <li>Alt+` switches between windows, as Alt+Tab does on the desktop.</li>
-              <li>The clock opens the calendar; the arrow at the top right, notifications.</li>
+              <li>At the top right are notifications, the Control Center and the clock, which opens the calendar.</li>
               <li>System Settings changes the theme, the accent and the wallpaper.</li>
               <li>Konsole, Dolphin and Kate open the my-kde repository.</li>
             </ul>
-            <p className="welcome-foot muted">Welcome Center stays in the launcher, to read this again.</p>
+            <p className="welcome-foot muted">Welcome Center stays under Recent Items, to read this again.</p>
           </>
         )}
       </div>

@@ -15,6 +15,8 @@ interface KonsoleState {
   start(): Promise<void>;
   submit(input: string): Promise<void>;
   setCols(cols: number): void;
+  /** Clear Scrollback: an empty terminal, the prompt at its top. */
+  clear(): void;
 }
 
 const fresh = { lines: [] as Line[], cwd: REPO, history: [] as string[], busy: false, started: false };
@@ -60,6 +62,9 @@ export const useKonsole = create<KonsoleState>()((set, get) => {
     },
     setCols(cols) {
       if (cols !== get().cols) set({ cols });
+    },
+    clear() {
+      set({ lines: [] });
     },
   };
 });
