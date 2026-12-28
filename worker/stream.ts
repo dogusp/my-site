@@ -44,3 +44,34 @@ export async function* pieces(body: ReadableStream<Uint8Array>, stop?: AbortSign
     late();
   }
 }
+
+/**
+ * Workers AI lets a request wait in its queue now and then, for ten seconds and more, while the next one is answered
+ * at once. So a request that stays silent for `after` milliseconds gets a second one beside it: the first to speak
+ * is heard, the other is stopped. One that fails before that is not tried again.
+ */
+export async function* hurried(start: (stop: AbortSignal) => AsyncGenerator<Piece>, after: number, tried: (times: number) => void = () => {}): AsyncGenerator<Piece> {
+  const begin = () => {
+    const stop = new AbortController();
+    const pieces = start(stop.signal);
+    return { stop, pieces, first: pieces.next() };
+  };
+  const runs = [begin()];
+  tried(1);
+  let timer = 0;
+  const silent = new Promise<null>((r) => (timer = setTimeout(() => r(null), after) as unknown as number));
+  try {
+    if ((await Promise.race([runs[0].first, silent])) === null) {
+      runs.push(begin());
+      tried(2);
+    }
+    const { run, piece } = await Promise.any(runs.map(async (run) => ({ run, piece: await run.first })));
+    for (const r of runs) if (r !== run) r.stop.abort();
+    if (piece.done) return;
+    yield piece.value;
+    yield* run.pieces;
+  } finally {
+    clearTimeout(timer);
+    for (const r of runs) r.stop.abort();
+  }
+}

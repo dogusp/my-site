@@ -7,6 +7,7 @@ const REPLIES: [RegExp, string[]][] = [
   [/plasma/i, ["[[kde]]\nIt is ", "my desktop theme."]],
 ];
 
+let hung = 0;
 createServer((req, res) => {
   let body = "";
   req.on("data", (c) => (body += c));
@@ -18,6 +19,8 @@ createServer((req, res) => {
       res.writeHead(429);
       return res.end("4006: you have used up your daily free allocation");
     }
+    // the first request with this word is left hanging, the next is answered
+    if (/queue/i.test(q) && hung++ % 2 === 0) return;
     const refused = /refuse/i.test(q);
     const say = refused ? ["[[none]]\nThis is"] : (REPLIES.find(([m]) => m.test(q))?.[1] ?? ["[[none]]\nTurns: ", String(messages.filter((m) => m.role !== "system").length)]);
     res.writeHead(200, { "content-type": "text/event-stream" });

@@ -58,7 +58,8 @@ async function chat(request: Request, env: Env, ctx: ExecutionContext): Promise<
   if (!ask) return json({ error: "question" }, 400);
 
   const turns = [{ role: "system" as const, content: SYSTEM }, ...messages(ask)];
-  const reserved = worst(new TextEncoder().encode(JSON.stringify(turns)).length, MAX_TOKENS);
+  // twice, for a request that hangs is sent again
+  const reserved = 2 * worst(new TextEncoder().encode(JSON.stringify(turns)).length, MAX_TOKENS);
   const ledger = env.LEDGER.getByName("chat");
   const day = await ledger.reserve(visitorOf(request.headers.get("cf-connecting-ip") ?? "unknown"), reserved);
   if (!day) return json({ error: "limit" }, 429);
@@ -73,10 +74,11 @@ async function chat(request: Request, env: Env, ctx: ExecutionContext): Promise<
     };
     try {
       let end: string | undefined;
-      for await (const p of say(env, turns)) {
+      let times = 1;
+      for await (const p of say(env, turns, (n) => (times = n))) {
         if (p.text) await pass(read(p.text));
         end = p.end ?? end;
-        if (p.used) await ledger.settle(day, reserved, cost(p.used));
+        if (p.used) await ledger.settle(day, reserved, times * cost(p.used));
       }
       await pass(read("", true));
       if (end !== "stop" && end !== "length") await send({ error: "refused" });

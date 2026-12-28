@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STEPS } from "../../src/content/cv";
 import { messages, readAsk, SYSTEM, topicReader } from "../../worker/prompt";
 import { dateIn, latest, tagIn } from "../../worker/releases";
-import { pieces } from "../../worker/stream";
+import { hurried, type Piece, pieces } from "../../worker/stream";
 import { cost, DAILY_CEILING, MAX_TOKENS, visitorOf, worst } from "../../worker/spend";
 
 describe("the chat's prompt", () => {
@@ -101,5 +101,40 @@ describe("the model's stream", () => {
   });
   it("is given up when it hangs", async () => {
     await expect(read(64, AbortSignal.timeout(30), false)).rejects.toThrow();
+  });
+});
+
+describe("a request that hangs", () => {
+  /** Each request in turn: how long it stays silent, then what it says. */
+  const model = (...plan: { wait: number; say?: string }[]) => {
+    const stopped: number[] = [];
+    let n = 0;
+    const start = async function* (stop: AbortSignal): AsyncGenerator<Piece> {
+      const i = n++;
+      stop.addEventListener("abort", () => stopped.push(i));
+      await new Promise((r) => setTimeout(r, plan[i].wait));
+      if (!plan[i].say) throw new Error(`request ${i} failed`);
+      yield { text: plan[i].say };
+      yield { end: "stop" };
+    };
+    return { start, stopped, asked: () => n };
+  };
+  const all = async (g: AsyncGenerator<Piece>) => (await Array.fromAsync(g)).map((p) => p.text ?? p.end);
+  it("is asked again, and the first to speak is heard alone", async () => {
+    const m = model({ wait: 400, say: "late" }, { wait: 5, say: "soon" });
+    let times = 0;
+    expect(await all(hurried(m.start, 30, (n) => (times = n)))).toEqual(["soon", "stop"]);
+    expect(times).toBe(2);
+    expect(m.stopped).toContain(0);
+  });
+  it("may still win, also when the second one fails", async () => {
+    expect(await all(hurried(model({ wait: 80, say: "first" }, { wait: 5 }).start, 20))).toEqual(["first", "stop"]);
+  });
+  it("is asked once when it speaks in time or fails at once", async () => {
+    const quick = model({ wait: 1, say: "quick" });
+    expect(await all(hurried(quick.start, 100))).toEqual(["quick", "stop"]);
+    const broken = model({ wait: 1 });
+    await expect(all(hurried(broken.start, 100))).rejects.toThrow();
+    expect([quick.asked(), broken.asked()]).toEqual([1, 1]);
   });
 });

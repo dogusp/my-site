@@ -1,5 +1,5 @@
 import { MAX_TOKENS } from "./spend.ts";
-import { type Piece, pieces } from "./stream.ts";
+import { hurried, type Piece, pieces } from "./stream.ts";
 
 /**
  * The chat's model (D80): Gemma 4 on Cloudflare's Workers AI, which the Worker reaches from inside, without a key.
@@ -8,6 +8,8 @@ import { type Piece, pieces } from "./stream.ts";
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 /** The longest an answer may take, from the question to its last word. */
 const LONGEST = 25_000;
+/** Silence before a second request goes out; the first words mostly take under a second. */
+const SILENCE = 2_500;
 
 export interface Message {
   role: "system" | "user" | "assistant";
@@ -15,8 +17,11 @@ export interface Message {
 }
 export const isOpen = (env: Env): boolean => !!(env.AI || env.MODEL_URL);
 
-export async function* say(env: Env, messages: Message[]): AsyncGenerator<Piece> {
-  const stop = AbortSignal.timeout(LONGEST);
+/** The answer, piece by piece. `tried` hears how many requests it took, for each has its price. */
+export const say = (env: Env, messages: Message[], tried: (times: number) => void): AsyncGenerator<Piece> =>
+  hurried((stop) => once(env, messages, AbortSignal.any([stop, AbortSignal.timeout(LONGEST)])), SILENCE, tried);
+
+async function* once(env: Env, messages: Message[], stop: AbortSignal): AsyncGenerator<Piece> {
   const input = { messages, stream: true, max_completion_tokens: MAX_TOKENS, temperature: 0.2, chat_template_kwargs: { enable_thinking: false } } as const;
   if (env.MODEL_URL) {
     const r = await fetch(env.MODEL_URL, { method: "POST", body: JSON.stringify(input), signal: stop });

@@ -434,3 +434,10 @@ test("a project's page tells agents whose project it is", async ({ page }) => {
     author: { "@id": "https://doguspeynirci.com/#me", name: "Dogus Peynirci" },
   });
 });
+
+test("a question that hangs in the model's queue is asked again and answered", async ({ page }) => {
+  await visitor(page, "192.0.2.4");
+  await open(page, "/");
+  await ask(page, "Is there a queue?");
+  await expect(answers(page)).toHaveText("Turns: 1", { timeout: 6500 });
+});
