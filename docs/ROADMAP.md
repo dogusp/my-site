@@ -63,4 +63,4 @@ Started 2026-12-28, at the owner's word, on the branch `ask-climb-build`. The li
 | N8 | The 404 page in the new look (the desktop at `/my-kde` was built here too, and removed again: D68) | done 2026-12-28 |
 | N9 | Accessibility, keyboard, reduced motion, size budget, hostile questions to the chat, a real phone | in progress: 34 unit and 97 browser tests pass (axe, keyboard, reduced motion, no JavaScript, 1.5 MB); hostile questions to the real model and a real phone are left |
 | N10 | A page for every project, fed from GitHub (D67); the desktop removed (D68); Asya Connect's link at its new repository | done 2026-12-28 |
-| R4 | Release, after the owner has walked through it on localhost and no job in the CV is a draft | open |
+| R4 | Release, after the owner has walked through it on localhost and no job in the CV is a draft | done 2026-12-28: live at doguspeynirci.com from `ask-climb-build`, now merged into `main` and deleted |
