@@ -28,6 +28,11 @@ const open = async (page: Page, path: string) => {
   await page.goto(path);
   await expect(page.locator(".site[data-ready]")).toBeVisible();
 };
+/** Opens a page and waits until its entrance is over, for a test that measures where things stand. */
+const openAtRest = async (page: Page, path: string) => {
+  await open(page, path);
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity));
+};
 const answers = (page: Page) => page.locator(".answer");
 
 for (const size of SIZES) {
@@ -37,7 +42,7 @@ for (const size of SIZES) {
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       await page.setViewportSize(size);
-      await open(page, path);
+      await openAtRest(page, path);
       await expect(page.getByRole("heading", { name: heading, level: 1 })).toHaveCount(1);
       await expectAccessible(page);
       const box = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
@@ -192,7 +197,7 @@ test("the ball climbs by click, by arrow key and by hand", async ({ page }) => {
 for (const size of [{ width: 1357, height: 1240 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 2560, height: 1440 }, { width: 820, height: 1180 }]) {
   test(`at ${size.width}x${size.height} the steps stand close under the job, and never over it`, async ({ page }) => {
     await page.setViewportSize(size);
-    await open(page, "/cv");
+    await openAtRest(page, "/cv");
     const gap = await page.evaluate(() => {
       const end = Math.max(...[".lines", ".tools", ".who .button"].map((s) => document.querySelector(s)!.getBoundingClientRect().bottom));
       return document.querySelector(".stairs")!.getBoundingClientRect().top - end;
@@ -226,7 +231,7 @@ for (const size of [{ width: 1834, height: 1248 }, { width: 1440, height: 900 },
 for (const size of [{ width: 1834, height: 1248 }, { width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 820, height: 1180 }])
   test(`education stands clear of the steps at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
-    await open(page, "/cv");
+    await openAtRest(page, "/cv");
     await expect(page.locator(".who .extras")).toContainText("Marmara University, 2017 to now");
     expect(await page.evaluate(() => {
       const e = document.querySelector(".who .extras")!.getBoundingClientRect();
@@ -396,7 +401,7 @@ test("on a phone education stands under the job, once", async ({ page }) => {
 for (const size of SIZES)
   test(`the photo is loaded and clear of the name at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
-    await open(page, "/cv");
+    await openAtRest(page, "/cv");
     const photo = page.getByRole("img", { name: "Dogus Peynirci" });
     await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(480);
     const [p, n] = [(await photo.boundingBox())!, (await page.locator(".who h1").boundingBox())!];
