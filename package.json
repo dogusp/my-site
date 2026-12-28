@@ -7,33 +7,37 @@
     "node": ">=26"
   },
   "scripts": {
-    "theme": "python3 vendor/my-kde/tools/build.py && node scripts/theme-assets.ts && node scripts/repo-fs.ts",
-    "predev": "npm run theme",
+    "github": "node scripts/github.ts",
     "dev": "astro dev",
-    "prebuild": "npm run theme",
     "build": "astro build && node scripts/cv-pdf.ts",
-    "preview": "astro preview",
-    "check": "astro sync && tsc --noEmit",
+    "preview": "wrangler dev",
+    "check": "astro sync && tsc --noEmit && tsc -p worker",
     "test": "vitest run",
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@astrojs/react": "7.1.10",
-    "astro": "7.5.2",
+    "@anthropic-ai/sdk": "1.25.0",
+    "@astrojs/react": "7.1.11",
+    "@fontsource-variable/geist": "6.0.1",
+    "@fontsource-variable/geist-mono": "6.0.1",
+    "astro": "7.5.3",
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-gfm-table": "2.0.1",
+    "micromark-extension-gfm-table": "2.1.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "shiki": "4.6.1",
-    "zustand": "5.1.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.66.0",
+    "@cloudflare/workers-types": "5.20261223.1",
+    "@playwright/test": "1.66.1",
+    "@types/mdast": "4.0.4",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "oxc-transform-react": "0.156.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "5.1.2",
-    "wrangler": "4.175.0"
+    "wrangler": "4.177.0"
   }
 }

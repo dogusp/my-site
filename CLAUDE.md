@@ -1,9 +1,8 @@
 # my-site
 
-The owner's personal site, `doguspeynirci.com`: a working KDE Plasma desktop in the browser, dressed in
-[my-kde](https://github.com/dogusp/my-kde), where each of the owner's open source projects is an app.
-my-kde is the first and, for now, the only one; my-drive, my-mail and my-cm join one by one when they are
-done.
+The owner's personal site, `doguspeynirci.com`: one screen that never scrolls, with three pages. Ask is a
+chat about the owner, Climb their CV, Build their open source projects (the Asya apps), each with a page of
+its own fed from its GitHub repository.
 
 Read `docs/DECISIONS.md` and `docs/ROADMAP.md` before any work: they are the plan and the record.
 
@@ -18,7 +17,7 @@ Read `docs/DECISIONS.md` and `docs/ROADMAP.md` before any work: they are the pla
   does not apply here.
 - **Everything is written in English**: code, comments, docs, commit messages and the site's copy. Copy goes
   through the unslop skill and states only what the projects' own READMEs, changelogs and roadmaps say.
-- **Latest versions of everything**: the latest my-kde release, the latest stable releases of every tool and
+- **Latest versions of everything**: the latest stable releases of every tool and
   library, checked when work starts, not from memory.
 - **One release, when the whole site is done** (the owner's rule, 2026-12-17). Nothing goes live in parts.
 - **Public repository**, free and open source.

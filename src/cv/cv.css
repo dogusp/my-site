@@ -1,5 +1,4 @@
-/* The CV (D41): a white A4 page in my-kde's fonts, the accent Blue for headings and links, in light and
-   dark alike: it is a document, printed as it shows. */
+/* The CV (D41): a white A4 page in the site's font and blue: it is a document, printed as it shows. */
 .cv {
   box-sizing: border-box;
   width: 794px;
@@ -7,13 +6,13 @@
   padding: 68px 68px 60px;
   background: #ffffff;
   color: #232831;
-  font-family: "Ubuntu Sans", sans-serif;
+  font-family: "Geist Variable", sans-serif;
   font-size: 13.3px;
   line-height: 1.45;
   text-align: left;
 }
 .cv a {
-  color: #005ab8;
+  color: #1f46d8;
   text-decoration: none;
 }
 .cv b {
@@ -27,7 +26,7 @@
   align-items: center;
   gap: 16px;
   padding-bottom: 14px;
-  border-bottom: 2px solid #0073e5;
+  border-bottom: 2px solid #2450e6;
 }
 .cv-avatar {
   display: flex;
@@ -37,7 +36,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #0070e0;
+  background: #2450e6;
   color: #ffffff;
   font-size: 27px;
   font-weight: 600;
@@ -65,7 +64,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #005ab8;
+  color: #1f46d8;
 }
 .cv-job {
   display: grid;
@@ -91,3 +90,5 @@
   margin: 0 0 6px;
   padding-left: 11px;
 }
+.cv-did { margin: 4px 0 0; padding-left: 16px; }
+.cv-job { break-inside: avoid; }

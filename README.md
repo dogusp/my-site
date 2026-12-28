@@ -1,34 +1,33 @@
 # my-site
 
-The source of [doguspeynirci.com](https://doguspeynirci.com): a KDE Plasma desktop that runs in the browser,
-dressed in [my-kde](https://github.com/dogusp/my-kde). Each of my open source projects is an app on it;
-my-kde is the first.
+The source of [doguspeynirci.com](https://doguspeynirci.com), my personal site. It has three pages, and none of
+them scrolls: **Ask**, a chat that answers questions about me; **Climb**, my CV as steps; **Build**, my open source
+projects with their latest releases. Each
+project has a page of its own, made from its README, changelog or roadmap on GitHub.
 
 The work, done and open: [docs/ROADMAP.md](docs/ROADMAP.md). Why it is built the way it is:
 [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Build
 
-Needs Node 26 and Python 3. my-kde is a submodule pinned to its release tag, and its own build runs first.
-The fonts become WOFF2 and the wallpaper is sized to the screen with fontTools and Pillow, from a virtual
-environment in `.venv`.
+Needs Node 26.
 
 ```bash
-git clone --recurse-submodules https://github.com/dogusp/my-site.git
+git clone https://github.com/dogusp/my-site.git
 cd my-site
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 npm ci
 npm run dev
 ```
 
 | Command | Does |
 | --- | --- |
-| `npm run build` | builds my-kde, then the site into `dist/` |
+| `npm run build` | builds the site into `dist/` |
+| `npm run github` | takes the projects' texts from GitHub again, for the next build |
+| `npm run preview` | the built site with its Worker, as Cloudflare serves it; without a key in `.dev.vars` the chat uses its prepared answers |
 | `npm run check` | type check (TypeScript 7) |
 | `npm test` | unit tests (Vitest) |
-| `npm run e2e` | browser tests with an accessibility check (Playwright, axe) and the 1.5 MB first-load budget, on the built site |
+| `npm run e2e` | browser tests with an accessibility check (Playwright, axe) and the 1.5 MB first-load budget, on the built site; a stand-in answers for Anthropic, so they need no key |
 
 ## Licence
 
-GPL-3.0-or-later. Ubuntu Sans and Ubuntu Sans Mono are under the Ubuntu Font Licence; Yaru's icons, under
-my-kde's Ion set, are CC BY-SA 4.0.
+GPL-3.0-or-later. Geist and Geist Mono are under the SIL Open Font License.

@@ -1,0 +1,10 @@
+---
+/** A project's own page (D67), with what its repository said when the site was built. */
+import { type Project, PROJECTS } from "../../content/projects";
+import { docsOf } from "../../github/copy";
+import Page from "../../site/Page.astro";
+
+export const getStaticPaths = () => PROJECTS.map((p) => ({ params: { repo: p.repo }, props: { p } }));
+const { p } = Astro.props as { p: Project };
+---
+<Page view="build" project={p.repo} docs={docsOf(p)} description={`${p.name}: ${p.text} Free and open source, by Dogus Peynirci.`} />

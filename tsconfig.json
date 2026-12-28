@@ -9,8 +9,7 @@
     "*.config.mjs"
   ],
   "exclude": [
-    "dist",
-    "vendor"
+    "dist"
   ],
   "compilerOptions": {
     "jsx": "react-jsx",

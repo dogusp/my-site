@@ -1,32 +1,108 @@
 import { describe, expect, it } from "vitest";
-import { githubRoute, githubTitle, isGitHub, languageColour, monthYear, shortDate } from "../../src/apps/github";
-import { tabTitle } from "../../src/apps/Firefox";
-import { inFirefox } from "../../src/apps/links";
+import { PROJECTS } from "../../src/content/projects";
+import { docsOf } from "../../src/github/copy";
+import { milestones, parse, sentence, withoutRename } from "../../src/github/parse";
+import { mark, outline, read, recent } from "../../src/github/source";
 
-describe("GitHub in Firefox (D44)", () => {
-  it("reads an address as a profile, a repository or neither", () => {
-    expect(githubRoute("https://github.com/dogusp")).toEqual({ kind: "profile", user: "dogusp" });
-    expect(githubRoute("https://github.com/dogusp/")).toEqual({ kind: "profile", user: "dogusp" });
-    expect(githubRoute("https://github.com/dogusp/my-kde")).toEqual({ kind: "repo", user: "dogusp", repo: "my-kde" });
-    expect(githubRoute("https://github.com/dogusp/my-kde.git")).toEqual({ kind: "repo", user: "dogusp", repo: "my-kde" });
-    expect(githubRoute("https://github.com/dogusp/my-kde/blob/main/LICENSE")).toEqual({ kind: "other" });
-    expect(githubRoute("https://github.com/")).toEqual({ kind: "other" });
-    expect(githubRoute("https://github.com/pricing")).toEqual({ kind: "other" });
-    expect(githubRoute("https://gitlab.com/dogusp")).toEqual({ kind: "other" });
+const kde = PROJECTS.find((p) => p.repo === "asya-kde")!;
+const connect = PROJECTS.find((p) => p.repo === "asya-connect")!;
+const long = "word ".repeat(200);
+
+describe("what a project's repository says", () => {
+  it("fills every project's page from the copy kept here", () => {
+    for (const p of PROJECTS) {
+      const d = docsOf(p);
+      if (p !== connect) expect(d.sections[0], p.repo).toMatchObject({ id: "overview", title: "Overview" });
+      if (p.release) expect(d.sections.slice(-2).map((s) => s.id)).toEqual([expect.stringMatching(/^install/), "whats-new"]);
+      else expect(d.roadmap.length, p.repo).toBeGreaterThan(5);
+      expect(new Set(d.sections.map((s) => s.id)).size).toBe(d.sections.length);
+      expect(new Set(d.roadmap.map((m) => m.id)).size).toBe(d.roadmap.length);
+    }
   });
-  it("names the tab by the path", () => {
-    expect(githubTitle("https://github.com/dogusp")).toBe("dogusp");
-    expect(tabTitle("https://github.com/dogusp/my-kde", null, "http://localhost")).toBe("dogusp/my-kde");
-    expect(isGitHub("https://www.github.com/x")).toBe(true);
+  it("lets no markup, script or foreign address through", () => {
+    const d = parse({ readme: `# X\n\n${long}<script>alert(1)</script> <b onclick="x">hi</b> [a](javascript:alert(1)) [b](data:text/html,x) [c](http://example.org) [d](docs/A.md) [e](https://example.org/) ![p](https://example.org/p.png)\n\n<iframe src="https://example.org"></iframe>` }, "asya-kde");
+    const s = JSON.stringify(d);
+    expect(s).not.toMatch(/<script|<b |iframe|javascript:|data:|http:\/\/|p\.png/);
+    expect(s.match(/"to":"[^"]+"/g)).toEqual(['"to":"https://github.com/dogusp/asya-kde/blob/HEAD/docs/A.md"', '"to":"https://example.org/"']);
   });
-  it("keeps profiles and repositories in Firefox and sends GitHub's other pages to a new tab (D43)", () => {
-    expect(inFirefox("https://github.com/dogusp/my-kde")).toBe(true);
-    expect(inFirefox("https://github.com/dogusp/my-kde/blob/main/LICENSE")).toBe(false);
+  it("leaves out badges and empty tables, joins a short start with what follows, and leaves the rest of a README on GitHub", () => {
+    const d = parse({ readme: "# X\n\n[![CI](https://a.b/c.svg)](https://a.b)\n\nShort.\n\n| Dark | Light |\n| --- | --- |\n| ![](a.png) | ![](b.png) |\n\n## Why\n\nBecause.\n\n## License\n\nGPL\n\n## Development\n\nBuild it.\n\n## What it does\n\n- one\n- two\n\n## Installing\n\nWords.\n\n```\n./x\n```\n\nMore." }, "x");
+    expect(d.sections.map((s) => s.title)).toEqual(["Overview", "What it does", "Installing"]);
+    expect(d.sections[2].blocks).toEqual([{ t: "code", v: "./x" }]);
+    expect(d.sections[0].blocks).toEqual([{ t: "p", c: ["Short."] }, { t: "h", l: 3, c: ["Why"] }, { t: "p", c: ["Because."] }]);
   });
-  it("writes dates as the desktop does", () => {
-    expect(shortDate("2026-12-17T09:04:49Z")).toBe("17 Dec 2026");
-    expect(monthYear("2025-07-16T20:06:37Z")).toBe("July 2025");
-    expect(languageColour("Rust")).toBe("#dea584");
-    expect(languageColour("Brainfuck")).toBe("#9aa3b2");
+  it("tells the newest version, never what is not released", () => {
+    const log = "# Changelog\n\n## [Unreleased]\n\n- secret\n\n" + [7, 6, 5, 4, 3, 2].map((n) => `## [${n}.0.0] - 2026-12-0${n}\n\n### Added\n\n- thing ${n}\n\n`).join("");
+    expect(recent(log).match(/^## .*/gm)).toHaveLength(2);
+    const [s] = parse({ changelog: recent(log) }, "x").sections;
+    expect(s).toEqual({ id: "whats-new", title: "New in 7.0.0", blocks: [{ t: "h", l: 4, c: ["Added"] }, { t: "ul", i: [[{ t: "p", c: ["thing 7"] }]] }] });
+    expect(JSON.stringify(s)).not.toContain("secret");
+  });
+  it("follows an address kept at the foot of the text", () => {
+    const d = parse({ readme: "# X\n\nSee [the guide][g].\n\n[g]: https://example.org/g", changelog: "## [1.0.0] - 2026-12-27\n\n- First.\n\n[1.0.0]: https://example.org/1" }, "x");
+    expect(d.sections[0].blocks).toEqual([{ t: "p", c: ["See ", { t: "a", to: "https://example.org/g", c: ["the guide"] }, "."] }]);
+    expect(d.sections[1].title).toBe("New in 1.0.0");
+    for (const p of PROJECTS.filter((x) => x.release)) expect(docsOf(p).sections.at(-1)!.title, p.repo).toMatch(/^New in \d+\.\d+\.\d+$/);
+  });
+  it("sets the first sentence apart, and tells a long paragraph by its first sentence", () => {
+    expect(sentence(["A ", { t: "b", c: ["fast"] }, " thing. More", { t: "code", v: "x" }])).toEqual([["A ", { t: "b", c: ["fast"] }, " thing."], ["More", { t: "code", v: "x" }]]);
+    expect(sentence(["Only Plasma 6.8 here."])).toBeNull();
+    const d = parse({ readme: `# X\n\nOne. Two. Three.\n\nThe start. A ${long}\n\nShort. Kept.\n\n- a\n` }, "x");
+    expect(d.sections[0].blocks.slice(0, 4)).toEqual(["One.", "Two. Three.", "The start.", "Short. Kept."].map((s) => ({ t: "p", c: [s] })));
+  });
+  it("says nothing about a change of name, and keeps the rest", () => {
+    for (const p of PROJECTS) {
+      const s = JSON.stringify(docsOf(p));
+      expect(s, p.repo).not.toMatch(/new name|(was|now|still) called|address is now/i);
+      expect(s, p.repo).not.toMatch(new RegExp(`${p.was}(?![\\w-])`));
+      expect(JSON.stringify(p.release?.news ?? []) + p.text).not.toContain(p.was);
+    }
+    // words that only look like it
+    const kept = "- A key that changes is pointed out, and my-mail asks before it takes a new one in place of one you had.\n- A version that is three months old says so; my-mail installs nothing.";
+    expect(withoutRename(kept, "my-mail", "Asya Mail")).toBe(kept);
+    const text = "It is a theme. Until 3.0.0 it was called my-kde: all moves. It is free.\n\n- The theme is called **Asya KDE** (it was my-kde).\n- my-kde follows the accent.\n\n```\nmv old my-kde\n```";
+    expect(withoutRename(text, "my-kde", "Asya KDE")).toBe("It is a theme. It is free.\n\n- my-kde follows the accent.\n\n```\nmv old my-kde\n```".replace("\n\n- my", "\n\n\n- my"));
+    expect(parse({ changelog: "## [2.0.0] - 2026-12-02\n\n### Changed\n\n- It has a new name.\n\n### Fixed\n\n- my-kde starts." }, "asya-kde").sections[0].blocks).toEqual([
+      { t: "h", l: 4, c: ["Fixed"] },
+      { t: "ul", i: [[{ t: "p", c: ["Asya KDE starts."] }]] },
+    ]);
+  });
+  it("reads a roadmap's milestones in each form, without the notes between them", () => {
+    const table = "| M0 | **Skeleton** (done 2026-12-15) | it builds; and more |\n| M1 | **Tree** (built, waiting) | the tree. More |\n| M2 | **Sign-in** | sign in |\n| R1 | **Release** | packages |\n\n**M2, in progress; waiting.** private note\n\n| M0 | again | x |";
+    expect(milestones(outline(table))).toEqual([
+      { id: "M0", title: "Skeleton", text: "It builds", state: "done" },
+      { id: "M1", title: "Tree", text: "The tree", state: "doing" },
+      { id: "M2", title: "Sign-in", text: "Sign in", state: "doing" },
+      { id: "R1", title: "Release", text: "Packages", state: "planned" },
+    ]);
+    expect(outline(table)).not.toContain("private");
+    expect(milestones("## M0: decisions (done 2026-12-22)\n## M1: skeleton (in progress)\n## M2: rest")).toEqual([
+      { id: "M0", title: "Decisions", text: "", state: "done" },
+      { id: "M1", title: "Skeleton", text: "", state: "doing" },
+      { id: "M2", title: "Rest", text: "", state: "planned" },
+    ]);
+    const list = "- [ ] M0 (started 2026-12-24)\n- [ ] M1, when the owner says\n\nnote\n\n- **M0 Measure.** Every\n  thing. *Done when* x\n- **M1 Next.** Then";
+    expect(outline(list)).not.toContain("note");
+    expect(milestones(outline(list))).toEqual([
+      { id: "M0", title: "Measure", text: "Every thing", state: "doing" },
+      { id: "M1", title: "Next", text: "Then", state: "planned" },
+    ]);
+  });
+});
+
+describe("reading GitHub", () => {
+  const site = (files: Record<string, [number, string]>) =>
+    (async (url: string) => {
+      const [status, text] = files[url.replace("https://raw.githubusercontent.com/dogusp/", "")] ?? [404, ""];
+      return new Response(text, { status });
+    }) as unknown as typeof fetch;
+  it("takes what is there, and never a half answer for a whole one", async () => {
+    expect(await read(connect, site({ "asya-connect/HEAD/docs/ROADMAP.md": [200, "## M0: a\r\nnote\r\n"] }))).toEqual({ roadmap: "## M0: a" });
+    await expect(read(kde, site({ "asya-kde/HEAD/README.md": [200, "hi"], "asya-kde/HEAD/CHANGELOG.md": [503, ""] }))).rejects.toThrow("503");
+  });
+  it("knows a changed text from the same one", () => {
+    expect(mark({ readme: "a" })).toBe(mark({ readme: "a" }));
+    expect(mark({ readme: "a" })).not.toBe(mark({ readme: "b" }));
+    expect(mark({ readme: "a" })).not.toBe(mark({ changelog: "a" }));
   });
 });

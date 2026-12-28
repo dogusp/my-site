@@ -1,5 +1,5 @@
 /**
- * The CV as a PDF (D41): dist/cv/index.html printed by Chromium (Playwright's), A4, into
+ * The CV as a PDF (D41): dist/print/cv.html printed by Chromium (Playwright's), A4, into
  * dist/Dogus-Peynirci-CV.pdf. Runs after astro build; the pages are served from dist/ by the script itself.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -26,7 +26,7 @@ await page.route("http://cv.local/**", (route) => {
   if (!file.startsWith(dist) || !existsSync(file) || !statSync(file).isFile()) return route.fulfill({ status: 404 });
   return route.fulfill({ body: readFileSync(file), contentType: TYPES[extname(file)] ?? "application/octet-stream" });
 });
-await page.goto("http://cv.local/cv/");
+await page.goto("http://cv.local/print/cv.html");
 await page.evaluate(() => document.fonts.ready);
 const out = join(dist, CV_PDF);
 await page.pdf({ path: out, format: "A4", printBackground: true, preferCSSPageSize: true });

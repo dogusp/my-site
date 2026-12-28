@@ -17,19 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: true
-          # my-kde's whole history: the file system dates each file by its last commit
-          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: fontTools and Pillow for the fonts and the wallpaper (D37)
-        run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-      - name: Build my-kde (tools/build.py) and the site's assets
-        run: npm run theme
       - run: npm run check
       - run: npm test
       # the build prints the CV to a PDF with Playwright's Chromium (D41)

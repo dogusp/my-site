@@ -6,7 +6,6 @@ test-results/
 playwright-report/
 # Claude Code: local settings and the keep-going hook (this machine only)
 .claude/
-public/mykde/
-src/generated/
-public/fs/
-.venv/
+# secrets for a local Worker
+.dev.vars*
+.env*

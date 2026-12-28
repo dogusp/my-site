@@ -1,22 +1,17 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Runs against the built site, as it will be served (npm run build first). --ignore-lock keeps
-// astro preview in the foreground: Astro 7 sends it to the background when an AI agent runs it.
+// Runs against the built site as Cloudflare will serve it (npm run build first): wrangler dev, with the
+// Worker, and a stand-in for Anthropic, so no test needs a key or costs anything.
 export default defineConfig({
   testDir: "tests/e2e",
   // every test opens its own page and shares nothing, so the tests of one file run side by side too
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "github" : "list",
-  // Welcome Center opens on a first visit only (D39): the tests start as a returning visitor, and the
-  // ones about the first visit start without storage
-  use: {
-    baseURL: "http://localhost:4322",
-    storageState: {
-      cookies: [],
-      origins: [{ origin: "http://localhost:4322", localStorage: [{ name: "my-site:welcomed", value: "1" }] }],
-    },
-  },
+  use: { baseURL: "http://localhost:4322" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: { command: "npm run preview -- --ignore-lock --port 4322", url: "http://localhost:4322", reuseExistingServer: !process.env.CI },
+  webServer: [
+    { command: "node tests/server/anthropic.ts", url: "http://127.0.0.1:4323", reuseExistingServer: false },
+    { command: "node tests/server/site.ts", url: "http://localhost:4322", reuseExistingServer: false, gracefulShutdown: { signal: "SIGTERM", timeout: 5000 } },
+  ],
 });

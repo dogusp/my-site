@@ -1,0 +1,39 @@
+---
+/** A page of the site (D54): its HTML is complete, and the same island takes it over in the browser. */
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
+import { SITE } from "../content/profile";
+import Site from "./Site";
+import { PROJECTS } from "../content/projects";
+import type { Docs } from "../github/parse";
+import { pathOf, titleOf, type View } from "./views";
+
+interface Props {
+  view: View;
+  description: string;
+  /** A project's own page: its repository, and what that said when the site was built. */
+  project?: string;
+  docs?: Docs;
+}
+const { view, description, project, docs } = Astro.props;
+const place = { view, project: PROJECTS.find((p) => p.repo === project) };
+const title = titleOf(place);
+const path = pathOf(place);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eef7ff" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path, SITE).href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(path, SITE).href} />
+  </head>
+  <body>
+    <Site start={path} docs={docs} builtAt={new Date().toISOString()} client:load />
+  </body>
+</html>

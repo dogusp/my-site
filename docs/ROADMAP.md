@@ -17,6 +17,7 @@ owner has approved it and this file says so.
 | S8 | GitHub in the desktop's Firefox (D44): the profile and a repository's README | approved 2026-12-17 |
 | S9 | The 404 page: Konsole's `No such file or directory` on the wallpaper, and the way home | approved 2026-12-17 |
 | S10 | The desktop on my-kde v2.9.0 (D48-D52): the bar with the app's menus, the system menu, Overview, the Control Center, the task bar, the windows in the new look | approved 2026-12-23 (seven boards; the boards of the 2.4.5 look were taken off the canvas at the owner's word) |
+| S11 | The owner's own site: Ask, Climb, Build (D54, D55), desktop and phone | approved 2026-12-28 (canvas page "Ask, Climb, Build") |
 
 ## Outside this repo
 
@@ -45,3 +46,21 @@ Started 2026-12-17, at the owner's word.
 | R1 | Release | done 2026-12-17: Deploy (`mode: deploy`) tested and uploaded the site; `https://doguspeynirci.com` serves it as a Custom Domain, checked live (desktop, Welcome Center, GitHub from the API, the CV and its PDF, the phone page). The first run stopped before uploading: the workflow lacked `npm run theme`, added |
 | R2 | After the release: done 2026-12-17 | `www.doguspeynirci.com` redirect done 2026-12-17 (D45: the owner's Redirect Rule, `http.host eq "www.doguspeynirci.com"` to `concat("https://doguspeynirci.com", http.request.uri)`, 301; checked with path and query); `http://` to `https://` done 2026-12-17 (Cloudflare's Always Use HTTPS, switched on by the owner; checked: one 301, path and query kept); the 404 page done 2026-12-17 (S9, D46: `src/pages/404.astro`, 3 browser tests; live, status 404) |
 | R3 | The v2.9.0 look goes live | done 2026-12-23: Deploy (`mode: deploy`) tested and uploaded it; checked live: the desktop, the system menu, Overview, the Control Center in light, GitHub from the API, Welcome Center on a short screen, the phone page, the CV's PDF, 404, the `www` redirect |
+
+## Build: Ask, Climb, Build
+
+Started 2026-12-28, at the owner's word, on the branch `ask-climb-build`. The live site stays as it is until R4.
+
+| # | Step | State |
+| --- | --- | --- |
+| N1 | Decisions, roadmap, packages at their latest versions | done 2026-12-28 (`oxc-transform-react` stays at 0.156.0: @astrojs/react 7.1.11 takes nothing newer) |
+| N2 | Content in one place: the CV, the projects, the prepared answers (`src/content/`) | built; the CV's own text is missing (DECISIONS, Open) |
+| N3 | The frame: `/`, `/cv`, `/projects`, the header, the moving colours, page changes, no JavaScript | done 2026-12-28 |
+| N4 | Ask | done 2026-12-28 |
+| N5 | Climb, and the CV's PDF from the new content | built; waits for the CV's text and photo |
+| N6 | Build | done 2026-12-28 |
+| N7 | The Worker: chat, ceiling, rate limit, releases | built and tested against a stand-in for Anthropic; not yet tried with the real model, which needs the owner's key |
+| N8 | The 404 page in the new look (the desktop at `/my-kde` was built here too, and removed again: D68) | done 2026-12-28 |
+| N9 | Accessibility, keyboard, reduced motion, size budget, hostile questions to the chat, a real phone | in progress: 33 unit and 73 browser tests pass (axe, keyboard, reduced motion, no JavaScript, 1.5 MB); hostile questions to the real model and a real phone are left |
+| N10 | A page for every project, fed from GitHub (D67); the desktop removed (D68); Asya Connect's link at its new repository | done 2026-12-28 |
+| R4 | Release, after the owner has walked through it on localhost and the CV has no example left | open |

@@ -1,4 +1,4 @@
-// Cloudflare Workers with static assets (D8): the built site, no Worker script.
+// Cloudflare Workers with static assets (D8): the built site, and a script for /api/* alone (D56, D59).
 // From Cloudflare's guide for a static Astro site (developers.cloudflare.com/workers/framework-guides/web-apps/astro/).
 {
   // the Worker takes the repository's name (D47); each product's landing will take its own repository's
@@ -6,8 +6,15 @@
   "compatibility_date": "2026-12-17",
   // no usage data to Cloudflare from Wrangler either (D15)
   "send_metrics": false,
+  "main": "./worker/index.ts",
+  // the day's spending and each visitor's questions, counted in one place (D57)
+  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "Ledger" }] },
+  "exports": { "Ledger": { "type": "durable-object", "storage": "sqlite" } },
+  // the owner enters it at Cloudflare; a deploy without it stops
+  "secrets": { "required": ["ANTHROPIC_API_KEY"] },
   "assets": {
     "directory": "./dist",
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page"
   },
   // the apex domain as a Custom Domain: Cloudflare creates its DNS record and certificate on deploy;

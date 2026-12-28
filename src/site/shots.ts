@@ -1,0 +1,28 @@
+/** The projects' pictures, all dark (D63), from their own repositories: screenshots, and for Asya Connect its design (the people in Asya Mail's are made up). */
+import kde1 from "../assets/projects/asya-kde-1.webp";
+import kde2 from "../assets/projects/asya-kde-2.webp";
+import kde3 from "../assets/projects/asya-kde-3.webp";
+import cm1 from "../assets/projects/asya-connect-1.webp";
+import cm2 from "../assets/projects/asya-connect-2.webp";
+import cm3 from "../assets/projects/asya-connect-3.webp";
+import mail1 from "../assets/projects/asya-mail-1.webp";
+import mail2 from "../assets/projects/asya-mail-2.webp";
+import mail3 from "../assets/projects/asya-mail-3.webp";
+
+export const SHOTS: Record<string, { src: string; alt: string }[]> = {
+  "asya-kde": [
+    { src: kde1.src, alt: "Asya KDE in System Settings, dark" },
+    { src: kde2.src, alt: "Asya KDE with windows side by side" },
+    { src: kde3.src, alt: "Asya KDE with an editor and Dolphin, dark" },
+  ],
+  "asya-mail": [
+    { src: mail1.src, alt: "Asya Mail’s inbox with an open message" },
+    { src: mail2.src, alt: "Asya Mail’s calendar" },
+    { src: mail3.src, alt: "Asya Mail’s contacts" },
+  ],
+  "asya-connect": [
+    { src: cm1.src, alt: "the design of Asya Connect’s main window" },
+    { src: cm2.src, alt: "the design of two sessions side by side" },
+    { src: cm3.src, alt: "the design of the file transfer" },
+  ],
+};

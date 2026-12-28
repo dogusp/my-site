@@ -1,6 +1,5 @@
 /**
- * The owner, as Welcome Center, the desktop's card, the CV (in Okular and as a PDF) and the phone page
- * show them (D39 to D41). The experience is the owner's LinkedIn, as they gave it on 2026-12-17; the text
+ * The owner, as the site, the chat and the CV's PDF show them (D39, D41). The experience is the owner's LinkedIn, as they gave it on 2026-12-17; the text
  * was written from it and approved by the owner the same day.
  */
 
@@ -11,29 +10,19 @@ export const SITE = "https://doguspeynirci.com";
 export const LINKS = {
   linkedin: "https://www.linkedin.com/in/do%C4%9Fu%C5%9F-peynirci-a18519b5/",
   github: "https://github.com/dogusp",
-  mykde: "https://github.com/dogusp/my-kde",
 } as const;
 
-/** About me (Welcome Center, About this site, the phone page): what the owner does, then the site. */
-export const ABOUT: string[] = [
+/** What the owner does, for the chat. */
+export const ABOUT =
   "I'm the CTO and co-founder of EasyContact AI. I have worked in IT since 2009 and spent most of those years in " +
-    "infrastructure: almost six years as a system administrator at Affidea, monitoring and DevOps at Clonera, then " +
-    "four years at arabam.com, where I went from senior DevOps engineer to lead DevOps engineer and DevSecOps manager.",
-  "This site shows my open source projects as apps on a desktop. my-kde, the theme it is dressed in, is the desktop " +
-    "I work in every day.",
-];
-
-/** The card on the wallpaper: shorter, as the role stands above it. */
-export const CARD =
-  "In IT since 2009: system administration at Affidea, monitoring and DevOps at Clonera, DevOps and DevSecOps at " +
-  "arabam.com. my-kde is the desktop I work in every day.";
+  "infrastructure: almost six years as a system administrator at Affidea, monitoring and DevOps at Clonera, then " +
+  "four years at arabam.com, where I went from senior DevOps engineer to lead DevOps engineer and DevSecOps manager.";
 
 /** The CV's About: the same story, the role already being in its header. */
 export const CV_ABOUT =
   "I have worked in IT since 2009 and spent most of those years in infrastructure: almost six years as a system " +
   "administrator at Affidea, monitoring and DevOps at Clonera, then four years at arabam.com, where I went from " +
-  "senior DevOps engineer to lead DevOps engineer and DevSecOps manager. doguspeynirci.com shows my open source " +
-  "projects as apps on a desktop; my-kde, the theme it is dressed in, is the desktop I work in every day.";
+  "senior DevOps engineer to lead DevOps engineer and DevSecOps manager.";
 
 export interface Role {
   title: string;
@@ -68,5 +57,5 @@ export const EXPERIENCE: Job[] = [
   { company: "Novatek Bilgisayar Sistemleri", title: "IT Specialist", when: "Jan 2009 – Jun 2010" },
 ];
 
-/** The CV as a PDF, made from /cv/ after the build (scripts/cv-pdf.ts). */
+/** The CV as a PDF, made from /print/cv after the build (scripts/cv-pdf.ts). */
 export const CV_PDF = "/Dogus-Peynirci-CV.pdf";
