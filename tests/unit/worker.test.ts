@@ -5,8 +5,8 @@ import { dateIn, latest, tagIn } from "../../worker/releases";
 import { cost, DAILY_CEILING, visitorOf, worst } from "../../worker/spend";
 
 describe("the chat's prompt", () => {
-  it("never tells the model an example", () => {
-    for (const s of STEPS.filter((x) => x.example)) for (const text of [...s.did, ...s.results.map((r) => r.label)]) expect(SYSTEM).not.toContain(text);
+  it("never tells the model a draft", () => {
+    for (const s of STEPS) if (s.detail?.draft) for (const text of s.detail.did) expect(SYSTEM).not.toContain(text);
     expect(SYSTEM).not.toMatch(/\b00\b|undefined|null|To be added/);
   });
   it("takes only what the page sends", () => {

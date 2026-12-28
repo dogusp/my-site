@@ -1,8 +1,8 @@
 ---
-// The CV as a page of its own (D41): scripts/cv-pdf.ts prints it to the PDF after the build. No script runs here.
+// The CV as a page of its own (D41): scripts/print.ts prints it to the PDF after the build. No script runs here.
 import { Cv } from "../../cv/Cv";
 import { NAME } from "../../content/profile";
-import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/ubuntu-sans/wght.css";
 ---
 <!doctype html>
 <html lang="en">
@@ -12,7 +12,7 @@ import "@fontsource-variable/geist/wght.css";
     <meta name="robots" content="noindex" />
     <title>{NAME} — CV</title>
     <style is:global>
-      @page { size: A4; margin: 0; }
+      @page { size: A4; margin: 50px 0 54px; @bottom-right { content: counter(page) " / " counter(pages); padding-right: 60px; font: 11px "Ubuntu Sans Variable", sans-serif; color: #5a6475; } }
       html, body { margin: 0; background: #e1e4ea; }
       body { display: flex; justify-content: center; }
       @media print { html, body { background: #ffffff; } }

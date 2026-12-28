@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ANSWERS, byId, CARDS, match, UNKNOWN, wantsCv } from "../../src/content/answers";
-import { duration, missing, STEPS } from "../../src/content/cv";
+import { drafts, duration, STEPS } from "../../src/content/cv";
 import { PROJECTS } from "../../src/content/projects";
 import { hops } from "../../src/site/motion";
 import { merge } from "../../src/site/useReleases";
@@ -19,8 +19,9 @@ describe("the CV's steps", () => {
     expect(duration("Nov 2025", null, now)).toBe("1 yr 2 mos");
     expect(duration("Jan 2020", "Dec 2020", now)).toBe("1 yr");
   });
-  it("name every example that is left, so that none goes live", () => {
-    expect(missing().filter((m) => m.endsWith("example text"))).toHaveLength(STEPS.filter((s) => s.example).length);
+  it("name every draft that is left, so that none goes live", () => {
+    expect(drafts()).toHaveLength(STEPS.filter((s) => s.detail?.draft).length);
+    for (const s of STEPS) expect(s.detail?.did.length, s.title).toBeGreaterThan(0);
   });
 });
 
@@ -40,6 +41,11 @@ describe("the prepared answers", () => {
   it("know every project by its new name and its old one", () => {
     for (const p of PROJECTS) for (const name of [p.name, p.was]) expect(match(`tell me about ${name}`)?.show?.apps, name).toContain(p.repo);
     expect(match("what is Asya?")?.id).toBe("all");
+  });
+  it("tell the work with AI from the company that has it in its name", () => {
+    for (const q of ["have you worked with AI?", "do you know Langflow?", "which LLM do you use?"]) expect(match(q)?.id, q).toBe("ai");
+    expect(match("what is EasyContact AI?")?.id).toBe("easy");
+    for (const q of ["Who are you?", "I need an email"]) expect(match(q)?.id, q).not.toBe("ai");
   });
   it("know a wish for the CV from a word that only looks like it", () => {
     for (const q of ["show me your CV", "cv", "your résumé please", "CV'ni göster", "Resume?"]) expect(wantsCv(q), q).toBe(true);

@@ -30,4 +30,4 @@ npm run dev
 
 ## Licence
 
-GPL-3.0-or-later. Geist and Geist Mono are under the SIL Open Font License.
+GPL-3.0-or-later. Ubuntu Sans and Ubuntu Sans Mono are under the Ubuntu Font Licence 1.0.

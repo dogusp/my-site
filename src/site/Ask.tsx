@@ -11,6 +11,8 @@ import type { Exchange } from "./useChat";
 import type { View } from "./views";
 
 interface Props {
+  /** An AI answers what is typed; without it the prepared answers do. */
+  ai: boolean;
   log: Exchange[];
   ask: (q: string, el?: Element | null) => void;
   from: RefObject<DOMRect | null>;
@@ -60,7 +62,11 @@ export function Ask(p: Props) {
         </button>
       </form>
       {!talking && <Questions ask={ask} setHint={setHint} />}
-      <p className="note">An AI writes the answers from my CV and projects. Your question goes to Anthropic; this site doesn’t keep it.</p>
+      <p className="note">
+        {p.ai
+          ? "An AI writes the answers from my CV and projects. Your question goes to Anthropic; this site doesn’t keep it."
+          : "The answers are prepared, from my CV and projects. Your question stays in your browser."}
+      </p>
     </div>
   );
 }

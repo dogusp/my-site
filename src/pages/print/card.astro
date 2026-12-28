@@ -1,0 +1,40 @@
+---
+// The picture of a shared link, 1200 by 630 (D77): scripts/print.ts photographs it after the build.
+import "@fontsource-variable/ubuntu-sans/wght.css";
+import me from "../../assets/me.webp";
+import { STEPS } from "../../content/cv";
+import { NAME, ROLE, SITE } from "../../content/profile";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{NAME}, the card of a shared link</title>
+    <style>
+      body { margin: 0; }
+      main { position: relative; box-sizing: border-box; width: 1200px; height: 630px; padding: 64px 80px; overflow: hidden; color: #14213d; font-family: "Ubuntu Sans Variable", sans-serif; background: radial-gradient(circle at 8% 0%, #fff0a0, transparent 48%), radial-gradient(circle at 95% 8%, #9fdcff, transparent 55%), radial-gradient(circle at 30% 110%, #a2f2d6, transparent 55%), #e6f5ff; }
+      img { display: block; width: 168px; height: 168px; margin-bottom: 30px; border: 3px solid #fff; border-radius: 40px; }
+      h1 { margin: 0; font-size: 92px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; }
+      p { margin: 18px 0 0; font-size: 36px; }
+      .site { position: absolute; left: 80px; bottom: 72px; margin: 0; font-size: 30px; font-weight: 500; color: #1f46d8; }
+      .steps { position: absolute; right: 80px; bottom: 72px; display: flex; align-items: flex-end; gap: 9px; }
+      .steps span { position: relative; box-sizing: border-box; width: 76px; border: 1.5px solid #fff; border-radius: 15px; background: linear-gradient(#ffe48a, #ffffff80); }
+      .steps span:nth-child(n + 4) { background: linear-gradient(#fbc99a, #ffffff80); }
+      .steps span:nth-child(n + 6) { background: linear-gradient(#f5b5bd, #ffffff80); }
+      .steps span:last-child { border-color: #14213d; background: #14213d; }
+      .steps i { position: absolute; left: 13px; bottom: calc(100% + 3px); width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8ba7ff, #2450e6 60%, #1a3bb0); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src={me.src} alt="" />
+      <h1>{NAME}</h1>
+      <p>{ROLE}</p>
+      <p class="site">{new URL(SITE).host}</p>
+      <div class="steps">
+        {STEPS.map((_, i) => <span style={`height:${50 + i * 22}px`}>{i === STEPS.length - 1 && <i />}</span>)}
+      </div>
+    </main>
+  </body>
+</html>

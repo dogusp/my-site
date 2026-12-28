@@ -1,10 +1,12 @@
 ---
 /** A page of the site (D54): its HTML is complete, and the same island takes it over in the browser. */
-import "@fontsource-variable/geist/wght.css";
-import "@fontsource-variable/geist-mono/wght.css";
-import { SITE } from "../content/profile";
+import "@fontsource-variable/ubuntu-sans/wght.css";
+import "@fontsource-variable/ubuntu-sans-mono/wght.css";
+import { EXTRAS } from "../content/cv";
+import { CARD, LINKS, NAME, ROLE, SITE } from "../content/profile";
+import Icons from "./Icons.astro";
 import Site from "./Site";
-import { PROJECTS } from "../content/projects";
+import { PROJECTS, repoUrl } from "../content/projects";
 import type { Docs } from "../github/parse";
 import { pathOf, titleOf, type View } from "./views";
 
@@ -19,6 +21,30 @@ const { view, description, project, docs } = Astro.props;
 const place = { view, project: PROJECTS.find((p) => p.repo === project) };
 const title = titleOf(place);
 const path = pathOf(place);
+/** Who the site is about, for search engines: only what the pages say too. */
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": `${SITE}/#me`,
+  name: NAME,
+  url: `${SITE}/`,
+  jobTitle: ROLE.split(", ")[0],
+  worksFor: { "@type": "Organization", name: ROLE.split(", ")[1] },
+  alumniOf: EXTRAS[0].lines.map((l) => ({ "@type": "CollegeOrUniversity", name: l.split(", ")[1] })),
+  sameAs: [LINKS.linkedin, LINKS.github],
+};
+/** A project's page is about the project, by the same person. */
+const software = place.project && {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: place.project.name,
+  description: place.project.text,
+  url: new URL(path, SITE).href,
+  codeRepository: repoUrl(place.project),
+  programmingLanguage: place.project.stack.split(" and "),
+  license: "https://spdx.org/licenses/GPL-3.0-or-later.html",
+  author: { "@type": "Person", "@id": person["@id"], name: NAME, url: person.url },
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -32,6 +58,15 @@ const path = pathOf(place);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={new URL(path, SITE).href} />
+    <meta property="og:type" content={view === "build" ? "website" : "profile"} />
+    <meta property="og:site_name" content={NAME} />
+    <meta property="og:image" content={new URL(CARD, SITE).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${NAME}, ${ROLE}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Icons />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(software ?? person)} />
   </head>
   <body>
     <Site start={path} docs={docs} builtAt={new Date().toISOString()} client:load />

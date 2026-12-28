@@ -12,17 +12,12 @@ export const LINKS = {
   github: "https://github.com/dogusp",
 } as const;
 
-/** What the owner does, for the chat. */
+/** What the owner does, today first: for the chat, and the summary of the PDF. */
 export const ABOUT =
-  "I'm the CTO and co-founder of EasyContact AI. I have worked in IT since 2009 and spent most of those years in " +
-  "infrastructure: almost six years as a system administrator at Affidea, monitoring and DevOps at Clonera, then " +
-  "four years at arabam.com, where I went from senior DevOps engineer to lead DevOps engineer and DevSecOps manager.";
-
-/** The CV's About: the same story, the role already being in its header. */
-export const CV_ABOUT =
-  "I have worked in IT since 2009 and spent most of those years in infrastructure: almost six years as a system " +
-  "administrator at Affidea, monitoring and DevOps at Clonera, then four years at arabam.com, where I went from " +
-  "senior DevOps engineer to lead DevOps engineer and DevSecOps manager.";
+  "I'm the CTO and co-founder of EasyContact AI, where I lead a team of 10 and build an AI-native call center, sold as " +
+  "SaaS. I have worked in IT since 2009, most of those years in infrastructure: system administration at Affidea, " +
+  "monitoring and DevOps at Clonera, then four years at arabam.com, where I led the move from a monolith to " +
+  "microservices on a private cloud we ran ourselves.";
 
 export interface Role {
   title: string;
@@ -57,5 +52,8 @@ export const EXPERIENCE: Job[] = [
   { company: "Novatek Bilgisayar Sistemleri", title: "IT Specialist", when: "Jan 2009 – Jun 2010" },
 ];
 
-/** The CV as a PDF, made from /print/cv after the build (scripts/cv-pdf.ts). */
+/** The CV as a PDF, made from /print/cv after the build (scripts/print.ts). */
 export const CV_PDF = "/Dogus-Peynirci-CV.pdf";
+
+/** The picture a shared link shows, made from /print/card after the build (scripts/print.ts). */
+export const CARD = "/card.png";

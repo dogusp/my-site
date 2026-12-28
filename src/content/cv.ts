@@ -1,88 +1,146 @@
 /**
  * The CV as steps, oldest first (Climb, D54). Companies, titles and dates come from `profile.ts`; what the
- * owner did, the results and the tools are written here.
+ * owner did and the tools are written here.
  *
- * `example: true` marks text the owner has not given yet: the page labels it "Example" and the deploy
- * stops while any is left (D60, scripts/ready.ts).
+ * `draft: true` marks a text the owner has not replaced with their own yet. The page shows it while they work
+ * through the jobs; the PDF and the chat never use it, and the deploy stops while any is left (D73).
  */
 import { EXPERIENCE } from "./profile.ts";
 
 export interface Detail {
   did: string[];
-  results: { figure: string; label: string }[];
   tools: string[];
-  example: boolean;
+  /** What only the PDF has room for. */
+  more?: string[];
+  draft?: boolean;
 }
 
-export interface Step extends Detail {
+export interface Step {
   company: string;
   title: string;
   /** "Sep 2021", and null for the job held now. */
   from: string;
   to: string | null;
   place?: string;
+  detail?: Detail;
 }
 
+/** By job title: what the owner did there and the tools they used. */
 const DETAILS: Record<string, Detail> = {
   "IT Specialist": {
-    did: ["Set up and repaired computers and office networks", "Answered support calls, on site and by phone", "Kept the list of devices and licences"],
-    results: [{ figure: "00", label: "computers looked after" }, { figure: "00", label: "customers supported" }],
-    tools: ["Windows", "Networking", "Hardware"],
-    example: true,
+    did: [
+      "Looked after the IT of the company’s customers, from servers to the help desk",
+      "Installed and managed Active Directory and DNS",
+      "Ran their Exchange mail servers and firewalls",
+      "Solved the problems their users called about",
+    ],
+    tools: ["Windows Server", "Active Directory", "DNS", "Exchange", "Firewalls", "Help desk"],
   },
   "System Administrator": {
-    did: ["Ran the servers, the network and the backups", "Moved old servers to virtual machines", "Wrote the steps for getting back after a failure"],
-    results: [{ figure: "00", label: "servers run" }, { figure: "00%", label: "uptime over a year" }],
-    tools: ["Windows Server", "Linux", "Virtual machines", "Backups"],
-    example: true,
+    did: [
+      "Ran the VMware platform and more than 50 Linux systems of a healthcare company",
+      "Monitored 16 countries from one central Zabbix, and travelled for installations",
+      "Managed service levels for 99.99% availability, with MySQL and Linux in clusters",
+      "Set up the central backup and ran 700 TB of Ceph storage",
+    ],
+    more: [
+      "Ran Zabbix with 4 masters and 16 proxies, upgraded it from 3.0 to 4.0 and made its database highly available",
+      "Installed Active Directory for Windows and Linux, and managed the Microsoft servers",
+      "Installed the Veritas NetBackup appliance and the IBM storage units",
+      "Scanned for vulnerabilities with Nexpose",
+      "Managed incidents, changes and problems, and the service levels reported to the business",
+      "Managed Google Cloud, and Docker on Google Cloud and Azure",
+    ],
+    tools: ["VMware", "Linux", "Active Directory", "Zabbix", "Ceph", "GlusterFS", "Ansible", "Veritas NetBackup", "Google Cloud", "Nexpose"],
   },
   "Monitoring Systems Admin & DevOps": {
-    did: ["Built the monitoring for customers’ systems", "Tuned alerts until each one needed an action", "Automated the setup of new servers"],
-    results: [{ figure: "00", label: "systems monitored" }, { figure: "00%", label: "fewer false alerts" }],
-    tools: ["Monitoring", "Linux", "Automation"],
-    example: true,
+    did: [
+      "Built the monitoring platform and wrote its templates",
+      "Streamed its metrics into Kafka and Druid in real time",
+      "Automated a container platform for 28 tenants with Terraform",
+      "Added single sign-on with Keycloak and application monitoring with Elastic APM",
+    ],
+    more: [
+      "Installed and configured clusters of Docker Swarm, CephFS, Kafka with replication, and Druid",
+      "Ran Traefik as the edge router and upgraded it from 1.7 to 2.4",
+      "Released JBoss applications through CI/CD with Ansible AWX",
+      "Connected Grafana, Liferay and Apache Superset to single sign-on",
+    ],
+    tools: ["Zabbix", "Prometheus", "TICK Stack", "Kafka", "Druid", "Docker Swarm", "CephFS", "Terraform", "Ansible", "Traefik", "Keycloak"],
   },
   "Senior DevOps Engineer": {
-    did: ["Took over the build and release pipelines", "Moved services into containers", "Wrote down how each service is released"],
-    results: [{ figure: "00", label: "services moved" }, { figure: "00 min", label: "from commit to live" }],
-    tools: ["CI/CD", "Containers", "Linux"],
-    example: true,
+    did: [
+      "Joined when the product was a monolith, and started its move to microservices",
+      "Started changing how software was developed and released, across every step",
+    ],
+    tools: ["Kubernetes", "GitLab", "Jenkins"],
   },
   "Lead DevOps Engineer": {
-    did: ["Led the DevOps team and planned its work", "Ran the platform behind the site and the apps", "Made releases routine for every product team"],
-    results: [{ figure: "00", label: "people in the team" }, { figure: "00", label: "releases a week" }],
-    tools: ["Kubernetes", "CI/CD", "Monitoring", "Cloud"],
-    example: true,
+    did: [
+      "Led the DevOps transformation from end to end, from monolith to microservices",
+      "Installed and ran every server of our private cloud, without a packaged platform such as OpenShift",
+      "Managed Kubernetes, CI/CD and monitoring",
+      "Ran the data systems, from PostgreSQL with Patroni to Kafka and ClickHouse",
+    ],
+    more: [
+      "Built the delivery pipelines with GitLab, Jenkins and Argo CD, and monitoring with Prometheus and Grafana",
+      "Ran Redis, Elasticsearch and Druid too, with storage on CephFS",
+    ],
+    tools: ["Kubernetes", "GitLab", "Jenkins", "Argo CD", "Prometheus", "Grafana", "Elasticsearch", "PostgreSQL", "Patroni", "Kafka", "Redis", "ClickHouse", "Druid", "CephFS"],
   },
   "DevSecOps Manager": {
-    did: ["Brought security checks into every release", "Managed the people, the budget and the plan", "Ran the response when something broke"],
-    results: [{ figure: "00%", label: "of releases scanned" }, { figure: "00 days", label: "to close a finding" }],
-    tools: ["Security scanning", "Kubernetes", "Secrets"],
-    example: true,
+    did: [
+      "Managed a team of 5, and with it Kubernetes, CI/CD, monitoring and the data systems",
+      "Covered security in the code: code and image scanning, and Vault for secrets",
+      "Covered security at the edge: a WAF and penetration tests",
+    ],
+    tools: ["Vault", "WAF", "Code scanning", "Image scanning", "Penetration tests", "Kubernetes", "GitLab", "Argo CD", "Prometheus"],
   },
   "CTO & Co-Founder": {
-    did: ["Set the technical direction and lead engineering", "Choose what we build, buy and leave out", "Hire the team and work next to it"],
-    results: [{ figure: "00", label: "engineers in the team" }, { figure: "00", label: "customers live" }],
-    tools: ["AI", "Kubernetes", "Architecture", "Hiring"],
-    example: true,
+    did: [
+      "Co-founded the startup, and lead its product and a team of 10",
+      "Designed its AI-native call center from end to end: a SaaS product with agents built in Langflow",
+      "Set up Gemma on our own GPUs with vLLM",
+      "Worked on noise removal, emotion in the voice and outbound calls",
+      "Also designed EasyAlert, InfraWise and CallOps",
+    ],
+    more: [
+      "Set up its Kubernetes clusters, delivery with Argo CD, and monitoring with Prometheus, Grafana and Loki",
+      "Set service level objectives for calls, the API and the answer time of the language model, with alerts on each",
+      "Gave the agents semantic search over a customer’s own knowledge, with embeddings in Qdrant",
+    ],
+    tools: ["Langflow", "vLLM", "Gemma", "Voice AI", "LiveKit", "RAG", "Qdrant", "MCP", "Kubernetes", "Argo CD", "Kafka", "PostgreSQL", "Prometheus"],
   },
 };
 
-/** What the owner will give; null is shown as "To be added" and stops the deploy too. */
-export const EXTRAS: { name: string; text: string | null }[] = [
-  { name: "Education", text: null },
-  { name: "Languages", text: null },
-  { name: "Certificates", text: null },
+/** The products of the company, designed by the owner (they confirmed it on 2026-12-28); what each is comes from its repository. */
+export const PRODUCTS: { name: string; text: string }[] = [
+  { name: "EasyContact AI", text: "An AI-native call center, sold as SaaS: AI agents answer and make the calls." },
+  { name: "EasyAlert", text: "Incident management: alerts, on-call people and status pages." },
+  { name: "InfraWise", text: "The infrastructure team’s portal: inventory, capacity forecasts, right-sizing and monitoring." },
+  { name: "CallOps", text: "Management of phone lines and calls on LiveKit and SIP." },
 ];
 
-/** The photo's file in `public/`, or null while there is none. */
-export const PHOTO: string | null = null;
+/** The PDF's summary of skills, gathered from the jobs above. */
+export const SKILLS: { name: string; items: string[] }[] = [
+  { name: "AI and voice", items: ["Langflow", "vLLM", "Gemma", "RAG", "Qdrant", "MCP", "LiveKit"] },
+  { name: "Platform", items: ["Kubernetes", "Docker Swarm", "Terraform", "Ansible", "Traefik", "VMware", "Linux", "Windows Server"] },
+  { name: "Delivery", items: ["GitLab", "Jenkins", "Argo CD"] },
+  { name: "Monitoring", items: ["Prometheus", "Grafana", "Zabbix", "TICK Stack", "Elastic APM"] },
+  { name: "Data and storage", items: ["PostgreSQL", "Patroni", "Kafka", "Redis", "Elasticsearch", "ClickHouse", "Druid", "Ceph"] },
+  { name: "Security", items: ["Vault", "WAF", "Code and image scanning", "Keycloak", "Nexpose", "ISO 27001"] },
+];
+
+/** From the owner's CV; they said on 2026-12-28 that the first degree is finished and the master's goes on. */
+export const EXTRAS: { name: string; lines: string[] }[] = [
+  { name: "Education", lines: ["Master’s in Engineering Management, Marmara University, 2017 to now", "Bachelor’s in Chemistry, Adnan Menderes University, 2010 to 2014"] },
+  { name: "Languages", lines: ["English, intermediate"] },
+  { name: "Certificates", lines: ["Internal auditor for ISO 27001, 22301, 9001 and 20000"] },
+];
 
 const step = (company: string, title: string, when: string, place?: string): Step => {
   const [from, to] = when.split(" – ");
-  const detail = DETAILS[title];
-  if (!detail) throw new Error(`cv.ts has no details for "${title}"`);
-  return { company, title, from, to: to === "present" ? null : to, place, ...detail };
+  return { company, title, from, to: to === "present" ? null : to, place, detail: DETAILS[title] };
 };
 
 /** "Istanbul, Türkiye" is enough of "Ataşehir, Istanbul, Türkiye" on the page. */
@@ -118,9 +176,5 @@ export function duration(from: string, to: string | null, now: Date): string {
   return [part(years, "yr"), part(months, "mo")].filter(Boolean).join(" ");
 }
 
-/** What is still missing before the CV may go live (D60). */
-export const missing = (): string[] => [
-  ...STEPS.filter((s) => s.example).map((s) => `${s.title}, ${s.company}: example text`),
-  ...EXTRAS.filter((x) => x.text === null).map((x) => x.name),
-  ...(PHOTO === null ? ["Photo"] : []),
-];
+/** The jobs whose text is still a draft: none may go live (D73). */
+export const drafts = (): string[] => STEPS.filter((s) => s.detail?.draft).map((s) => `${s.title}, ${s.company}`);

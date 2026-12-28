@@ -10,8 +10,7 @@
   // the day's spending and each visitor's questions, counted in one place (D57)
   "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "Ledger" }] },
   "exports": { "Ledger": { "type": "durable-object", "storage": "sqlite" } },
-  // the owner enters it at Cloudflare; a deploy without it stops
-  "secrets": { "required": ["ANTHROPIC_API_KEY"] },
+  // the owner enters the secret ANTHROPIC_API_KEY at Cloudflare; until then the chat gives its prepared answers (D77)
   "assets": {
     "directory": "./dist",
     "run_worker_first": ["/api/*"],

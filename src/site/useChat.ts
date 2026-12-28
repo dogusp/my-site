@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Answer, type AnswerId, byId, exact, match, UNKNOWN } from "../content/answers";
 import { still } from "./motion";
-import { stream } from "./chatStream";
+import { isOpen, stream } from "./chatStream";
 
 export interface Exchange {
   id: number;
@@ -23,7 +23,18 @@ export function useChat() {
   latest.current = log;
   const ids = useRef(0);
   const running = useRef<AbortController>(null);
-  useEffect(() => () => running.current?.abort(), []);
+  // whether an AI answers here (D77); a question asked before that is known waits for it
+  const [ai, setAi] = useState(false);
+  const known = useRef<Promise<boolean>>(Promise.resolve(false));
+  useEffect(() => {
+    const gone = new AbortController();
+    known.current = isOpen(gone.signal);
+    known.current.then((yes) => !gone.signal.aborted && setAi(yes));
+    return () => {
+      gone.abort();
+      running.current?.abort();
+    };
+  }, []);
 
   const ask = useCallback(async (question: string) => {
     const q = question.trim();
@@ -48,6 +59,7 @@ export function useChat() {
     };
     const ready = exact(q);
     if (ready) return say(ready);
+    if (!(await known.current)) return say(match(q) ?? UNKNOWN);
     try {
       let text = "";
       let about: Answer | undefined;
@@ -71,5 +83,5 @@ export function useChat() {
     setLog([]);
   }, []);
 
-  return { log, ask, clear, busy: log.at(-1)?.state === "waiting" || log.at(-1)?.state === "writing" };
+  return { log, ai, ask, clear, busy: log.at(-1)?.state === "waiting" || log.at(-1)?.state === "writing" };
 }

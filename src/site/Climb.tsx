@@ -1,6 +1,7 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { match } from "../content/answers";
-import { duration, EXTRAS, PHOTO, STEPS } from "../content/cv";
+import me from "../assets/me.webp";
+import { duration, EXTRAS, STEPS } from "../content/cv";
 import { CV_PDF, NAME, ROLE } from "../content/profile";
 import { hop, type Spot } from "./motion";
 
@@ -11,7 +12,19 @@ interface Props {
   builtAt: string;
 }
 
-const Example = ({ on }: { on: boolean }) => (on ? <span className="example">Example</span> : null);
+/** Education, languages and certificates: beside the job, and on a phone under it. */
+const Extras = () => (
+  <dl className="extras">
+    {EXTRAS.map((x) => (
+      <div key={x.name}>
+        <dt>{x.name}</dt>
+        {x.lines.map((l) => (
+          <dd key={l}>{l}</dd>
+        ))}
+      </div>
+    ))}
+  </dl>
+);
 
 /** Where the ball stands on each step. */
 const spotsIn = (stairs: HTMLElement): Spot[] =>
@@ -20,6 +33,7 @@ const spotsIn = (stairs: HTMLElement): Spot[] =>
 /** The CV as steps, from the first job to today; a ball climbs them to the one that is open. */
 export function Climb({ step, setStep, ask, builtAt }: Props) {
   const s = STEPS[step];
+  const d = s.detail;
   const stairs = useRef<HTMLDivElement>(null);
   const ball = useRef<HTMLSpanElement>(null);
   const was = useRef<number | null>(null);
@@ -69,23 +83,16 @@ export function Climb({ step, setStep, ask, builtAt }: Props) {
   return (
     <div className="climb">
       <section className="who" aria-label="About">
-        <div className="photo">{PHOTO ? <img src={PHOTO} alt={NAME} /> : "Photo"}</div>
+        <img className="photo" src={me.src} alt={NAME} width={480} height={480} />
         <div className="who-name">
           <h1>{NAME}</h1>
           <p>{ROLE}</p>
         </div>
-        <p className="who-about">In IT since 2009, most of it in infrastructure: system administration, monitoring, DevOps and DevSecOps.</p>
-        <dl className="extras">
-          {EXTRAS.map((x) => (
-            <div key={x.name}>
-              <dt>{x.name}</dt>
-              <dd>{x.text ?? "To be added"}</dd>
-            </div>
-          ))}
-        </dl>
+        <p className="who-about">I lead a team of 10 and build an AI-native call center. In IT since 2009, most of it in infrastructure, from system administration to DevSecOps.</p>
         <a className="button" href={CV_PDF} download>
           Download CV
         </a>
+        <Extras />
       </section>
 
       <section className="role live" key={step} aria-label={`${s.title}, ${s.company}`}>
@@ -94,48 +101,34 @@ export function Climb({ step, setStep, ask, builtAt }: Props) {
           <h2>{s.title}</h2>
           <p className="role-when">{[when, duration(s.from, s.to, now), s.place].filter(Boolean).join(", ")}</p>
         </div>
-        <div className="role-cols">
-          <div>
-            <h3>
-              What I did
-              <Example on={s.example} />
-            </h3>
-            <ul className="lines">
-              {s.did.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          </div>
-          {s.results.length > 0 && (
-            <div>
-              <h3>
-                Results
-                <Example on={s.example} />
-              </h3>
-              <ul className="lines results">
-                {s.results.map((r) => (
-                  <li key={r.label}>
-                    <b>{r.figure}</b> {r.label}
-                  </li>
+        <div className="role-body">
+          {d && (
+            <div className="did">
+              <h3>What I did</h3>
+              <ul className="lines">
+                {d.did.map((x) => (
+                  <li key={x}>{x}</li>
                 ))}
               </ul>
             </div>
           )}
+          <div className="tools">
+            {d && (
+              <>
+                <h3>Tools</h3>
+                <ul>
+                  {d.tools.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <button type="button" className="text-button" onClick={(e) => ask(match(about)?.q ?? about, e.currentTarget)}>
+              Ask me about this job
+            </button>
+          </div>
         </div>
-        <div className="tools">
-          <h3>
-            Tools
-            <Example on={s.example} />
-          </h3>
-          <ul>
-            {s.tools.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-          <button type="button" className="text-button" onClick={(e) => ask(match(about)?.q ?? about, e.currentTarget)}>
-            Ask me about this job
-          </button>
-        </div>
+        <Extras />
       </section>
 
       <div className="stairs live" ref={stairs} role="group" aria-label="Career, from the first job to today" onKeyDown={keys}>
@@ -168,15 +161,29 @@ export function Climb({ step, setStep, ask, builtAt }: Props) {
         />
       </div>
 
-      {/* without JavaScript the steps cannot open: every job stands in a list instead */}
+      {/* without JavaScript the steps cannot open: every job stands here whole, for such a visitor and for the agents that read only the HTML (D79) */}
       <section className="plain" aria-label="Experience">
-        <ul>
-          {STEPS.toReversed().map((x) => (
-            <li key={x.title}>
-              <b>{x.title}</b>, {x.company}, {x.from} to {x.to ?? "now"}
-            </li>
-          ))}
-        </ul>
+        {STEPS.toReversed().map((x) => (
+          <article key={x.title}>
+            <h2>
+              {x.title}, {x.company}
+            </h2>
+            <p>
+              {x.from} to {x.to ?? "now"}
+              {x.place && `, ${x.place}`}
+            </p>
+            {x.detail && !x.detail.draft && (
+              <>
+                <ul>
+                  {x.detail.did.map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+                <p>Tools: {x.detail.tools.join(", ")}</p>
+              </>
+            )}
+          </article>
+        ))}
       </section>
     </div>
   );

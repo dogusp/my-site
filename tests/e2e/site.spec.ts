@@ -1,3 +1,5 @@
+import { PROJECTS } from "../../src/content/projects";
+import { PRODUCTS, STEPS } from "../../src/content/cv";
 import { expect, type Page, test } from "@playwright/test";
 import { PER_MINUTE } from "../../worker/spend";
 import { expectAccessible } from "./helpers";
@@ -80,7 +82,7 @@ test("the pages have addresses: links, the back button and a shared link", async
 
 test("a card is answered at once, with cards of its own and questions to go on with", async ({ page }) => {
   let calls = 0;
-  page.on("request", (r) => r.url().endsWith("/api/chat") && calls++);
+  page.on("request", (r) => r.url().endsWith("/api/chat") && r.method() === "POST" && calls++);
   await open(page, "/");
   await page.getByRole("link", { name: /Where have you worked/ }).click();
   await expect(answers(page)).toContainText("At five companies since 2009");
@@ -153,7 +155,8 @@ test("the Worker takes questions from this site only, and only so many a minute"
   expect((await post("https://example.org", { q: "hi" })).status()).toBe(403);
   expect((await post(here, { q: "" })).status()).toBe(400);
   expect((await post(here, { q: "x".repeat(401) })).status()).toBe(400);
-  expect((await request.get("/api/chat")).status()).toBe(405);
+  expect(await (await request.get("/api/chat")).json()).toEqual({ open: true });
+  expect((await request.put("/api/chat")).status()).toBe(405);
   expect((await request.get("/api/other")).status()).toBe(404);
   // a minute may turn while the questions are being asked: then the count starts again once
   const codes: number[] = [];
@@ -191,7 +194,7 @@ for (const size of [{ width: 1357, height: 1240 }, { width: 1440, height: 900 },
     await page.setViewportSize(size);
     await open(page, "/cv");
     const gap = await page.evaluate(() => {
-      const end = Math.max(...[".tools", ".who .button"].map((s) => document.querySelector(s)!.getBoundingClientRect().bottom));
+      const end = Math.max(...[".lines", ".tools", ".who .button"].map((s) => document.querySelector(s)!.getBoundingClientRect().bottom));
       return document.querySelector(".stairs")!.getBoundingClientRect().top - end;
     });
     expect(gap).toBeGreaterThan(30);
@@ -201,6 +204,47 @@ for (const size of [{ width: 1357, height: 1240 }, { width: 1440, height: 900 },
     expect(share).toBeLessThan(0.3);
   });
 }
+
+test("a job says what was done and with which tools, and nothing is marked as an example", async ({ page }) => {
+  await open(page, "/cv");
+  for (const name of ["What I did", "Tools"]) await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Results" })).toHaveCount(0);
+  await expect(page.locator(".climb")).not.toContainText(/example|to be added|\b00\b/i);
+});
+
+for (const size of [{ width: 1834, height: 1248 }, { width: 1440, height: 900 }, { width: 1440, height: 800 }, { width: 1280, height: 800 }, { width: 1280, height: 680 }, { width: 1024, height: 768 }, { width: 820, height: 1180 }])
+  test(`every job is read whole at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await open(page, "/cv");
+    for (const step of await page.locator(".step").all()) {
+      await step.click();
+      const role = page.locator(".role");
+      expect(await role.evaluate((e) => e.scrollHeight - e.clientHeight), (await role.getAttribute("aria-label"))!).toBeLessThanOrEqual(1);
+    }
+  });
+
+for (const size of [{ width: 1834, height: 1248 }, { width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 820, height: 1180 }])
+  test(`education stands clear of the steps at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await open(page, "/cv");
+    await expect(page.locator(".who .extras")).toContainText("Marmara University, 2017 to now");
+    expect(await page.evaluate(() => {
+      const e = document.querySelector(".who .extras")!.getBoundingClientRect();
+      const under = [...document.querySelectorAll(".step")].map((s) => s.getBoundingClientRect()).filter((s) => s.left < e.right);
+      return Math.min(...under.map((s) => s.top)) - e.bottom;
+    })).toBeGreaterThan(24);
+  });
+
+test("the CV on paper tells every job, product and released project, in order", async ({ page }) => {
+  await page.goto("/print/cv");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Summary", "Skills", "Experience", "Projects", "Education", "Languages", "Certificates"]);
+  for (const s of STEPS) {
+    const job = page.locator(".cv-job", { has: page.getByRole("heading", { name: s.title, exact: true }) });
+    for (const line of [...s.detail!.did, ...(s.detail!.more ?? [])]) await expect(job).toContainText(line);
+  }
+  for (const p of [...PRODUCTS, ...PROJECTS.filter((x) => x.release)]) await expect(page.locator(".cv-projects")).toContainText(p.name);
+  await expectAccessible(page);
+});
 
 test("the CV downloads as a PDF", async ({ page, request }) => {
   await open(page, "/cv");
@@ -278,9 +322,110 @@ test("without JavaScript every page still says what it has to", async ({ browser
   await page.goto("/");
   await page.getByRole("link", { name: /Where have you worked/ }).click();
   await expect(page).toHaveURL(/\/cv$/);
-  await expect(page.locator(".plain li")).toHaveCount(7);
+  await expect(page.locator(".plain article")).toHaveCount(7);
+  // the last job can be reached, though the page itself never scrolls
+  await page.locator(".plain article").last().scrollIntoViewIfNeeded();
+  await expect(page.locator(".plain article").last()).toBeInViewport();
   await page.getByRole("link", { name: /^Build/ }).click();
   await expect(page.getByRole("link", { name: "Get v3.0.0" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Asya Files", exact: true })).toBeVisible();
   await context.close();
+});
+
+test("without a model the prepared answers speak, the page says so, and no question leaves the browser", async ({ page }) => {
+  const sent: string[] = [];
+  await page.route("**/api/chat", (r) => {
+    sent.push(r.request().method());
+    return r.fulfill({ json: { open: false } });
+  });
+  await open(page, "/");
+  await expect(page.locator(".note")).toHaveText("The answers are prepared, from my CV and projects. Your question stays in your browser.");
+  await ask(page, "tell me about langflow and AI");
+  await expect(answers(page)).toContainText("Langflow");
+  await ask(page, "Do you like coffee?");
+  await expect(answers(page).last()).toContainText("I don’t have an answer for that yet");
+  expect(sent).toEqual(["GET"]);
+});
+
+test("with a model the page says where a question goes", async ({ page }) => {
+  await open(page, "/");
+  await expect(page.locator(".note")).toContainText("Your question goes to Anthropic");
+});
+
+test("a shared link has a picture, and search engines find every page", async ({ page, request }) => {
+  await page.goto("/");
+  const meta = (p: string) => page.locator(`meta[property="${p}"]`).getAttribute("content");
+  expect(await meta("og:image")).toBe("https://doguspeynirci.com/card.png");
+  const png = await (await request.get("/card.png")).body();
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  const touch = await (await request.get("/apple-touch-icon.png")).body();
+  expect([touch.readUInt32BE(16), touch.readUInt32BE(20)]).toEqual([180, 180]);
+  expect((await request.get("/icon.svg")).headers()["content-type"]).toContain("image/svg+xml");
+  const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(person).toMatchObject({ "@type": "Person", name: "Dogus Peynirci", worksFor: { name: "EasyContact AI" } });
+  expect(await (await request.get("/robots.txt")).text()).toContain("https://doguspeynirci.com/sitemap.xml");
+  const map = [...(await (await request.get("/sitemap.xml")).text()).matchAll(/<loc>https:\/\/doguspeynirci\.com([^<]*)/g)].map((m) => m[1]);
+  expect(map).toEqual(["/", "/cv", "/projects", ...PROJECTS.map((p) => `/projects/${p.repo}`)]);
+  for (const path of map) expect((await request.get(path)).status(), path).toBe(200);
+});
+
+test("only the site's own scripts may run", async ({ page }) => {
+  const headers = (await page.goto("/"))!.headers();
+  expect(headers["content-security-policy"]).toContain("default-src 'none'");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  await expect(page.locator(".site[data-ready]")).toBeVisible();
+  const ran = await page.evaluate(() => {
+    const s = document.createElement("script");
+    s.textContent = "window.ran = true";
+    document.head.append(s);
+    return "ran" in window;
+  });
+  expect(ran).toBe(false);
+});
+
+test("on a phone education stands under the job, once", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/cv");
+  const extras = page.locator(".role .extras");
+  await extras.scrollIntoViewIfNeeded();
+  await expect(extras).toBeInViewport();
+  await expect(extras).toContainText("Marmara University, 2017 to now");
+  await expect(page.locator(".who .extras")).toBeHidden();
+});
+
+for (const size of SIZES)
+  test(`the photo is loaded and clear of the name at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await open(page, "/cv");
+    const photo = page.getByRole("img", { name: "Dogus Peynirci" });
+    await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(480);
+    const [p, n] = [(await photo.boundingBox())!, (await page.locator(".who h1").boundingBox())!];
+    expect(p.width).toBeCloseTo(p.height, 0);
+    expect(p.y + p.height <= n.y || p.x + p.width <= n.x).toBe(true);
+  });
+
+test("an agent that runs no script reads every job, and llms.txt says the same", async ({ request }) => {
+  const html = (await (await request.get("/cv")).text()).replaceAll("&amp;", "&").replaceAll("&#x27;", "'");
+  const llms = await request.get("/llms.txt");
+  expect(llms.headers()["content-type"]).toContain("text/plain");
+  const text = await llms.text();
+  expect(text).toMatch(/^# Dogus Peynirci\n\n> CTO/);
+  for (const s of STEPS) for (const line of [s.title, ...s.detail!.did, ...s.detail!.tools]) {
+    expect(html).toContain(line);
+    expect(text).toContain(line);
+  }
+  for (const p of PROJECTS) expect(text).toContain(`](https://doguspeynirci.com/projects/${p.repo}): ${p.text}`);
+  expect(text).not.toMatch(/@|\+90|undefined|null/);
+  expect(await (await request.get("/robots.txt")).text()).toContain("Content-Signal: search=yes, ai-input=yes, ai-train=yes");
+});
+
+test("a project's page tells agents whose project it is", async ({ page }) => {
+  await page.goto("/projects/asya-mail");
+  expect(JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)).toMatchObject({
+    "@type": "SoftwareSourceCode",
+    name: "Asya Mail",
+    codeRepository: "https://github.com/dogusp/asya-mail",
+    programmingLanguage: ["Rust", "Qt Quick"],
+    author: { "@id": "https://doguspeynirci.com/#me", name: "Dogus Peynirci" },
+  });
 });

@@ -54,13 +54,13 @@ Started 2026-12-28, at the owner's word, on the branch `ask-climb-build`. The li
 | # | Step | State |
 | --- | --- | --- |
 | N1 | Decisions, roadmap, packages at their latest versions | done 2026-12-28 (`oxc-transform-react` stays at 0.156.0: @astrojs/react 7.1.11 takes nothing newer) |
-| N2 | Content in one place: the CV, the projects, the prepared answers (`src/content/`) | built; the CV's own text is missing (DECISIONS, Open) |
+| N2 | Content in one place: the CV, the projects, the prepared answers (`src/content/`) | built; every job in the CV holds the owner's own text (D73) |
 | N3 | The frame: `/`, `/cv`, `/projects`, the header, the moving colours, page changes, no JavaScript | done 2026-12-28 |
 | N4 | Ask | done 2026-12-28 |
-| N5 | Climb, and the CV's PDF from the new content | built; waits for the CV's text and photo |
+| N5 | Climb, and the CV's PDF from the new content | built |
 | N6 | Build | done 2026-12-28 |
 | N7 | The Worker: chat, ceiling, rate limit, releases | built and tested against a stand-in for Anthropic; not yet tried with the real model, which needs the owner's key |
 | N8 | The 404 page in the new look (the desktop at `/my-kde` was built here too, and removed again: D68) | done 2026-12-28 |
-| N9 | Accessibility, keyboard, reduced motion, size budget, hostile questions to the chat, a real phone | in progress: 33 unit and 73 browser tests pass (axe, keyboard, reduced motion, no JavaScript, 1.5 MB); hostile questions to the real model and a real phone are left |
+| N9 | Accessibility, keyboard, reduced motion, size budget, hostile questions to the chat, a real phone | in progress: 34 unit and 97 browser tests pass (axe, keyboard, reduced motion, no JavaScript, 1.5 MB); hostile questions to the real model and a real phone are left |
 | N10 | A page for every project, fed from GitHub (D67); the desktop removed (D68); Asya Connect's link at its new repository | done 2026-12-28 |
-| R4 | Release, after the owner has walked through it on localhost and the CV has no example left | open |
+| R4 | Release, after the owner has walked through it on localhost and no job in the CV is a draft | open |

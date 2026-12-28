@@ -3,8 +3,9 @@
  * The page for an unknown address: Cloudflare serves it with status 404 (`not_found_handling: 404-page`).
  * In the site's look (D58), complete without a script.
  */
-import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/ubuntu-sans/wght.css";
 import { NAME } from "../content/profile";
+import Icons from "../site/Icons.astro";
 import { VIEWS } from "../site/views";
 import "../site/site.css";
 ---
@@ -14,6 +15,7 @@ import "../site/site.css";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <Icons />
     <title>Not found — {NAME}</title>
   </head>
   <body>

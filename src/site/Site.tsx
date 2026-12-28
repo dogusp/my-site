@@ -26,7 +26,7 @@ export default function Site({ start, docs, builtAt }: { start: string; docs?: D
   const [place, setPlace] = useState(() => placeAt(start));
   const { view, project } = place;
   const [step, setStep] = useState(STEPS.length - 1);
-  const { log, ask, clear, busy } = useChat();
+  const { log, ai, ask, clear, busy } = useChat();
   const releases = useReleases();
   const main = useRef<HTMLElement>(null);
   /** Where the pressed card stood, for the message that grows out of it. */
@@ -118,7 +118,7 @@ export default function Site({ start, docs, builtAt }: { start: string; docs?: D
         </div>
       </header>
       <main ref={main} tabIndex={-1} aria-label={project?.name ?? info(view).name}>
-        {view === "ask" && <Ask log={log} ask={question} from={from} openStep={openStep} go={go} releases={releases} />}
+        {view === "ask" && <Ask log={log} ai={ai} ask={question} from={from} openStep={openStep} go={go} releases={releases} />}
         {view === "climb" && <Climb step={step} setStep={setStep} ask={question} builtAt={builtAt} />}
         {view === "build" && !project && <Build releases={releases} go={go} />}
         {project && <Details key={project.repo} p={project} r={project.release && (releases[project.repo] ?? project.release)} built={pathOf(place) === start ? (docs ?? null) : null} go={go} />}

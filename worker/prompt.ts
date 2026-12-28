@@ -22,11 +22,11 @@ export function readAsk(body: unknown): Ask | null {
   return { q: b.q.trim(), past: past.map((p) => ({ q: p.q.slice(0, MAX_QUESTION), a: p.a.slice(0, MAX_PAST_ANSWER) })) };
 }
 
-/** A job as a fact. Example text (D60) is never told to the model: it would repeat it as true. */
+/** A job as a fact, with what the owner has written about it. A draft (D73) is never told: the model would repeat it as true. */
 const job = (s: (typeof STEPS)[number]) =>
   [
     `- ${s.title} at ${s.company}, ${s.from} to ${s.to ?? "now"}${s.place ? `, ${s.place}` : ""}.`,
-    ...(s.example ? [] : [`  Did: ${s.did.join("; ")}.`, `  Results: ${s.results.map((r) => `${r.figure} ${r.label}`).join("; ")}.`, `  Tools: ${s.tools.join(", ")}.`]),
+    ...(!s.detail || s.detail.draft ? [] : [`  Did: ${s.detail.did.join("; ")}.`, `  Tools: ${s.detail.tools.join(", ")}.`]),
   ].join("\n");
 
 const project = (p: (typeof PROJECTS)[number]) =>
@@ -45,7 +45,7 @@ ${STEPS.toReversed().map(job).join("\n")}
 Projects, all open source:
 ${PROJECTS.map(project).join("\n")}
 
-${EXTRAS.filter((x) => x.text).map((x) => `${x.name}: ${x.text}`).join("\n")}
+${EXTRAS.map((x) => `${x.name}: ${x.lines.join("; ")}`).join("\n")}
 Contact: LinkedIn ${LINKS.linkedin} and GitHub ${LINKS.github}.
 
 Answers already written, all true:

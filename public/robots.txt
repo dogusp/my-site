@@ -1,0 +1,6 @@
+# Search engines and AI agents are welcome: to index, to answer from and to train on.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+Sitemap: https://doguspeynirci.com/sitemap.xml

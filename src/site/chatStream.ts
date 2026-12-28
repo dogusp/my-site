@@ -10,6 +10,16 @@ export interface Past {
   a: string;
 }
 
+/** Whether the Worker has a model to ask. Any doubt is a no: then no question leaves the browser. */
+export async function isOpen(signal: AbortSignal): Promise<boolean> {
+  try {
+    const r = await fetch("/api/chat", { signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]) });
+    return r.ok && ((await r.json()) as { open?: unknown }).open === true;
+  } catch {
+    return false;
+  }
+}
+
 /** Longest silence before the prepared answers take over. */
 const PATIENCE = 12_000;
 

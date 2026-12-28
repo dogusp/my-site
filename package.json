@@ -9,7 +9,7 @@
   "scripts": {
     "github": "node scripts/github.ts",
     "dev": "astro dev",
-    "build": "astro build && node scripts/cv-pdf.ts",
+    "build": "astro build && node scripts/print.ts && node scripts/headers.ts",
     "preview": "wrangler dev",
     "check": "astro sync && tsc --noEmit && tsc -p worker",
     "test": "vitest run",
@@ -18,8 +18,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
     "@astrojs/react": "7.1.11",
-    "@fontsource-variable/geist": "6.0.1",
-    "@fontsource-variable/geist-mono": "6.0.1",
+    "@fontsource-variable/ubuntu-sans": "6.0.1",
+    "@fontsource-variable/ubuntu-sans-mono": "6.0.1",
     "astro": "7.5.3",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm-table": "2.0.1",

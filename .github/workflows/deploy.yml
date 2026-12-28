@@ -53,7 +53,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: No example text goes live (D60)
+      - name: No draft in the CV goes live (D73)
         run: node scripts/ready.ts
       - run: npm run check
       - run: npm test

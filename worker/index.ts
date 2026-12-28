@@ -20,6 +20,8 @@ export default {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat") {
+      // the page asks first whether the model answers, and says so under the box
+      if (request.method === "GET") return json({ open: !!env.ANTHROPIC_API_KEY });
       if (request.method !== "POST") return json({ error: "method" }, 405);
       // only this site's own page may ask: another site must not spend the budget
       if (request.headers.get("origin") !== url.origin) return json({ error: "origin" }, 403);
@@ -46,6 +48,7 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 async function chat(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  if (!env.ANTHROPIC_API_KEY) return json({ error: "closed" }, 503);
   const raw = await request.text();
   let body: unknown;
   try {
