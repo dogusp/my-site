@@ -1,14 +1,12 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { PROJECTS } from "../src/content/projects.ts";
 import { read } from "../src/github/source.ts";
+import { isOpen, say } from "./model.ts";
 import { messages, readAsk, SYSTEM, topicReader } from "./prompt.ts";
 import { latest } from "./releases.ts";
-import { cost, visitorOf, worst } from "./spend.ts";
+import { cost, MAX_TOKENS, visitorOf, worst } from "./spend.ts";
 
 export { Ledger } from "./Ledger.ts";
 
-/** Thinking counts too; an answer itself is a few sentences. */
-const MAX_TOKENS = 1500;
 const MAX_BODY = 16_000;
 const HOUR = 3600;
 
@@ -21,7 +19,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat") {
       // the page asks first whether the model answers, and says so under the box
-      if (request.method === "GET") return json({ open: !!env.ANTHROPIC_API_KEY });
+      if (request.method === "GET") return json({ open: isOpen(env) });
       if (request.method !== "POST") return json({ error: "method" }, 405);
       // only this site's own page may ask: another site must not spend the budget
       if (request.headers.get("origin") !== url.origin) return json({ error: "origin" }, 403);
@@ -48,7 +46,7 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 async function chat(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  if (!env.ANTHROPIC_API_KEY) return json({ error: "closed" }, 503);
+  if (!isOpen(env)) return json({ error: "closed" }, 503);
   const raw = await request.text();
   let body: unknown;
   try {
@@ -59,21 +57,11 @@ async function chat(request: Request, env: Env, ctx: ExecutionContext): Promise<
   const ask = readAsk(body);
   if (!ask) return json({ error: "question" }, 400);
 
-  const turns = messages(ask);
-  const reserved = worst(new TextEncoder().encode(SYSTEM + JSON.stringify(turns)).length, MAX_TOKENS);
+  const turns = [{ role: "system" as const, content: SYSTEM }, ...messages(ask)];
+  const reserved = worst(new TextEncoder().encode(JSON.stringify(turns)).length, MAX_TOKENS);
   const ledger = env.LEDGER.getByName("chat");
   const day = await ledger.reserve(visitorOf(request.headers.get("cf-connecting-ip") ?? "unknown"), reserved);
   if (!day) return json({ error: "limit" }, 429);
-
-  // no retries: each could cost again, and the page has its prepared answers (D56)
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 0, timeout: 20_000 });
-  const stream = client.messages.stream({
-    model: "claude-haiku-5-5",
-    max_tokens: MAX_TOKENS,
-    output_config: { effort: "low" },
-    system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-    messages: turns,
-  });
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const out = writable.getWriter();
@@ -84,20 +72,18 @@ async function chat(request: Request, env: Env, ctx: ExecutionContext): Promise<
       if (part.show || part.text) await send(part);
     };
     try {
-      for await (const e of stream) {
-        if (e.type === "content_block_delta" && e.delta.type === "text_delta") await pass(read(e.delta.text));
+      let end: string | undefined;
+      for await (const p of say(env, turns)) {
+        if (p.text) await pass(read(p.text));
+        end = p.end ?? end;
+        if (p.used) await ledger.settle(day, reserved, cost(p.used));
       }
-      const done = await stream.finalMessage();
-      await ledger.settle(day, reserved, cost(done.usage));
       await pass(read("", true));
-      if (done.stop_reason !== "end_turn" && done.stop_reason !== "max_tokens") await send({ error: "refused" });
+      if (end !== "stop" && end !== "length") await send({ error: "refused" });
       await out.close();
     } catch (e) {
-      stream.abort();
-      // refused with a status before it began: nothing was charged
-      if (e instanceof Anthropic.APIError && e.status) await ledger.settle(day, reserved, 0);
       // the kind of failure for the Worker's log; never the question
-      console.error("chat:", e instanceof Anthropic.APIError ? `${e.name} ${e.status ?? ""}` : e instanceof Error ? e.name : "unknown");
+      console.error("chat:", e instanceof Error ? e.name : "unknown");
       // the visitor may be gone already, and then there is no one to tell
       await send({ error: "failed" }).then(() => out.close()).catch(() => {});
     }

@@ -10,7 +10,9 @@
   // the day's spending and each visitor's questions, counted in one place (D57)
   "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "Ledger" }] },
   "exports": { "Ledger": { "type": "durable-object", "storage": "sqlite" } },
-  // the owner enters the secret ANTHROPIC_API_KEY at Cloudflare; until then the chat gives its prepared answers (D77)
+  // the chat's model, Gemma on Workers AI: no key, and within the account's free daily share (D80). It has no local
+  // stand-in, so wrangler dev asks the real one and needs a login; "offline" below does without
+  "ai": { "binding": "AI", "remote": true },
   "assets": {
     "directory": "./dist",
     "run_worker_first": ["/api/*"],
@@ -21,5 +23,11 @@
   "routes": [{ "pattern": "doguspeynirci.com", "custom_domain": true }],
   // only at the domain: no second copy at a workers.dev address, no preview addresses (D45)
   "workers_dev": false,
-  "preview_urls": false
+  "preview_urls": false,
+  // for the tests and for anyone without a Cloudflare account: the same Worker with no model
+  "env": {
+    "offline": {
+      "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "Ledger" }] }
+    }
+  }
 }

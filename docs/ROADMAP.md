@@ -59,8 +59,8 @@ Started 2026-12-28, at the owner's word, on the branch `ask-climb-build`. The li
 | N4 | Ask | done 2026-12-28 |
 | N5 | Climb, and the CV's PDF from the new content | built |
 | N6 | Build | done 2026-12-28 |
-| N7 | The Worker: chat, ceiling, rate limit, releases | built and tested against a stand-in for Anthropic; not yet tried with the real model, which needs the owner's key |
+| N7 | The Worker: chat, ceiling, rate limit, releases | built and tested, with a stand-in and with the real Gemma (D80) |
 | N8 | The 404 page in the new look (the desktop at `/my-kde` was built here too, and removed again: D68) | done 2026-12-28 |
-| N9 | Accessibility, keyboard, reduced motion, size budget, hostile questions to the chat, a real phone | in progress: 34 unit and 97 browser tests pass (axe, keyboard, reduced motion, no JavaScript, 1.5 MB); hostile questions to the real model and a real phone are left |
+| N9 | Accessibility, keyboard, reduced motion, size budget, hostile questions to the chat, a real phone | in progress: 36 unit and 97 browser tests pass (axe, keyboard, reduced motion, no JavaScript, 1.5 MB); hostile questions were put to Gemma (D80); a real phone is left |
 | N10 | A page for every project, fed from GitHub (D67); the desktop removed (D68); Asya Connect's link at its new repository | done 2026-12-28 |
 | R4 | Release, after the owner has walked through it on localhost and no job in the CV is a draft | done 2026-12-28: live at doguspeynirci.com from `ask-climb-build`, now merged into `main` and deleted |

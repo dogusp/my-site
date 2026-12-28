@@ -23,10 +23,10 @@ npm run dev
 | --- | --- |
 | `npm run build` | builds the site into `dist/` |
 | `npm run github` | takes the projects' texts from GitHub again, for the next build |
-| `npm run preview` | the built site with its Worker, as Cloudflare serves it; without a key in `.dev.vars` the chat uses its prepared answers |
+| `npm run preview` | the built site with its Worker, as Cloudflare serves it; the chat asks the real model, so it needs `wrangler login`; with `-- --env offline` it needs no account and the prepared answers speak |
 | `npm run check` | type check (TypeScript 7) |
 | `npm test` | unit tests (Vitest) |
-| `npm run e2e` | browser tests with an accessibility check (Playwright, axe) and the 1.5 MB first-load budget, on the built site; a stand-in answers for Anthropic, so they need no key |
+| `npm run e2e` | browser tests with an accessibility check (Playwright, axe) and the 1.5 MB first-load budget, on the built site; a stand-in answers for the model, so they need no account |
 
 ## Licence
 

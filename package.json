@@ -16,7 +16,6 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.25.0",
     "@astrojs/react": "7.1.11",
     "@fontsource-variable/ubuntu-sans": "6.0.1",
     "@fontsource-variable/ubuntu-sans-mono": "6.0.1",

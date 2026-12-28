@@ -20,8 +20,8 @@ export async function isOpen(signal: AbortSignal): Promise<boolean> {
   }
 }
 
-/** Longest silence before the prepared answers take over. */
-const PATIENCE = 12_000;
+/** Longest silence before the prepared answers take over; the first words take about a second. */
+const PATIENCE = 7_000;
 
 export async function* stream(q: string, past: Past[], signal: AbortSignal): AsyncGenerator<Part> {
   const quiet = new AbortController();

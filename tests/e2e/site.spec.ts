@@ -354,7 +354,7 @@ test("without a model the prepared answers speak, the page says so, and no quest
 
 test("with a model the page says where a question goes", async ({ page }) => {
   await open(page, "/");
-  await expect(page.locator(".note")).toContainText("Your question goes to Anthropic");
+  await expect(page.locator(".note")).toContainText("Gemma, an open AI model at Cloudflare");
 });
 
 test("a shared link has a picture, and search engines find every page", async ({ page, request }) => {

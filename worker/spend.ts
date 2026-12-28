@@ -1,32 +1,25 @@
 /**
- * The chat's ceiling (D57), as plain arithmetic. Money is counted in billionths of a dollar, so that a
- * token's price is a whole number.
+ * The chat's ceiling (D57, D80), as plain arithmetic. Workers AI counts in neurons and gives an account 10,000 of
+ * them a day; past that a free account gets errors and a paid one a bill, so the chat stops before. Counted in
+ * millionths of a neuron, so that a token's price is a whole number.
  */
-export const DAILY_CEILING = 1_000_000_000; // 1 USD
+export const DAILY_CEILING = 9_000_000_000;
 export const PER_MINUTE = 8;
-export const PER_DAY = 60;
+export const PER_DAY = 40;
 
-/** Claude Haiku 5.5, prompts up to 100,000 tokens, per token (checked 2026-12-28). */
-const PRICE = { input: 100, cacheWrite: 125, cacheRead: 10, output: 500 };
+/** An answer is one to three sentences. */
+export const MAX_TOKENS = 400;
 
-export interface Usage {
-  input_tokens: number;
-  cache_creation_input_tokens?: number | null;
-  cache_read_input_tokens?: number | null;
-  output_tokens: number;
-}
+/** Gemma 4 26B, per token (checked 2026-12-28). */
+const PRICE = { input: 9_091, output: 27_273 };
 
-export const cost = (u: Usage): number =>
-  u.input_tokens * PRICE.input +
-  (u.cache_creation_input_tokens ?? 0) * PRICE.cacheWrite +
-  (u.cache_read_input_tokens ?? 0) * PRICE.cacheRead +
-  u.output_tokens * PRICE.output;
+export const cost = (u: { input: number; output: number }): number => u.input * PRICE.input + u.output * PRICE.output;
 
 /**
  * The most a request can cost, put aside before it is sent: a token is at least one byte, so the bytes
  * bound the input. An answer that is broken off keeps this amount, because its real cost is unknown.
  */
-export const worst = (inputBytes: number, maxTokens: number): number => inputBytes * PRICE.cacheWrite + maxTokens * PRICE.output;
+export const worst = (inputBytes: number, maxTokens: number): number => cost({ input: inputBytes, output: maxTokens });
 
 /** The UTC day, which is also when the count starts again. */
 export const dayOf = (now: number): string => new Date(now).toISOString().slice(0, 10);

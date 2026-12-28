@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { STEPS } from "../../src/content/cv";
 import { messages, readAsk, SYSTEM, topicReader } from "../../worker/prompt";
 import { dateIn, latest, tagIn } from "../../worker/releases";
-import { cost, DAILY_CEILING, visitorOf, worst } from "../../worker/spend";
+import { pieces } from "../../worker/stream";
+import { cost, DAILY_CEILING, MAX_TOKENS, visitorOf, worst } from "../../worker/spend";
 
 describe("the chat's prompt", () => {
   it("never tells the model a draft", () => {
@@ -35,14 +36,15 @@ describe("the chat's prompt", () => {
 });
 
 describe("the ceiling", () => {
-  it("counts a million tokens at the list price", () => {
-    expect(cost({ input_tokens: 1e6, output_tokens: 1e6 })).toBe(600_000_000);
-    expect(cost({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 1e6, cache_creation_input_tokens: 1e6 })).toBe(135_000_000);
+  it("counts as Cloudflare does", () => {
+    // what Workers AI itself said for one question: 2570 tokens in, 30 out, 24.18 neurons
+    expect(cost({ input: 2570, output: 30 }) / 1e6).toBeCloseTo(24.18, 2);
   });
-  it("puts aside at least what an answer can cost, and leaves room for hundreds a day", () => {
+  it("stays inside the free 10,000 neurons, whatever a question costs, with room for hundreds a day", () => {
     const bytes = new TextEncoder().encode(SYSTEM).length;
-    expect(worst(bytes, 1500)).toBeGreaterThan(cost({ input_tokens: 0, cache_creation_input_tokens: bytes, output_tokens: 1500 }) - 1);
-    expect(DAILY_CEILING / worst(bytes, 1500)).toBeGreaterThan(300);
+    expect(DAILY_CEILING).toBeLessThan(10_000e6);
+    expect(worst(bytes, MAX_TOKENS)).toBeGreaterThan(cost({ input: bytes / 2, output: MAX_TOKENS }));
+    expect(DAILY_CEILING / cost({ input: bytes / 3, output: 100 })).toBeGreaterThan(250);
   });
   it("sees one visitor behind every address of a /64", () => {
     expect(visitorOf("192.0.2.1")).toBe("192.0.2.1");
@@ -75,5 +77,29 @@ describe("the releases", () => {
     }) as unknown as typeof fetch;
     expect(await latest("my-kde", via("https://github.com/dogusp/asya-kde/releases/latest"))).toEqual({ version: "v2.9.0", date: "2026-12-23" });
     expect(await latest("my-kde", via("https://example.org/dogusp/asya-kde/releases/latest"))).toBeNull();
+  });
+});
+
+describe("the model's stream", () => {
+  const events = [
+    { choices: [{ delta: { content: "", reasoning_content: null }, finish_reason: null }], usage: { prompt_tokens: 2570, completion_tokens: 0 } },
+    { choices: [{ delta: { content: "Kısa " }, finish_reason: null }], usage: { prompt_tokens: 0, completion_tokens: 1 } },
+    { choices: [{ delta: { content: "cevap." }, finish_reason: null }], usage: { prompt_tokens: 0, completion_tokens: 1 } },
+    { choices: [{ delta: {}, finish_reason: "stop" }], usage: { prompt_tokens: 0, completion_tokens: 0 } },
+    { choices: [], usage: { prompt_tokens: 0, completion_tokens: 1 } },
+    { response: "", usage: { prompt_tokens: 2570, completion_tokens: 30 } },
+  ];
+  const bytes = new TextEncoder().encode(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join("") + "data: [DONE]\n\n");
+  const read = async (size: number, stop?: AbortSignal, close = true) => {
+    const body = new ReadableStream<Uint8Array>({ start(c) { for (let i = 0; i < bytes.length; i += size) c.enqueue(bytes.slice(i, i + size)); if (close) c.close(); } });
+    const got = [];
+    for await (const p of pieces(body, stop)) got.push(p);
+    return got;
+  };
+  it("is read the same however it is cut, and its cost is counted once", async () => {
+    for (const size of [1, 7, 64, 5000]) expect(await read(size)).toEqual([{ text: "Kısa " }, { text: "cevap." }, { end: "stop" }, { used: { input: 2570, output: 30 } }]);
+  });
+  it("is given up when it hangs", async () => {
+    await expect(read(64, AbortSignal.timeout(30), false)).rejects.toThrow();
   });
 });

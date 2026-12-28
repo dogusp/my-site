@@ -64,7 +64,7 @@ export function Ask(p: Props) {
       {!talking && <Questions ask={ask} setHint={setHint} />}
       <p className="note">
         {p.ai
-          ? "An AI writes the answers from my CV and projects. Your question goes to Anthropic; this site doesn’t keep it."
+          ? "Gemma, an open AI model at Cloudflare, answers from my CV and projects and can be wrong. Your question isn’t kept."
           : "The answers are prepared, from my CV and projects. Your question stays in your browser."}
       </p>
     </div>
