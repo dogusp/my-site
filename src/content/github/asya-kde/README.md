@@ -379,6 +379,8 @@ changed.
 
 ## If something goes wrong
 
+- Text on the bar turns into wrong signs: the font file the shell had open was removed. `./install.sh fonts`,
+  then `systemctl --user restart plasma-plasmashell`.
 - After an update something looks like Breeze again: `./install.sh --doctor` checks Union's CSS
   format, Aurorae, the chosen settings, the installed files, Breeze style parts, the Yaru icon
   themes, the fonts and the follower, and says what to run for each finding.

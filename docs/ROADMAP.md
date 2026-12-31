@@ -61,6 +61,31 @@ Started 2026-12-28, at the owner's word, on the branch `ask-climb-build`. The li
 | N6 | Build | done 2026-12-28 |
 | N7 | The Worker: chat, ceiling, rate limit, releases | built and tested, with a stand-in and with the real Gemma (D80) |
 | N8 | The 404 page in the new look (the desktop at `/my-kde` was built here too, and removed again: D68) | done 2026-12-28 |
-| N9 | Accessibility, keyboard, reduced motion, size budget, hostile questions to the chat, a real phone | in progress: 39 unit and 98 browser tests pass (axe, keyboard, reduced motion, no JavaScript, 1.5 MB); hostile questions were put to Gemma (D80); a real phone is left |
+| N9 | Accessibility, keyboard, reduced motion, size budget, hostile questions to the chat, a real phone | in progress: 48 unit and 112 browser tests pass (axe, keyboard, reduced motion, no JavaScript, 1.5 MB); hostile questions were put to Gemma (D80); a real phone is left |
 | N10 | A page for every project, fed from GitHub (D67); the desktop removed (D68); Asya Connect's link at its new repository | done 2026-12-28 |
 | R4 | Release, after the owner has walked through it on localhost and no job in the CV is a draft | done 2026-12-28: live at doguspeynirci.com from `ask-climb-build`, now merged into `main` and deleted |
+
+## Next: downloads by platform
+
+Asked by the owner on 2026-12-31; built (D81), waiting for Asya Drive. Download links for each platform on Build and on the
+project's own page, the same for every app, and good to look at.
+
+**What the releases hold** (looked up 2026-12-31)
+
+- Asya Mail v1.3.0: Windows `x86_64-setup.exe` (124 MB), macOS `universal.dmg` (348 MB), and for Linux `x86_64.rpm` built
+  for Fedora 45 (32 MB), `amd64.deb` (123 MB), `x86_64.flatpak` (30 MB), `x86_64.AppImage` (148 MB). Not downloads for
+  a visitor: `sources.tar`, `.zsync`, `SHA256SUMS`.
+- Asya KDE v3.0.1: no files. It keeps "Get", which leads to the release.
+- Asya Connect, Files and Terminal: no release yet, so no downloads.
+- The packages are not signed: Windows and macOS warn before the first start. The release notes link to the guide's
+  "Installing" part, and the page should too.
+
+**Released with Asya Drive 1.0.0** (2026-12-31, the owner's OK): the downloads (D81), the two bars (D82), the chosen
+project in the address (D83), the steps of a project's plan that fit at every width, Asya Drive as a released app, and
+Asya KDE 3.0.1. Asya Drive has five packages for each Linux system; the sheet shows one line for the system, which leads to
+the release's page.
+
+- Asya Drive's "How to install" leads to its README: its guide still says that there is no release. Back to
+  `docs/GUIDE.md#installing`, as for Asya Mail, once the guide is changed.
+- In the sheet one row is lit at a time and the windows behind stand still.
+- Not looked at in Firefox, Safari or on a real phone.

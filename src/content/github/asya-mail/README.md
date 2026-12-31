@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="packaging/flatpak/io.github.dogusp.my-mail.svg" width="112" alt="">
+<img src="packaging/flatpak/io.github.dogusp.asya-mail.svg" width="112" alt="">
 
 # Asya Mail
 
@@ -105,7 +105,7 @@ You need Rust (from [rustup](https://rustup.rs)), Qt 6.12 or newer with Qt WebEn
 sudo dnf install qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtsvg qt6-qtwebengine-devel gcc-c++
 git clone https://github.com/dogusp/asya-mail.git
 cd asya-mail
-cargo run --release -p my-mail
+cargo run --release -p asya-mail
 ```
 
 Signing in needs a running keyring (GNOME Keyring, KWallet, or KeePassXC with Secret Service on).

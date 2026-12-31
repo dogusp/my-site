@@ -116,5 +116,5 @@ async function releases() {
       }
     }),
   );
-  return { body: Object.fromEntries(found.filter(([, r]) => r)), whole: found.every(([, r]) => r !== undefined) };
+  return { body: Object.fromEntries(found.filter(([, r]) => r)), whole: found.every(([, r]) => r === null || r?.files) };
 }

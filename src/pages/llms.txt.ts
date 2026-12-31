@@ -4,6 +4,7 @@
  */
 import { EXTRAS, PRODUCTS, STEPS } from "../content/cv";
 import { ABOUT, CV_PDF, LINKS, NAME, ROLE, SITE } from "../content/profile";
+import { downloads, SYSTEMS, systemsOf } from "../content/downloads";
 import { pageOf, PROJECTS, repoUrl } from "../content/projects";
 
 const at = (path: string) => new URL(path, SITE).href;
@@ -26,7 +27,7 @@ export const GET = () =>
       PRODUCTS.map((p) => `- ${p.name}: ${p.text}`).join("\n"),
       ...EXTRAS.flatMap((x) => [`### ${x.name}`, x.lines.map((l) => `- ${l}`).join("\n")]),
       "## Open source projects",
-      PROJECTS.map((p) => `- [${p.name}](${at(pageOf(p))}): ${p.text} Written in ${p.stack}, GPL-3.0, ${p.release ? "released" : "under development"}. Source: ${repoUrl(p)}`).join("\n"),
+      PROJECTS.map((p) => `- [${p.name}](${at(pageOf(p))}): ${p.text} Written in ${p.stack}, GPL-3.0, ${p.release ? `released${p.release.files ? `, with downloads for ${systemsOf(downloads(p.release.files)).map((s) => SYSTEMS[s]).join(", ")}` : ""}` : "under development"}. Source: ${repoUrl(p)}`).join("\n"),
       "## Pages",
       [`- [Ask](${at("/")}): questions and answers about ${NAME}`, `- [CV](${at("/cv")}): every job, with what was done and the tools`, `- [CV as a PDF](${at(CV_PDF)})`, `- [Projects](${at("/projects")}): the open source projects with their latest releases`].join("\n"),
       "## Contact",

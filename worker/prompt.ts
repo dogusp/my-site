@@ -1,4 +1,5 @@
 /** What the chat's model knows and how it answers (D56), all from `src/content/`. */
+import { downloads, SYSTEMS, systemsOf } from "../src/content/downloads.ts";
 import { ANSWERS } from "../src/content/answers.ts";
 import { EXTRAS, STEPS } from "../src/content/cv.ts";
 import { ABOUT, LINKS, NAME, ROLE } from "../src/content/profile.ts";
@@ -31,7 +32,7 @@ const job = (s: (typeof STEPS)[number]) =>
 
 const project = (p: (typeof PROJECTS)[number]) =>
   `- ${p.name} (a visitor may use its old name, ${p.was}: answer with the new one and leave the change of name out): ${p.text} ${p.kind}, written in ${p.stack}, GPL-3.0. ${repoUrl(p)}. ` +
-  (p.release ? `Released; ${p.release.version} came out on ${day(p.release.date)} and brought: ${p.release.news.join("; ")}. A newer version may be out: the Build page shows it.` : "Under development, no release yet.");
+  (p.release ? `Released; ${p.release.version} came out on ${day(p.release.date)} and brought: ${p.release.news.join("; ")}. A newer version may be out: the Build page shows it${p.release.files ? `, with downloads for ${systemsOf(downloads(p.release.files)).map((s) => SYSTEMS[s]).join(", ")}` : ""}.` : "Under development, no release yet.");
 
 export const SYSTEM = `You answer questions on the personal site of ${NAME}, in the first person, as ${NAME.split(" ")[0]}. The page tells visitors that an AI writes the answers; if someone asks, say so: Gemma, an open model by Google, running at Cloudflare.
 

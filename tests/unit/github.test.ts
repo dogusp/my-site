@@ -53,13 +53,15 @@ describe("what a project's repository says", () => {
   it("says nothing about a change of name, and keeps the rest", () => {
     for (const p of PROJECTS) {
       const s = JSON.stringify(docsOf(p));
-      expect(s, p.repo).not.toMatch(/new name|(was|now|still) called|address is now/i);
+      expect(s, p.repo).not.toMatch(/new name|(was|now|still) called (?!off)|address is now/i);
       expect(s, p.repo).not.toMatch(new RegExp(`${p.was}(?![\\w-])`));
       expect(JSON.stringify(p.release?.news ?? []) + p.text).not.toContain(p.was);
     }
     // words that only look like it
     const kept = "- A key that changes is pointed out, and my-mail asks before it takes a new one in place of one you had.\n- A version that is three months old says so; my-mail installs nothing.";
     expect(withoutRename(kept, "my-mail", "Asya Mail")).toBe(kept);
+    expect(withoutRename("**Remove the old version.** Up to 1.2.2 Asya Mail was still called `my-mail` inside. It is free.", "my-mail", "Asya Mail")).toBe("**Remove the old version.** It is free.");
+    expect(withoutRename("It starts.\n\n- The name `my-mail` is gone everywhere.\n- It is free.", "my-mail", "Asya Mail")).not.toContain("my-mail");
     const text = "It is a theme. Until 3.0.0 it was called my-kde: all moves. It is free.\n\n- The theme is called **Asya KDE** (it was my-kde).\n- my-kde follows the accent.\n\n```\nmv old my-kde\n```";
     expect(withoutRename(text, "my-kde", "Asya KDE")).toBe("It is a theme. It is free.\n\n- my-kde follows the accent.\n\n```\nmv old my-kde\n```".replace("\n\n- my", "\n\n\n- my"));
     expect(parse({ changelog: "## [2.0.0] - 2026-12-02\n\n### Changed\n\n- It has a new name.\n\n### Fixed\n\n- my-kde starts." }, "asya-kde").sections[0].blocks).toEqual([

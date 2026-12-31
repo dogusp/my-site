@@ -1,4 +1,7 @@
-/** The projects' pictures, all dark (D63), from their own repositories: screenshots, and for Asya Connect its design (the people in Asya Mail's are made up). */
+/** The projects' pictures, all dark (D63), from their own repositories: screenshots, and for Asya Connect its design (the people in Asya Mail's and Asya Drive's are made up). */
+import drive1 from "../assets/projects/asya-drive-1.webp";
+import drive2 from "../assets/projects/asya-drive-2.webp";
+import drive3 from "../assets/projects/asya-drive-3.webp";
 import kde1 from "../assets/projects/asya-kde-1.webp";
 import kde2 from "../assets/projects/asya-kde-2.webp";
 import kde3 from "../assets/projects/asya-kde-3.webp";
@@ -19,6 +22,11 @@ export const SHOTS: Record<string, { src: string; alt: string }[]> = {
     { src: mail1.src, alt: "Asya Mail’s inbox with an open message" },
     { src: mail2.src, alt: "Asya Mail’s calendar" },
     { src: mail3.src, alt: "Asya Mail’s contacts" },
+  ],
+  "asya-drive": [
+    { src: drive1.src, alt: "Asya Drive’s main window, three accounts up to date" },
+    { src: drive2.src, alt: "Asya Drive, choosing the folders to keep" },
+    { src: drive3.src, alt: "Asya Drive, a file in two versions" },
   ],
   "asya-connect": [
     { src: cm1.src, alt: "the design of Asya Connect’s main window" },

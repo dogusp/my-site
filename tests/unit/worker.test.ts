@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STEPS } from "../../src/content/cv";
 import { messages, readAsk, SYSTEM, topicReader } from "../../worker/prompt";
-import { dateIn, latest, tagIn } from "../../worker/releases";
+import { dateIn, filesIn, latest, tagIn } from "../../worker/releases";
 import { hurried, type Piece, pieces } from "../../worker/stream";
 import { cost, DAILY_CEILING, MAX_TOKENS, visitorOf, worst } from "../../worker/spend";
 
@@ -63,6 +63,20 @@ describe("the releases", () => {
     expect(tagIn("https://github.com/dogusp/my-cm/releases")).toBeNull();
     expect(dateIn(feed, "v2.9.0")).toBe("2026-12-23");
     expect(dateIn(feed, "v9")).toBeNull();
+  });
+  const row = (tag: string, name: string, size: string) => `<li class="Box-row"><a href="/dogusp/asya-mail/releases/download/${tag}/${name}"><span>${name}</span></a><span>sha256:12</span> <span class="x">${size}</span></li>`;
+  const list = `<ul>${row("v2.9.0", "a-1.0-x86_64-setup.exe", "119 MB")}${row("v2.9.0", "a%2B1.flatpak", "28.5 MB")}<li><a href="/dogusp/asya-mail/archive/refs/tags/v2.9.0.zip">Source code</a></li></ul>`;
+  it("reads a release's files, and tells none from unknown", () => {
+    expect(filesIn(list)).toEqual([{ name: "a-1.0-x86_64-setup.exe", size: "119 MB" }, { name: "a+1.flatpak", size: "28.5 MB" }]);
+    expect(filesIn('<li><a href="/dogusp/asya-kde/archive/refs/tags/v3.0.0.zip">Source code</a></li>')).toEqual([]);
+    expect(filesIn("<html>Something went wrong</html>")).toBeUndefined();
+  });
+  it("tells the files with the version, and the version alone when their list fails", async () => {
+    const github = (files: () => Response) => (async (url: string, init: RequestInit) =>
+      init.method === "HEAD" ? new Response(null, { status: 302, headers: { location: "https://github.com/dogusp/asya-mail/releases/tag/v2.9.0" } }) : url.includes("/expanded_assets/v2.9.0") ? files() : new Response(feed)) as unknown as typeof fetch;
+    expect((await latest("asya-mail", github(() => new Response(list))))?.files).toHaveLength(2);
+    expect(await latest("asya-mail", github(() => new Response("", { status: 500 })))).toEqual({ version: "v2.9.0", date: "2026-12-23" });
+    expect(await latest("asya-mail", github(() => { throw new Error("gone"); }))).toEqual({ version: "v2.9.0", date: "2026-12-23" });
   });
   it("asks for the latest, not the newest preview", async () => {
     const get = (async (_: string, init: RequestInit) =>

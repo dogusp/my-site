@@ -1,7 +1,8 @@
 import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef, useState } from "react";
-import { day, type Project, type Release, repoUrl } from "../content/projects";
+import { choiceOf, day, type Project, type Release, repoUrl } from "../content/projects";
 import { type Block, type Docs, type Inline, type Milestone, plainText } from "../github/parse";
 import { Windows } from "./Build";
+import { Downloads } from "./Downloads";
 import { lean } from "./motion";
 import { SHOTS } from "./shots";
 import { plain } from "./Site";
@@ -18,11 +19,13 @@ export function Details({ p, r, built, go }: { p: Project; r?: Release; built: D
       <div className="details-side">
         <a
           className="text-button back"
-          href="/projects"
+          href={choiceOf(p)}
           onClick={(e) => {
             if (!plain(e)) return;
             e.preventDefault();
             go("build");
+            // back to the project one came from
+            history.replaceState(history.state, "", choiceOf(p));
           }}
         >
           <span aria-hidden="true">←</span>&nbsp;All projects
@@ -41,11 +44,7 @@ export function Details({ p, r, built, go }: { p: Project; r?: Release; built: D
           )}
         </p>
         <div className="actions">
-          {r && (
-            <a className="button" href={`${repoUrl(p)}/releases/latest`}>
-              Get {r.version}
-            </a>
-          )}
+          {r && <Downloads p={p} r={r} />}
           <a className={r ? "button quiet" : "button"} href={repoUrl(p)}>
             Source
           </a>

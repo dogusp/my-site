@@ -262,12 +262,13 @@ test("the CV downloads as a PDF", async ({ page, request }) => {
 test("a newer release replaces the one the page was built with", async ({ page }) => {
   await page.route("**/api/releases", (r) => r.fulfill({ json: { "asya-kde": { version: "v3.1.0", date: "2027-01-05" }, evil: { version: "v1", date: "2027-01-05" } } }));
   await open(page, "/projects");
+  await page.getByRole("group", { name: "Choose a project" }).getByRole("button", { name: /^Asya KDE/ }).click();
   const card = page.getByRole("article", { name: "Asya KDE" });
   await expect(card.getByRole("link", { name: "Get v3.1.0" })).toBeVisible();
   await expect(card).toContainText("5 Jan 2027");
   await expect(card.getByRole("link", { name: "What’s new in v3.1.0" })).toHaveAttribute("href", /releases\/tag\/v3\.1\.0$/);
-  await page.getByRole("button", { name: /^Asya Mail/ }).click();
-  await expect(page.getByRole("article", { name: "Asya Mail" })).toContainText("v1.1.0");
+  await page.getByRole("group", { name: "Choose a project" }).getByRole("button", { name: /^Asya Mail/ }).click();
+  await expect(page.getByRole("article", { name: "Asya Mail" })).toContainText("v1.3.0");
 });
 
 for (const size of [{ width: 1357, height: 934 }, { width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 360, height: 640 }]) test(`at ${size.width}x${size.height} Build shows all the projects, one on the stage, with every picture dark`, async ({ page }) => {
@@ -283,7 +284,7 @@ for (const size of [{ width: 1357, height: 934 }, { width: 768, height: 1024 }, 
     expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".pick, .project-words")].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth).map((e) => e.textContent))).toEqual([]);
     // the mark comes to rest exactly on the chosen one
     await expect.poll(() => page.evaluate(() => {
-      const [m, b] = [".pick-mark", '.pick[aria-pressed="true"]'].map((q) => document.querySelector(q)!.getBoundingClientRect());
+      const [m, b] = ['.pick-mark[data-on="true"]', '.pick[aria-pressed="true"]'].map((q) => document.querySelector(q)!.getBoundingClientRect());
       return Math.max(Math.abs(m.x - b.x), Math.abs(m.y - b.y), Math.abs(m.width - b.width), Math.abs(m.height - b.height));
     })).toBeLessThan(1);
   }
@@ -332,7 +333,7 @@ test("without JavaScript every page still says what it has to", async ({ browser
   await page.locator(".plain article").last().scrollIntoViewIfNeeded();
   await expect(page.locator(".plain article").last()).toBeInViewport();
   await page.getByRole("link", { name: /^Build/ }).click();
-  await expect(page.getByRole("link", { name: "Get v3.0.0" })).toBeVisible();
+  await expect(page.getByRole("link", { name: `Get ${PROJECTS.find((p) => p.repo === "asya-kde")!.release!.version}` })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Asya Files", exact: true })).toBeVisible();
   await context.close();
 });
@@ -440,4 +441,121 @@ test("a question that hangs in the model's queue is asked again and answered", a
   await open(page, "/");
   await ask(page, "Is there a queue?");
   await expect(answers(page)).toHaveText("Turns: 1", { timeout: 6500 });
+});
+
+for (const [name, userAgent] of [["Windows", "(Windows NT 10.0; Win64; x64)"], ["macOS", "(Macintosh; Intel Mac OS X 10_15_7)"], ["Linux", "(X11; Linux x86_64)"]])
+  test(`a visitor on ${name} finds its download first, on both pages`, async ({ browser }) => {
+    const context = await browser.newContext({ userAgent: `Mozilla/5.0 ${userAgent}` });
+    const page = await context.newPage();
+    await page.route("**/api/releases", (r) => r.fulfill({ json: {} }));
+    for (const path of ["/projects", "/projects/asya-mail"]) {
+      await open(page, path);
+      if (path === "/projects") await page.getByRole("group", { name: "Choose a project" }).getByRole("button", { name: /^Asya Mail/ }).click();
+      const sheet = page.getByRole("group", { name: "Download Asya Mail v1.3.0" });
+      await expect(sheet).toBeHidden();
+      await page.getByRole("button", { name: "Download", exact: true }).click();
+      await expect(sheet.getByRole("list").first()).toHaveAccessibleName(name);
+      await expect(sheet.getByRole("listitem")).toHaveCount(6);
+      const links = await sheet.getByRole("listitem").getByRole("link").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
+      for (const l of links) expect(l).toMatch(/^https:\/\/github\.com\/dogusp\/asya-mail\/releases\/download\/v1\.3\.0\/[^/]+\.(exe|dmg|deb|rpm|flatpak|AppImage)$/);
+      await expect(sheet).toContainText("Windows and macOS warn before the first start");
+      await expectAccessible(page);
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+    }
+    await context.close();
+  });
+
+test("a new release brings its own files, and one without files the way to GitHub", async ({ page }) => {
+  await page.route("**/api/releases", (r) => r.fulfill({ json: { "asya-mail": { version: "v2.0.0", date: "2027-01-05", files: [{ name: "asya-mail-2.0.0-x86_64.flatpak", size: "30 MB" }] } } }));
+  await open(page, "/projects/asya-mail");
+  await page.getByRole("button", { name: "Download", exact: true }).click();
+  await expect(page.getByRole("link", { name: /^Flatpak/ })).toHaveAttribute("href", /download\/v2\.0\.0\/asya-mail-2\.0\.0-x86_64\.flatpak$/);
+  await expect(page.locator(".sheet li")).toHaveCount(1);
+  await open(page, "/projects/asya-kde");
+  await expect(page.getByRole("link", { name: `Get ${PROJECTS.find((p) => p.repo === "asya-kde")!.release!.version}` })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download", exact: true })).toHaveCount(0);
+});
+
+test("the downloads open without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/projects/asya-mail");
+  await page.getByRole("button", { name: "Download", exact: true }).click();
+  await expect(page.getByRole("link", { name: /^Fedora/ })).toBeVisible();
+  await context.close();
+});
+
+for (const size of [{ width: 1280, height: 640 }, { width: 1024, height: 768 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 360, height: 640 }])
+  test(`the downloads open whole at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    for (const path of ["/projects", "/projects/asya-mail"]) {
+      await open(page, path);
+      if (path === "/projects") await page.getByRole("group", { name: "Choose a project" }).getByRole("button", { name: /^Asya Mail/ }).click();
+      const button = page.getByRole("button", { name: "Download", exact: true });
+      await button.click();
+      const sheet = page.locator(".sheet:popover-open");
+      await sheet.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+      const [s, b] = [(await sheet.boundingBox())!, (await button.boundingBox())!];
+      expect(s.x).toBeGreaterThanOrEqual(0);
+      expect(s.y).toBeGreaterThanOrEqual(0);
+      expect(s.x + s.width).toBeLessThanOrEqual(size.width);
+      expect(s.y + s.height).toBeLessThanOrEqual(size.height);
+      // it stands at its button, over or under it
+      expect(Math.min(Math.abs(s.y + s.height - b.y), Math.abs(s.y - b.y - b.height))).toBeLessThan(16);
+      expect(await sheet.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
+    }
+  });
+
+test("the apps stand in one bar and what is made for Linux in another", async ({ page }) => {
+  await open(page, "/projects");
+  await expect(page.getByRole("article", { name: "Asya Mail" })).toBeVisible();
+  const names = (bar: string) => page.getByRole("group", { name: bar, exact: true }).locator(".pick b").allTextContents();
+  expect(await names("Apps")).toEqual(["Asya Mail", "Asya Drive", "Asya Connect", "Asya Files", "Asya Terminal"]);
+  expect(await names("Linux")).toEqual(["Asya KDE"]);
+  // one mark at a time, in the bar of the chosen project
+  await expect(page.locator('.pick-mark[data-on="true"]')).toHaveCount(1);
+  await page.getByRole("button", { name: /^Asya KDE/ }).click();
+  await expect(page.getByRole("group", { name: "Linux", exact: true }).locator(".pick-mark")).toHaveAttribute("data-on", "true");
+  await expect(page.getByRole("group", { name: "Apps", exact: true }).locator(".pick-mark")).toHaveAttribute("data-on", "false");
+  const widths = await page.locator(".pick").evaluateAll((all) => all.map((e) => e.getBoundingClientRect().width));
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(14);
+});
+
+test("the chosen project stays through a reload, in a shared link and without JavaScript", async ({ page, browser }) => {
+  await open(page, "/projects");
+  await page.getByRole("button", { name: /^Asya Files/ }).click();
+  await expect(page).toHaveURL(/\/projects#asya-files$/);
+  await page.reload();
+  await expect(page.locator(".site[data-ready]")).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("article", { name: "Asya Files" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Asya Files/ })).toHaveAttribute("aria-pressed", "true");
+  // the address moves nothing on a page that never scrolls
+  expect(await page.evaluate(() => [document.scrollingElement!.scrollTop, document.querySelector(".site")!.scrollTop])).toEqual([0, 0]);
+  // choosing leaves no trail: one step back leaves Build
+  await page.getByRole("link", { name: /^Climb/ }).click();
+  await page.goBack();
+  await expect(page.getByRole("article", { name: "Asya Files" })).toBeVisible();
+  await page.goto("/projects#nothing");
+  await expect(page.getByRole("article", { name: "Asya Mail" })).toBeVisible();
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await context.newPage();
+  await plain.goto("/projects#asya-drive");
+  await expect(plain.getByRole("article", { name: "Asya Drive" })).toBeInViewport();
+  await context.close();
+});
+
+test("choosing a download moves nothing: one row is lit at a time and the windows behind stand still", async ({ page }) => {
+  await open(page, "/projects#asya-drive");
+  await page.getByRole("button", { name: /^Download/ }).click();
+  const rows = page.locator(".sheet:popover-open li a");
+  const deck = () => page.locator('.project[data-on="true"] .deck').evaluate((e) => e.getAttribute("style"));
+  const before = await deck();
+  for (let i = 0; i < (await rows.count()); i++) {
+    await rows.nth(i).hover();
+    const lit = await rows.evaluateAll((all) => all.flatMap((e, n) => (getComputedStyle(e).backgroundColor === "rgba(0, 0, 0, 0)" ? [] : [n])));
+    expect(lit).toEqual([i]);
+  }
+  expect(await deck()).toBe(before);
 });

@@ -20,10 +20,12 @@ test("Build leads to every project's page, and back", async ({ page }) => {
     await expect(page.getByRole("heading", { name: p.name, level: 1 })).toBeVisible();
     await expect(page.locator(".about")).toBeVisible();
     await page.getByRole("link", { name: "All projects" }).click();
-    await expect(page).toHaveURL(/\/projects$/);
+    // and back to the same project
+    await expect(page).toHaveURL(new RegExp(`/projects#${p.repo}$`));
+    await expect(page.getByRole("article", { name: p.name })).toBeVisible();
   }
   await page.goBack();
-  await expect(page.getByRole("heading", { name: "Asya Terminal", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: PROJECTS.at(-1)!.name, level: 1 })).toBeVisible();
 });
 
 for (const p of PROJECTS)
@@ -50,13 +52,27 @@ test("the page starts with the pictures, a press brings the next one, and a proj
   await open(page, "/projects/asya-mail");
   await page.getByRole("button", { name: /picture 1 of 3/ }).click();
   await expect(page.getByRole("button", { name: /picture 2 of 3/ })).toBeVisible();
-  await open(page, "/projects/asya-drive");
+  await open(page, "/projects/asya-files");
   await expect(page.locator('.progress [data-state="doing"]').first()).toBeVisible();
   await expect(page.locator(".progress > li")).toHaveCount(8);
-  // no step cuts a word in two
-  for (const width of [1024, 1280, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".progress > li")].filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => e.textContent))).toEqual([]);
+  // every step's words stay inside its padding, whichever project it is
+  for (const p of PROJECTS.filter((x) => !x.release)) {
+    await open(page, `/projects/${p.repo}`);
+    for (const width of [390, 768, 900, 1024, 1100, 1280, 1366, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const out = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".progress > li")]
+          .filter((e) => {
+            const words = document.createRange();
+            words.selectNodeContents(e);
+            const [box, text, pad] = [e.getBoundingClientRect(), words.getBoundingClientRect(), parseFloat(getComputedStyle(e).paddingRight)];
+            const widest = Math.max(...[...e.children].map((c) => c.getBoundingClientRect().left + c.scrollWidth));
+            return Math.max(text.right, widest) > box.right - pad + 1 || text.bottom > box.bottom;
+          })
+          .map((e) => e.textContent),
+      );
+      expect(out, `${p.name} at ${width}`).toEqual([]);
+    }
   }
 });
 
@@ -98,9 +114,9 @@ test("without GitHub the copy stays; without either, what the site knows", async
   await expect(page.locator(".reader")).toContainText("There is no program to run yet.");
   await page.route("**/data/*", (r) => r.abort());
   await page.getByRole("link", { name: "All projects" }).click();
-  await page.getByRole("button", { name: /^Asya Drive/ }).click();
-  await page.getByRole("link", { name: "Details of Asya Drive" }).click();
-  await expect(page.locator(".reader")).toContainText("Early development. Nothing syncs yet.");
+  await page.getByRole("button", { name: /^Asya Terminal/ }).click();
+  await page.getByRole("link", { name: "Details of Asya Terminal" }).click();
+  await expect(page.locator(".reader")).toContainText("Planning. There is no program to run yet.");
 });
 
 test("the Worker reads only the projects' own texts", async ({ request }) => {
@@ -121,6 +137,6 @@ test("without JavaScript a project's page says it all", async ({ browser }) => {
   await page.goto("/projects");
   await page.getByRole("link", { name: "Details of Asya KDE" }).click();
   await expect(page).toHaveURL(/\/projects\/asya-kde$/);
-  for (const name of ["Install and update", "New in 3.0.0"]) await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
+  for (const name of ["Install and update", `New in ${PROJECTS.find((p) => p.repo === "asya-kde")!.release!.version.slice(1)}`]) await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
   await context.close();
 });

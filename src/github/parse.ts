@@ -53,7 +53,7 @@ const words = (b: Block): string =>
  */
 export function withoutRename(md: string, was: string, name: string): string {
   const notice = (s: string) =>
-    /\bnew name\b|\baddress is now\b/i.test(s) || new RegExp(`\\bcalled \\**(${name}|${was})\\b|\\b(old|place of) .?${was}\\b`).test(s) || (s.includes(was) && /\bstays as it was\b/.test(s));
+    /\bnew name\b|\baddress is now\b/i.test(s) || new RegExp(`\\bcalled [*\`]*(${name}|${was})\\b|\\b(old|name|place of) .?${was}\\b`).test(s) || (s.includes(was) && /\bstays as it was\b/.test(s));
   let code = false;
   return md
     .split(/(\n\s*\n|\n(?=[-*] ))/)
