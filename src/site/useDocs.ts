@@ -11,9 +11,9 @@ const json = async <T,>(url: string, signal: AbortSignal): Promise<T | null> => 
 
 /**
  * What a project's page says: first as it was when the site was built, then as it is on GitHub now. The reader
- * of Markdown loads only when GitHub has something newer.
+ * of Markdown loads only when GitHub has something newer. `version` is the one that can be downloaded.
  */
-export function useDocs(p: Project, built: Docs | null): Docs | null {
+export function useDocs(p: Project, built: Docs | null, version?: string): Docs | null {
   const [docs, set] = useState<Docs | null>(() => kept.get(p.repo) ?? built);
   useEffect(() => {
     const stop = new AbortController();
@@ -32,8 +32,10 @@ export function useDocs(p: Project, built: Docs | null): Docs | null {
         // no copy: GitHub may still answer
       }
       try {
-        const fresh = await json<Source>(`/api/docs/${p.repo}`, stop.signal);
-        if (fresh && Object.values(fresh).some(Boolean) && (await import("../github/source")).mark(fresh) !== have?.mark) {
+        const now = await json<Source>(`/api/docs/${p.repo}`, stop.signal);
+        const { mark, upTo } = await import("../github/source");
+        const fresh = now && upTo(now, version);
+        if (fresh && Object.values(fresh).some(Boolean) && mark(fresh) !== have?.mark) {
           have = (await import("../github/parse")).parse(fresh, p.repo);
           show(have);
         }
@@ -44,6 +46,6 @@ export function useDocs(p: Project, built: Docs | null): Docs | null {
       if (!have && !stop.signal.aborted) set({ mark: "", sections: [], roadmap: [] });
     })();
     return () => stop.abort();
-  }, [p, built]);
+  }, [p, built, version]);
   return docs;
 }

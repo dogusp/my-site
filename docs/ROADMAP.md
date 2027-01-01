@@ -85,7 +85,7 @@ project in the address (D83), the steps of a project's plan that fit at every wi
 Asya KDE 3.0.1. Asya Drive has five packages for each Linux system; the sheet shows one line for the system, which leads to
 the release's page.
 
-- Asya Drive's "How to install" leads to its README: its guide still says that there is no release. Back to
-  `docs/GUIDE.md#installing`, as for Asya Mail, once the guide is changed.
+- 2027-01-01: Asya Drive 1.1.0 with new pictures, a SharePoint library in front, and its "How to install" leads to the guide,
+  which is right again.
 - In the sheet one row is lit at a time and the windows behind stand still.
 - Not looked at in Firefox, Safari or on a real phone.

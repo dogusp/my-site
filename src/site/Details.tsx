@@ -11,7 +11,7 @@ import type { View } from "./views";
 
 /** A project's own page (D67, D71): one text from top to bottom, made from what its repository says. */
 export function Details({ p, r, built, go }: { p: Project; r?: Release; built: Docs | null; go: (v: View) => void }) {
-  const docs = useDocs(p, built);
+  const docs = useDocs(p, built, r?.version);
   const shots = SHOTS[p.repo];
   const deck = useRef<HTMLDivElement>(null);
   return (

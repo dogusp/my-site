@@ -30,6 +30,7 @@ A native client for OneDrive and Google Drive, for Linux, Windows and macOS. Wri
 - **Made not to lose a file.** Deleted files go to the trash here and to the recycle bin there. A file that changed in two places is kept in
   both versions. When very much would be deleted at once, Asya Drive stops and asks.
 - **Nobody in between.** Asya Drive talks to Microsoft and Google directly. There is no account with us, no server of ours, no telemetry and no ads.
+- **SharePoint too.** With a work or school account the document libraries of your sites sync as well, each in its own folder.
 - **Files that take no space until you open them.** Everything is in the folder, and a file downloads when a program opens it. Or keep
   everything on this computer; it is your choice for each account.
 - **Only the folders you want.** Choose what is kept on this computer; the rest stays on the drive.
@@ -46,6 +47,8 @@ A native client for OneDrive and Google Drive, for Linux, Windows and macOS. Wri
 | **The safety stop.** Too many deletions at once are never just carried out. | **Settings.** Few, in plain words, and they apply at once. |
 | ![How much is on this computer, and what is always kept there](docs/pictures/files-here-light.png) | ![The choice between OneDrive and Google Drive](docs/pictures/add-account-dark.png) |
 | **Files on this computer.** Choose what is always here, and free the space of the rest. | **Add an account.** As many as you like, of both services. You sign in on Microsoft's or Google's own page; Asya Drive never sees your password. |
+| ![A SharePoint library with its folder, below the work account in the sidebar](docs/pictures/library-light.png) | ![The sites of an organisation, one of them with a library that is added](docs/pictures/add-library-dark.png) |
+| **SharePoint libraries.** The files of a team, in a folder of their own below your work account. | **Add a library.** Choose among the sites you follow, search, or paste an address. |
 
 The people and files in these pictures are made up.
 
@@ -55,6 +58,7 @@ The people and files in these pictures are made up.
 | --- | --- |
 | **Two-way sync** | What you add, change, move or delete on one side is done on the other. It goes on where it stopped, also after a crash. |
 | **Files on demand** | A file comes down when you open it, and takes no space before. Looking at a folder downloads nothing. Keep what you always need, and give the space of the rest back. |
+| **SharePoint libraries** | With a work or school account, the libraries of your sites are folders too, each with its own page. Find a site by name, or paste its address. |
 | **Google's own documents** | Docs, Sheets and Slides have no file to download, so the folder holds a link that opens each one. |
 | **Files that can't sync** | Names a drive doesn't take, files in use, a full drive: listed with the reason and what to do. |
 | **Considerate** | Pause and resume. On a metered network files over 10 MB wait, unless you say otherwise. |
@@ -71,10 +75,11 @@ Download the package for your computer from the [latest release](https://github.
 | --- | --- |
 | Debian 13, Ubuntu 26.04 | `.deb` |
 | Fedora 45, openSUSE Tumbleweed | `.rpm` |
+| Another Linux, x86-64, not older than 2022 | `.AppImage`, or `.flatpak` (without files on demand) |
 | Windows 10 (1809) or newer | `.exe` |
 | macOS 14.4 or newer, Apple silicon and Intel | `.dmg` |
 
-A Flatpak for other distributions comes [later](docs/ROADMAP.md#later). Until then you can [build it yourself](#building-it).
+How to install, update and remove each one is in the [guide](docs/GUIDE.md#installing).
 
 ## Privacy
 

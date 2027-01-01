@@ -24,8 +24,8 @@ export const SHOTS: Record<string, { src: string; alt: string }[]> = {
     { src: mail3.src, alt: "Asya Mail’s contacts" },
   ],
   "asya-drive": [
-    { src: drive1.src, alt: "Asya Drive’s main window, three accounts up to date" },
-    { src: drive2.src, alt: "Asya Drive, choosing the folders to keep" },
+    { src: drive1.src, alt: "Asya Drive with a SharePoint library, up to date" },
+    { src: drive2.src, alt: "Asya Drive, adding a SharePoint library" },
     { src: drive3.src, alt: "Asya Drive, a file in two versions" },
   ],
   "asya-connect": [

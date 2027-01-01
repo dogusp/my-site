@@ -486,12 +486,13 @@ test("the downloads open without JavaScript", async ({ browser }) => {
   await context.close();
 });
 
-for (const size of [{ width: 1280, height: 640 }, { width: 1024, height: 768 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 360, height: 640 }])
+for (const size of [{ width: 1280, height: 640 }, { width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1024, height: 768 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 360, height: 640 }])
   test(`the downloads open whole at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
-    for (const path of ["/projects", "/projects/asya-mail"]) {
+    for (const path of ["/projects#asya-mail", "/projects/asya-mail", "/projects#asya-drive", "/projects/asya-drive"]) {
+      // a change of the part after # alone would not load the page
+      await page.goto("about:blank");
       await open(page, path);
-      if (path === "/projects") await page.getByRole("group", { name: "Choose a project" }).getByRole("button", { name: /^Asya Mail/ }).click();
       const button = page.getByRole("button", { name: "Download", exact: true });
       await button.click();
       const sheet = page.locator(".sheet:popover-open");
@@ -501,8 +502,10 @@ for (const size of [{ width: 1280, height: 640 }, { width: 1024, height: 768 }, 
       expect(s.y).toBeGreaterThanOrEqual(0);
       expect(s.x + s.width).toBeLessThanOrEqual(size.width);
       expect(s.y + s.height).toBeLessThanOrEqual(size.height);
-      // it stands at its button, over or under it
-      expect(Math.min(Math.abs(s.y + s.height - b.y), Math.abs(s.y - b.y - b.height))).toBeLessThan(16);
+      // it stands at its button, over, under or beside it, and never on it
+      const gaps = [b.y - s.y - s.height, s.y - b.y - b.height, s.x - b.x - b.width];
+      expect(Math.max(...gaps), path).toBeGreaterThanOrEqual(0);
+      expect(Math.min(...gaps.filter((g) => g >= 0)), path).toBeLessThan(16);
       expect(await sheet.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
     }
   });

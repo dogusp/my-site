@@ -27,6 +27,16 @@ export const recent = (changelog: string, n = VERSIONS) =>
     .slice(0, n)
     .join("");
 
+/**
+ * A changelog names a version while its release is still being made. What can be downloaded is the released one, so the
+ * page tells that one's news; a version the changelog doesn't name leaves it as it is.
+ */
+export function upTo(s: Source, version?: string): Source {
+  const all = s.changelog?.split(/^(?=## )/m) ?? [];
+  const at = version ? all.findIndex((x) => /^## \[?v?(\d[\w.+-]*)/.exec(x)?.[1] === version.replace(/^v/, "")) : -1;
+  return at > 0 ? { ...s, changelog: all.slice(at).join("") } : s;
+}
+
 /** The lines of a roadmap that name its milestones and their state; the notes between them stay on GitHub. */
 export const outline = (roadmap: string) =>
   roadmap

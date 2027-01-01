@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PROJECTS } from "../../src/content/projects";
 import { docsOf } from "../../src/github/copy";
 import { milestones, parse, sentence, withoutRename } from "../../src/github/parse";
-import { mark, outline, read, recent } from "../../src/github/source";
+import { mark, outline, read, recent, upTo } from "../../src/github/source";
 
 const kde = PROJECTS.find((p) => p.repo === "asya-kde")!;
 const connect = PROJECTS.find((p) => p.repo === "asya-connect")!;
@@ -37,6 +37,13 @@ describe("what a project's repository says", () => {
     const [s] = parse({ changelog: recent(log) }, "x").sections;
     expect(s).toEqual({ id: "whats-new", title: "New in 7.0.0", blocks: [{ t: "h", l: 4, c: ["Added"] }, { t: "ul", i: [[{ t: "p", c: ["thing 7"] }]] }] });
     expect(JSON.stringify(s)).not.toContain("secret");
+  });
+  it("tells the version that can be downloaded, also when the changelog is ahead of it", () => {
+    const s = { readme: "# X", changelog: "## [1.1.1] - 2027-01-01\n\n- Next.\n\n## [1.1.0] - 2027-01-01\n\n- Now.\n" };
+    expect(parse(upTo(s, "v1.1.0"), "x").sections.at(-1)!.title).toBe("New in 1.1.0");
+    for (const v of ["v1.1.1", "v1.1", "v2.0.0", undefined]) expect(upTo(s, v)).toBe(s);
+    expect(mark(upTo(s, "v1.1.0"))).not.toBe(mark(s));
+    for (const p of PROJECTS.filter((x) => x.release)) expect(docsOf(p).sections.at(-1)!.title).toBe(`New in ${p.release!.version.slice(1)}`);
   });
   it("follows an address kept at the foot of the text", () => {
     const d = parse({ readme: "# X\n\nSee [the guide][g].\n\n[g]: https://example.org/g", changelog: "## [1.0.0] - 2026-12-27\n\n- First.\n\n[1.0.0]: https://example.org/1" }, "x");
