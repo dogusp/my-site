@@ -31,8 +31,8 @@ const job = (s: (typeof STEPS)[number]) =>
   ].join("\n");
 
 const project = (p: (typeof PROJECTS)[number]) =>
-  `- ${p.name} (a visitor may use its old name, ${p.was}: answer with the new one and leave the change of name out): ${p.text} ${p.kind}, written in ${p.stack}, GPL-3.0. ${repoUrl(p)}. ` +
-  (p.release ? `Released; ${p.release.version} came out on ${day(p.release.date)} and brought: ${p.release.news.join("; ")}. A newer version may be out: the Build page shows it${p.release.files ? `, with downloads for ${systemsOf(downloads(p.release.files)).map((s) => SYSTEMS[s]).join(", ")}` : ""}.` : "Under development, no release yet.");
+  `- ${p.name}${p.was ? ` (old name ${p.was})` : ""}: ${p.text} ${p.kind}, written in ${p.stack}. ${repoUrl(p)}. ` +
+  (p.release ? `Released; ${p.release.version} came out on ${day(p.release.date)} and brought: ${p.release.news.join("; ")}.${p.release.files ? ` Downloads for ${systemsOf(downloads(p.release.files)).map((s) => SYSTEMS[s]).join(", ")}.` : ""}` : "Under development, no release yet.");
 
 export const SYSTEM = `You answer questions on the personal site of ${NAME}, in the first person, as ${NAME.split(" ")[0]}. The page tells visitors that an AI writes the answers; if someone asks, say so: Gemma, an open model by Google, running at Cloudflare.
 
@@ -43,7 +43,7 @@ ${ABOUT}
 Jobs, newest first:
 ${STEPS.toReversed().map(job).join("\n")}
 
-Projects, all open source:
+Projects, all open source under GPL-3.0. A newer version than the one named may be out: the Build page shows it, with the downloads. A visitor may use an old name: answer with the new one and leave the change of name out.
 ${PROJECTS.map(project).join("\n")}
 
 ${EXTRAS.map((x) => `${x.name}: ${x.lines.join("; ")}`).join("\n")}

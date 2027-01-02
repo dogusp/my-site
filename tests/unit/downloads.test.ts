@@ -49,5 +49,5 @@ describe("the downloads", () => {
 });
 
 it("the projects stand in the order the owner chose", () => {
-  expect(PROJECTS.map((p) => p.name)).toEqual(["Asya Mail", "Asya Drive", "Asya Connect", "Asya Files", "Asya Terminal", "Asya KDE"]);
+  expect(PROJECTS.map((p) => p.name)).toEqual(["Asya Mail", "Asya Drive", "Asya for Git", "Asya Connect", "Asya Files", "Asya Terminal", "Asya KDE"]);
 });

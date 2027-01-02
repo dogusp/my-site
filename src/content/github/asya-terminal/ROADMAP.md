@@ -1,20 +1,9 @@
-- [ ] M0, when the owner says to start
-- **M0 Measurements.** Key-to-screen latency of Qt Quick with our own item, next to the terminals people
-  use, on one machine with one method; targets are set from those numbers. ConPTY's effect on output;
-  hosts outliving the window on all three systems; one host or many; font stack; character widths.
-  *Done when* every "M0" in ARCHITECTURE is a decision with its evidence.
-- **M1 Skeleton.** Workspace, CI on three systems, window, host, versioned protocol. *Done when* a shell
-  opens on each system and survives killing the window.
-- **M2 Core.** Parser, grid, scrollback, modes, replies; esctest2, vttest, fuzzing, differential tests.
-  *Done when* it passes more of esctest2 than any core measured, and every remaining failure is explained.
-- **M3 Everyday terminal.** Renderer, input methods, selection, clipboard, paste check, tabs, splits,
-  find, themes, settings. *Done when* the owner uses it for daily work.
-  *Also done when* command-line agents (Claude Code, Codex) run without flicker, take Shift+Enter and
-  multi-line paste, and long output stays quick to scroll.
-- **M4 Commands and sessions.** Shell integrations, the ledger, palette, keeping and
-  reopening sessions, notices, output actions, scroll bar marks, picking by letter, workspaces.
-  An agent keeps working with the window closed, and a notice comes when it ends or waits for an answer.
-  *To settle first:* how folding works on rows still on the live screen, without changing the grid.
-- **M5 Graphics and the rest.** Kitty graphics, ligatures, drop-down terminal, hiding secrets,
-  history search.
-- **M6 Finish.** Accessibility, performance, packages, guide, the owner's test, then one release.
+| P0 | **Settle** every "to settle" of ARCHITECTURE | each is a decision with its source |
+| P1 | **Base**: workspace, shared types, settings, licences, tokens with measured contrast | the other parts can be written against it |
+| P2 | **Core**: parser, grid, scrollback, modes, replies, widths, reflow, selection, search | esctest2, vttest, fuzz and differential tests are written with it |
+| P3 | **Sessions and systems**: pty, ConPTY, shells, closing, coming back; portals, notifications, title bars on three systems | the invariants of the `sessions` skill have their tests |
+| P4 | **Drawing**: glyphs, atlas, GPU, damage, overlays, scales | image tests at 100, 150 and 200 % are written |
+| P5 | **Everyday terminal**: input methods, selection, clipboard, paste check, tabs, splits, find, themes, every settings page, first start | every approved screen exists, with keyboard and names for screen readers |
+| P6 | **Commands**: shell integrations, the ledger, sessions pane, palette, notices, output actions (copy, fold, compare), scroll bar marks, picking by letter, workspaces | folding never changes the grid a program sees |
+| P7 | **Graphics and the rest**: kitty graphics, Sixel, ligatures, drop-down terminal, hiding secrets, history search | limits hold for hostile pictures |
+| P8 | **Packages and guide**: six packages, their tests, guide, pictures with made-up data | every script the workflows call is there |

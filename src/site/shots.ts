@@ -2,6 +2,9 @@
 import drive1 from "../assets/projects/asya-drive-1.webp";
 import drive2 from "../assets/projects/asya-drive-2.webp";
 import drive3 from "../assets/projects/asya-drive-3.webp";
+import git1 from "../assets/projects/asya-git-1.webp";
+import git2 from "../assets/projects/asya-git-2.webp";
+import git3 from "../assets/projects/asya-git-3.webp";
 import kde1 from "../assets/projects/asya-kde-1.webp";
 import kde2 from "../assets/projects/asya-kde-2.webp";
 import kde3 from "../assets/projects/asya-kde-3.webp";
@@ -27,6 +30,11 @@ export const SHOTS: Record<string, { src: string; alt: string }[]> = {
     { src: drive1.src, alt: "Asya Drive with a SharePoint library, up to date" },
     { src: drive2.src, alt: "Asya Drive, adding a SharePoint library" },
     { src: drive3.src, alt: "Asya Drive, a file in two versions" },
+  ],
+  "asya-git": [
+    { src: git1.src, alt: "Asya for Git, the changes in a file side by side" },
+    { src: git2.src, alt: "Asya for Git’s history with an open commit" },
+    { src: git3.src, alt: "Asya for Git, choosing a branch" },
   ],
   "asya-connect": [
     { src: cm1.src, alt: "the design of Asya Connect’s main window" },

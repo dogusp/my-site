@@ -39,7 +39,7 @@ describe("the prepared answers", () => {
     for (const s of STEPS) expect(match(`What did you do at ${s.company}?`)?.show?.jobs).toContain(s.company);
   });
   it("know every project by its new name and its old one", () => {
-    for (const p of PROJECTS) for (const name of [p.name, p.was]) expect(match(`tell me about ${name}`)?.show?.apps, name).toContain(p.repo);
+    for (const p of PROJECTS) for (const name of [p.name, ...(p.was ? [p.was] : [])]) expect(match(`tell me about ${name}`)?.show?.apps, name).toContain(p.repo);
     expect(match("what is Asya?")?.id).toBe("all");
   });
   it("tell the work with AI from the company that has it in its name", () => {

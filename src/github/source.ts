@@ -42,11 +42,11 @@ export const outline = (roadmap: string) =>
   roadmap
     .split("\n")
     .filter((l, i, all) => {
-      if (/^\|\s*[MRD]\d+\s*\||^## [MRD]\d+:|^- \[[ x]\] [MRD]\d+\b|^- \*\*[MRD]\d+ |^\*\*[MRD]\d+, .*?\*\*/.test(l)) return true;
+      if (/^\|\s*[MRDP]\d+\s*\||^## [MRDP]\d+:|^- \[[ x]\] [MRDP]\d+\b|^- \*\*[MRDP]\d+ |^\*\*[MRDP]\d+, .*?\*\*/.test(l)) return true;
       // an item goes on over the indented lines under it
       let head = i;
       while (head > 0 && /^\s{2,}\S/.test(all[head])) head--;
-      return head < i && /^- \*\*[MRD]\d+ /.test(all[head]);
+      return head < i && /^- \*\*[MRDP]\d+ /.test(all[head]);
     })
     // of a note, only the words that say how far it is: "**M1, in progress; waiting for live tests.**"
     .map((l) => (l.startsWith("**") ? /^\*\*.*?\*\*/.exec(l)![0] : l))

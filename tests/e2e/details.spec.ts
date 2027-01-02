@@ -42,7 +42,7 @@ for (const p of PROJECTS)
       await last.scrollIntoViewIfNeeded();
       await expect(last).toBeInViewport({ ratio: 0.9 });
       if (p.release) {
-        await expect(page.getByRole("heading", { name: /^Install/, level: 2 })).toHaveCount(1);
+        await expect(page.getByRole("heading", { name: /^(Install|Packages$)/, level: 2 })).toHaveCount(1);
         await expect(page.getByRole("heading", { name: `New in ${p.release.version.slice(1)}`, level: 2 })).toHaveCount(1);
       } else await expect(page.getByRole("list", { name: "Milestones" }).getByRole("listitem")).not.toHaveCount(0);
     });
@@ -53,7 +53,7 @@ test("the page starts with the pictures, a press brings the next one, and a proj
   await page.getByRole("button", { name: /picture 1 of 3/ }).click();
   await expect(page.getByRole("button", { name: /picture 2 of 3/ })).toBeVisible();
   await open(page, "/projects/asya-files");
-  await expect(page.locator('.progress [data-state="doing"]').first()).toBeVisible();
+  await expect(page.locator(".progress")).toBeVisible();
   await expect(page.locator(".progress > li")).toHaveCount(8);
   // every step's words stay inside its padding, whichever project it is
   for (const p of PROJECTS.filter((x) => !x.release)) {
@@ -111,12 +111,12 @@ test("what changed on GitHub shows at once, as text", async ({ page }) => {
 test("without GitHub the copy stays; without either, what the site knows", async ({ page }) => {
   await page.route("**/api/docs/*", (r) => r.abort());
   await open(page, "/projects/asya-files");
-  await expect(page.locator(".reader")).toContainText("There is no program to run yet.");
+  await expect(page.locator(".reader")).toContainText("A file manager with two panes");
   await page.route("**/data/*", (r) => r.abort());
   await page.getByRole("link", { name: "All projects" }).click();
   await page.getByRole("button", { name: /^Asya Terminal/ }).click();
   await page.getByRole("link", { name: "Details of Asya Terminal" }).click();
-  await expect(page.locator(".reader")).toContainText("Planning. There is no program to run yet.");
+  await expect(page.locator(".reader")).toContainText("Not released yet. The first version is being written.");
 });
 
 test("the Worker reads only the projects' own texts", async ({ request }) => {

@@ -271,11 +271,11 @@ test("a newer release replaces the one the page was built with", async ({ page }
   await expect(page.getByRole("article", { name: "Asya Mail" })).toContainText("v1.3.0");
 });
 
-for (const size of [{ width: 1357, height: 934 }, { width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 360, height: 640 }]) test(`at ${size.width}x${size.height} Build shows all the projects, one on the stage, with every picture dark`, async ({ page }) => {
+for (const size of [{ width: 1357, height: 934 }, { width: 768, height: 1024 }, { width: 900, height: 700 }, { width: 800, height: 600 }, { width: 390, height: 844 }, { width: 360, height: 640 }]) test(`at ${size.width}x${size.height} Build shows all the projects, one on the stage, with every picture dark`, async ({ page }) => {
   await page.setViewportSize(size);
   await open(page, "/projects");
   const row = page.getByRole("group", { name: "Choose a project" });
-  await expect(row.getByRole("button")).toHaveCount(6);
+  await expect(row.getByRole("button")).toHaveCount(PROJECTS.length);
   for (const name of ["Asya Connect", "Asya Files", "Asya Drive", "Asya Terminal", "Asya KDE", "Asya Mail"]) {
     await row.getByRole("button", { name: new RegExp(`^${name}`) }).click();
     await expect(page.getByRole("article")).toHaveCount(1);
@@ -514,7 +514,7 @@ test("the apps stand in one bar and what is made for Linux in another", async ({
   await open(page, "/projects");
   await expect(page.getByRole("article", { name: "Asya Mail" })).toBeVisible();
   const names = (bar: string) => page.getByRole("group", { name: bar, exact: true }).locator(".pick b").allTextContents();
-  expect(await names("Apps")).toEqual(["Asya Mail", "Asya Drive", "Asya Connect", "Asya Files", "Asya Terminal"]);
+  expect(await names("Apps")).toEqual(["Asya Mail", "Asya Drive", "Asya for Git", "Asya Connect", "Asya Files", "Asya Terminal"]);
   expect(await names("Linux")).toEqual(["Asya KDE"]);
   // one mark at a time, in the bar of the chosen project
   await expect(page.locator('.pick-mark[data-on="true"]')).toHaveCount(1);
@@ -562,3 +562,16 @@ test("choosing a download moves nothing: one row is lit at a time and the window
   }
   expect(await deck()).toBe(before);
 });
+
+for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 640 }, { width: 900, height: 700 }, { width: 800, height: 600 }, { width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 360, height: 640 }])
+  test(`no project's buttons reach under the bars at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    for (const p of PROJECTS) {
+      await page.goto("about:blank");
+      await open(page, `/projects#${p.repo}`);
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
+      const [buttons, bars] = [(await page.locator('.project[data-on="true"] .actions').boundingBox())!, (await page.locator(".bars").boundingBox())!];
+      expect(buttons.y + buttons.height, p.name).toBeLessThanOrEqual(bars.y);
+      expect(bars.y + bars.height).toBeLessThanOrEqual(size.height);
+    }
+  });

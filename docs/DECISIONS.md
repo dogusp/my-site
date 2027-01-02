@@ -94,6 +94,7 @@ https://claude.ai/artifact/PnR2e3wv5Ys4jVKeGfPGuE for the site since D54 (both p
 | D81 | **Downloads by system**, the same for every app: one Download button on Build and on the project's page; it opens a small sheet with every file and its size, the visitor's own system first. The files come from GitHub's public list with each release and are sorted by the end of their names, so a new release needs no change here. A release without files keeps "Get". Unsigned apps say that Windows and macOS warn. | 2026-12-31 | The owner asked for one standard for all apps. Rejected: a bar with the systems and the files always in sight (the owner found it crowded). |
 | D82 | **Two bars on Build**: the apps (Asya Mail, Drive, Connect, Files, Terminal) in one, and beside it "Linux" with Asya KDE, which is a theme and no app. Asya Mail is open first. | 2026-12-31 | The owner found that Asya KDE does not fit among the apps. Rejected: taking it off Build. Asya OS is not planned yet and is not named. |
 | D83 | **The chosen project is in Build's address** (`/projects#asya-drive`): it stays through a reload, a shared link opens it, and a project's page leads back to it. Choosing leaves nothing in the browser's history. | 2026-12-31 | The owner: a reload went back to the first project. |
+| D84 | **Asya for Git is on the site**, by the name it has itself, after Asya Drive among the apps: what is released stands before what is in development. | 2027-01-02 | The owner asked for it after its first release. |
 
 ## Open
 

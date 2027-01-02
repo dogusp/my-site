@@ -107,10 +107,10 @@ const MARKS = { done: "Done", doing: "In progress", planned: "Planned" } as cons
 function Progress({ all }: { all: Milestone[] }) {
   if (!all.length) return null;
   return (
-    <ol className="progress" aria-label="Milestones" style={{ "--n": all.length } as CSSProperties}>
+    <ol className="progress" data-many={all.length > 8 || undefined} aria-label="Milestones" style={{ "--n": all.length } as CSSProperties}>
       {all.map((m, i) => (
         <li key={m.id} data-state={m.state} style={{ "--i": i } as CSSProperties}>
-          <b>{m.title}</b> <span>{MARKS[m.state]}</span>
+          <b>{m.title}</b> {m.state && <span>{MARKS[m.state]}</span>}
         </li>
       ))}
     </ol>

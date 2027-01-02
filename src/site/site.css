@@ -318,9 +318,15 @@ html, body { margin: 0; height: 100%; background: #eef7ff; }
 .progress > [data-state="done"] { --c: #8fb0ff; }
 .progress > [data-state="doing"] { background: var(--ink); color: #fff; box-shadow: 0 18px 36px -18px rgb(20 33 61 / 75%); }
 .progress > [data-state="doing"] span { color: #d5ddf0; }
+/* more than eight have no room side by side at any width: two columns, read downwards */
+.progress[data-many] { display: block; columns: 2; column-gap: 8px; height: auto; }
+.progress[data-many] > li { height: auto; flex-direction: row; justify-content: space-between; align-items: baseline; margin-bottom: 6px; padding: 11px 14px; break-inside: avoid; }
+.progress[data-many] b { font-size: 16px; }
+.progress[data-many] span { font-size: 14px; }
+@container reader (max-width: 520px) { .progress[data-many] { columns: 1; } }
 /* too narrow for eight steps side by side: one under the other */
 .reader { container: reader / inline-size; }
-@container reader (max-width: 805px) {
+@container reader (max-width: 839px) {
   .progress { flex-direction: column; align-items: stretch; height: auto; }
   .progress > li { flex: none; height: auto; flex-direction: row; justify-content: space-between; align-items: baseline; padding: 11px 14px; }
   .progress b { font-size: 16px; }
@@ -495,14 +501,6 @@ html, body { margin: 0; height: 100%; background: #eef7ff; }
   .site .window { border-radius: 9px; }
   .actions { gap: 8px; }
   .actions .button { padding: 0 12px; font-size: 14px; }
-  .bars { flex-direction: column; gap: 10px; }
-  .bar { flex: none; }
-  .site .bar p { margin: 0 0 5px 8px; font-size: 13px; }
-  .picks { grid-template-columns: repeat(min(3, var(--n)), minmax(0, 1fr)); }
-  .site .pick { min-height: 48px; padding: 6px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
-  .pick b { font-size: 13.5px; letter-spacing: -0.02em; }
-  .picks { padding: 5px; border-radius: 16px; }
-  .pick-mark { top: 5px; bottom: auto; left: 5px; width: calc((100% - 10px) / min(3, var(--n))); height: calc((100% - 10px) / var(--lines)); border-radius: 11px; transform: translate(calc(var(--column) * 100%), calc(var(--row) * 100%)); }
   /* the whole of it moves under the finger, the name too */
   .details { display: block; padding: 0 18px 32px; overflow: hidden auto; mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
   .details-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; }
@@ -524,6 +522,21 @@ html, body { margin: 0; height: 100%; background: #eef7ff; }
   .site .reader .progress { margin-top: 18px; }
 }
 /* a phone with its browser's bars showing */
+/* three to a row where the names of all would not fit beside each other */
+@media (max-width: 899px) {
+  .bars { flex-direction: column; gap: 10px; }
+  .bar { flex: none; }
+  .site .bar p { margin: 0 0 5px 8px; font-size: 13px; }
+  .picks { grid-template-columns: repeat(min(3, var(--n)), minmax(0, 1fr)); }
+  .site .pick { min-height: 48px; padding: 6px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
+  .pick b { font-size: 13.5px; letter-spacing: -0.02em; }
+  .picks { padding: 5px; border-radius: 16px; }
+  .pick-mark { top: 5px; bottom: auto; left: 5px; width: calc((100% - 10px) / min(3, var(--n))); height: calc((100% - 10px) / var(--lines)); border-radius: 11px; transform: translate(calc(var(--column) * 100%), calc(var(--row) * 100%)); }
+}
+@media (min-width: 760px) and (max-width: 899px) {
+  .bars { flex-direction: row; gap: 14px; }
+  .bar { flex: min(3, var(--n)) 1 0; }
+}
 @media (max-width: 759px) and (max-height: 739px) {
   .ask[data-talking="false"] { gap: 12px; }
   .hello { padding-bottom: 0; }

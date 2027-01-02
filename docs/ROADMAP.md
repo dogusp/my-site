@@ -89,3 +89,5 @@ the release's page.
   which is right again.
 - In the sheet one row is lit at a time and the windows behind stand still.
 - Not looked at in Firefox, Safari or on a real phone.
+- 2027-01-02: Asya for Git 1.0.1 (D84) and Asya Drive 1.1.1, released with the owner's OK. The steps of a plan are read from the
+  roadmaps' new forms, and say how far they are only where the roadmap does.

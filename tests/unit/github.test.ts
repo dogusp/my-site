@@ -13,7 +13,7 @@ describe("what a project's repository says", () => {
     for (const p of PROJECTS) {
       const d = docsOf(p);
       if (p !== connect) expect(d.sections[0], p.repo).toMatchObject({ id: "overview", title: "Overview" });
-      if (p.release) expect(d.sections.slice(-2).map((s) => s.id)).toEqual([expect.stringMatching(/^install/), "whats-new"]);
+      if (p.release) expect(d.sections.slice(-2).map((s) => s.id)).toEqual([expect.stringMatching(/^(install|packages)/), "whats-new"]);
       else expect(d.roadmap.length, p.repo).toBeGreaterThan(5);
       expect(new Set(d.sections.map((s) => s.id)).size).toBe(d.sections.length);
       expect(new Set(d.roadmap.map((m) => m.id)).size).toBe(d.roadmap.length);
@@ -45,6 +45,11 @@ describe("what a project's repository says", () => {
     expect(mark(upTo(s, "v1.1.0"))).not.toBe(mark(s));
     for (const p of PROJECTS.filter((x) => x.release)) expect(docsOf(p).sections.at(-1)!.title).toBe(`New in ${p.release!.version.slice(1)}`);
   });
+  it("leaves out the line that only leads to the download, which the page has a button for", () => {
+    const d = parse({ readme: "# X\n\nIt is a program.\n\n**[Download it](https://github.com/dogusp/x/releases/latest)** for Linux.\n\nSee [the releases](https://github.com/dogusp/x/releases) for more.\n" }, "x");
+    expect(JSON.stringify(d)).not.toContain("Download it");
+    expect(JSON.stringify(d)).toContain("the releases");
+  });
   it("follows an address kept at the foot of the text", () => {
     const d = parse({ readme: "# X\n\nSee [the guide][g].\n\n[g]: https://example.org/g", changelog: "## [1.0.0] - 2026-12-27\n\n- First.\n\n[1.0.0]: https://example.org/1" }, "x");
     expect(d.sections[0].blocks).toEqual([{ t: "p", c: ["See ", { t: "a", to: "https://example.org/g", c: ["the guide"] }, "."] }]);
@@ -61,6 +66,7 @@ describe("what a project's repository says", () => {
     for (const p of PROJECTS) {
       const s = JSON.stringify(docsOf(p));
       expect(s, p.repo).not.toMatch(/new name|(was|now|still) called (?!off)|address is now/i);
+      if (!p.was) continue;
       expect(s, p.repo).not.toMatch(new RegExp(`${p.was}(?![\\w-])`));
       expect(JSON.stringify(p.release?.news ?? []) + p.text).not.toContain(p.was);
     }
@@ -74,6 +80,15 @@ describe("what a project's repository says", () => {
     expect(parse({ changelog: "## [2.0.0] - 2026-12-02\n\n### Changed\n\n- It has a new name.\n\n### Fixed\n\n- my-kde starts." }, "asya-kde").sections[0].blocks).toEqual([
       { t: "h", l: 4, c: ["Fixed"] },
       { t: "ul", i: [[{ t: "p", c: ["Asya KDE starts."] }]] },
+    ]);
+  });
+  it("says how far a milestone is only where the roadmap does", () => {
+    const md = "| | Part | Done when |\n| --- | --- | --- |\n| P0 | **Settle** every point | it is a decision |\n| P1 | **Operations.** Plan, undo | |\n| B | **Build** | green |\n| M3 | SSH terminal: keys, agent |\n| P2 | VNC: the window |\n| M6 | VNC |\n";
+    expect(milestones(outline(md))).toEqual([
+      { id: "P0", title: "Settle", text: "It is a decision" },
+      { id: "P1", title: "Operations", text: "" },
+      { id: "M3", title: "SSH terminal", text: "" },
+      { id: "P2", title: "VNC", text: "" },
     ]);
   });
   it("reads a roadmap's milestones in each form, without the notes between them", () => {

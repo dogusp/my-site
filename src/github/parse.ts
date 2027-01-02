@@ -28,7 +28,8 @@ export interface Milestone {
   id: string;
   title: string;
   text: string;
-  state: "done" | "doing" | "planned";
+  /** Left out where the roadmap doesn't say how far any of them is. */
+  state?: "done" | "doing" | "planned";
 }
 export interface Docs {
   mark: string;
@@ -36,7 +37,7 @@ export interface Docs {
   roadmap: Milestone[];
 }
 
-const INSTALL = /^install/i;
+const INSTALL = /^(install|packages$)/i;
 /** "What it does", "What it will be". */
 const AIM = /^what it\b/i;
 /** An introduction shorter than this takes the first section in. */
@@ -76,12 +77,12 @@ function reader(repo: string, all: RootContent[], from = "") {
   const kept = new Map(all.flatMap((n) => (n.type === "definition" ? [[n.identifier, n.url] as const] : [])));
   const p = PROJECTS.find((x) => x.repo === repo);
   /** An older text still says the old name. */
-  const named = (s: string) => (p ? s.replace(new RegExp(`\\b${p.was}(?![\\w-])`, "g"), p.name) : s);
+  const named = (s: string) => (p?.was ? s.replace(new RegExp(`\\b${p.was}(?![\\w-])`, "g"), p.name) : s);
   /** An address in the repository becomes GitHub's; anything that is not a web page does not become a link. */
   const target = (url: string): string | null => {
     if (url.startsWith("#")) return url;
     try {
-      const u = new URL(p ? url.replace(`github.com/dogusp/${p.was}/`, `github.com/dogusp/${repo}/`) : url, `https://github.com/dogusp/${repo}/blob/HEAD/${from}`);
+      const u = new URL(p?.was ? url.replace(`github.com/dogusp/${p.was}/`, `github.com/dogusp/${repo}/`) : url, `https://github.com/dogusp/${repo}/blob/HEAD/${from}`);
       return u.protocol === "https:" ? u.href : null;
     } catch {
       return null;
@@ -171,7 +172,7 @@ function news(md: string, repo: string): Section | null {
 }
 
 const bare = (s: string) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").replace(/\s+/g, " ").trim();
-const state = (s: string): Milestone["state"] => (/\bdone\b/i.test(s) ? "done" : /\b(started|in progress|built)\b/i.test(s) ? "doing" : "planned");
+const state = (s: string): NonNullable<Milestone["state"]> => (/\bdone\b/i.test(s) ? "done" : /\b(started|in progress|built)\b/i.test(s) ? "doing" : "planned");
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const first = (s: string) => /^.*?[.;](?=\s|$)/.exec(s)?.[0].replace(/[.;]$/, "") ?? s;
 
@@ -180,17 +181,17 @@ const first = (s: string) => /^.*?[.;](?=\s|$)/.exec(s)?.[0].replace(/[.;]$/, ""
  * a list's item. The rest of a roadmap is working notes and stays on GitHub.
  */
 export function milestones(md: string): Milestone[] {
-  const now = new Map([...md.matchAll(/^- \[([ x])\] ([MRD]\d+)\b(.*)$/gm)].map(([, done, id, rest]) => [id, done === "x" ? "done" : state(rest)] as const));
-  const notes = new Map([...md.matchAll(/^\*\*([MRD]\d+), (.*?)\*\*/gm)].map(([, id, text]) => [id, state(text)] as const));
+  const now = new Map([...md.matchAll(/^- \[([ x])\] ([MRDP]\d+)\b(.*)$/gm)].map(([, done, id, rest]) => [id, done === "x" ? "done" : state(rest)] as const));
+  const notes = new Map([...md.matchAll(/^\*\*([MRDP]\d+), (.*?)\*\*/gm)].map(([, id, text]) => [id, state(text)] as const));
   const out: Milestone[] = [];
   const lines = md.split("\n");
   for (let i = 0; i < lines.length; i++) {
-    const row = /^\|\s*([MRD]\d+)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*$/.exec(lines[i]);
-    const head = /^## ([MRD]\d+): (.+?)(?:\s\((.+)\))?\s*$/.exec(lines[i]);
-    const item = /^- \*\*([MRD]\d+) (.+?)\.?\*\*\s*(.*)$/.exec(lines[i]);
+    const row = /^\|\s*([MRDP]\d+)\s*\|\s*(.+?)\s*\|(?:\s*(.*?)\s*\|)?\s*$/.exec(lines[i]);
+    const head = /^## ([MRDP]\d+): (.+?)(?:\s\((.+)\))?\s*$/.exec(lines[i]);
+    const item = /^- \*\*([MRDP]\d+) (.+?)\.?\*\*\s*(.*)$/.exec(lines[i]);
     if (row) {
       const title = /^\*\*(.+?)\*\*(.*)$/.exec(row[2]);
-      out.push({ id: row[1], title: bare(title?.[1] ?? row[2]), text: first(bare(row[3])), state: title?.[2].trim() ? state(title[2]) : (notes.get(row[1]) ?? "planned") });
+      out.push({ id: row[1], title: bare(title?.[1] ?? row[2].split(/[:;,(]/)[0]).replace(/\.$/, ""), text: first(bare(row[3] ?? "")), state: title?.[2].trim() ? state(title[2]) : (notes.get(row[1]) ?? "planned") });
     } else if (head) out.push({ id: head[1], title: bare(head[2]), text: "", state: state(head[3] ?? "") });
     else if (item) {
       let text = item[3];
@@ -198,8 +199,9 @@ export function milestones(md: string): Milestone[] {
       out.push({ id: item[1], title: bare(item[2]), text: first(bare(text)), state: now.get(item[1]) ?? "planned" });
     }
   }
-  // a later table may name a milestone again, for what it waits on
-  return out.filter((m, i) => out.findIndex((x) => x.id === m.id) === i).map((m) => ({ ...m, title: upper(m.title), text: upper(m.text) }));
+  // a later table may name a milestone again, for what it waits on, and two parts may share a name
+  const told = out.some((m) => m.state !== "planned");
+  return out.filter((m, i) => out.findIndex((x) => x.id === m.id || x.title === m.title) === i).map(({ state, ...m }) => ({ ...m, title: upper(m.title), text: upper(m.text), ...(told && { state }) }));
 }
 
 /** A text's first sentence and what follows it, or null when it is one sentence. */
@@ -218,19 +220,22 @@ const brief = (b: Block): Block => (b.t === "p" && plainText(b.c).length > LONG 
  * The page tells a project once, from top to bottom: what it is, what it does when the start does not list it, the
  * commands or packages to install it, and the newest version. The rest of a README stays on GitHub.
  */
+const toReleases = (x: Inline): boolean => typeof x !== "string" && (x.t === "a" ? /\/releases(\/latest)?$/.test(x.to) && /^download/i.test(plainText(x.c)) : x.t === "b" && toReleases(x.c[0]));
 function story(all: Section[], latest: Section | null): Section[] {
   const [intro] = all;
   const out: Section[] = [];
   if (intro) {
     // the first paragraph gives the large sentence and one paragraph after it
-    const [start, ...rest] = intro.blocks;
+    // (one that only leads to the releases says what the page's own button does)
+    const [start, ...rest] = intro.blocks.filter((b, i) => !i || !(b.t === "p" && toReleases(b.c[0])));
     const cut = start.t === "p" && sentence(start.c);
     out.push({ ...intro, blocks: [...(cut ? [{ t: "p" as const, c: cut[0] }, brief({ t: "p", c: cut[1] })] : [start]), ...rest.map(brief)] });
   }
   const aim = all.find((x) => x !== intro && AIM.test(x.title));
   if (aim && !intro.blocks.some((b) => b.t === "ul")) out.push(aim);
   const install = all.find((x) => x !== intro && INSTALL.test(x.title));
-  const how = install?.blocks.find((b) => b.t === "code" || b.t === "table");
+  // without either, the paragraph that says which packages there are
+  const how = install?.blocks.find((b) => b.t === "code" || b.t === "table") ?? install?.blocks.find((b) => b.t === "p");
   if (install && how) out.push({ ...install, blocks: [how] });
   if (latest) {
     const [head, ...blocks] = latest.blocks;
@@ -243,7 +248,7 @@ function story(all: Section[], latest: Section | null): Section[] {
 
 export function parse(s: Source, repo: string): Docs {
   const p = PROJECTS.find((x) => x.repo === repo);
-  const clean = (md: string) => (p ? withoutRename(md, p.was, p.name) : md);
+  const clean = (md: string) => (p?.was ? withoutRename(md, p.was, p.name) : md);
   const latest = s.changelog ? news(clean(s.changelog), repo) : null;
   return { mark: mark(s), sections: story(s.readme ? readme(clean(s.readme), repo) : [], latest), roadmap: s.roadmap ? milestones(s.roadmap) : [] };
 }
